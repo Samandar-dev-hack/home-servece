@@ -20,10 +20,12 @@ export function AuthLayout({ title, children }: { title: string; children: React
           <ThemeToggle />
         </div>
       </div>
-      <section className="box-border flex flex-col gap-5 rounded-[20px] border border-line bg-surface p-5">
-        <h1 className="m-0 font-display text-[26px] font-bold leading-tight tracking-tight">{title}</h1>
-        {children}
-      </section>
+      <div className="flex flex-1 flex-col justify-center pb-16">
+        <section className="box-border flex flex-col gap-5 rounded-[20px] border border-line bg-surface p-5">
+          <h1 className="m-0 font-display text-[26px] font-bold leading-tight tracking-tight">{title}</h1>
+          {children}
+        </section>
+      </div>
     </main>
   );
 }
