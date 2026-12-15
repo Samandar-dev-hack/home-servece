@@ -2,6 +2,7 @@
   "name": "api",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "nest start --watch",
     "build": "nest build",
     "test": "jest --runInBand",

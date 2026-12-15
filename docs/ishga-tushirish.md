@@ -22,6 +22,31 @@ Loyihaning o'z PostgreSQL nusxasi bor: `D:\home-service-db`, port `5433`. Tokzor
 4. Jadvallarni yarating: `pnpm --filter api exec prisma migrate deploy`
 5. Adminni yarating (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`
 
+### JWT_SECRET yaratish
+
+Kamida 32 belgi kerak. Tasodifiy qiymat:
+
+```
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+`apps/api/.env` va `apps/api/.env.test` uchun alohida qiymat oling. Qiymatlarni hech qayerga yozib qoldirmang va git'ga qo'shmang.
+
+### Test muhiti
+
+Testlar faqat bazaning `test` sxemasida ishlaydi. `apps/api/.env.test` faylini `.env.example` dan nusxa olib yarating va quyidagicha o'zgartiring:
+
+- `DATABASE_URL` oxiriga `?schema=test` qo'shing (manzil asosiy `.env` dagi bilan bir xil, sxema `test`);
+- `BCRYPT_COST=4` (testlar tezroq ishlaydi);
+- `THROTTLE_LIMIT=1000` (testlar urinish chegarasiga tushmaydi);
+- `JWT_SECRET` uchun o'zining alohida qiymati.
+
+Bu fayl ham git'ga tushmaydi.
+
+### Baza porti
+
+Klasterning `5433` porti `D:\home-service-db\data\postgresql.conf` faylida belgilangan. `PG_PORT` o'zgaruvchisi faqat `pnpm db:*` skriptiga bazani qaysi portdan tekshirishni aytadi, portning o'zini o'zgartirmaydi.
+
 ## Har kuni
 
 Ikkita alohida oynada:
