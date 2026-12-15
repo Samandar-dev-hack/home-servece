@@ -1,0 +1,166 @@
+# Home Service — yo'l xaritasi
+
+> Sana: 2026-12-15. Bu fayl **nima, qaysi tartibda va qancha vaqtda** qilinishini aytadi.
+> Qarorlar va qoidalar — `loyiha-rejasi.md`. Har bosqichning aniq ish rejasi — `rejalar/`.
+> Har bosqich tugaganda shu fayldagi katakchalar belgilanadi.
+
+## 1. Katta maqsad va hozirgi chegara
+
+| | Katta maqsad | Hozir (birinchi versiya) |
+|---|---|---|
+| Hudud | Markaziy Osiyo shaharlari | Toshkent shahri |
+| Til | O'zbek, qozoq, qirg'iz, tojik va yana bitta (hali aniqlanmagan) | Faqat o'zbek (lotin) |
+| Xizmat | Elektr, santexnika va boshqalar; ustalar turlarga bo'linadi | Faqat elektr |
+| Mijoz | Oddiy foydalanuvchi, shirkat va tashkilotlar | Oddiy foydalanuvchi |
+| Ko'rinish | Sayt va mobil ilova | Telefonga o'rnatiladigan sayt |
+
+Poydevor katta maqsadga tayyor quriladi: matnlar tarjima faylida, bazada davlat → shahar → tuman, xizmatlar
+turkumlarga bo'lingan, server mobil ilova uchun ham ishlaydi.
+
+## 2. Rollar va kirish
+
+| Rol | Qanday hisob ochadi | Kirgandan keyin | Nima qila oladi |
+|---|---|---|---|
+| Mijoz | Saytda o'zi: ism, telefon, parol | Darrov `/mijoz` | Buyurtma beradi, kuzatadi, tasdiqlaydi, baho qo'yadi |
+| Usta | Saytda o'zi: ism, telefon, parol, keyin mutaxassislik, tuman va hujjatlar | `/usta` — admin tasdiqlaguncha «tekshirilmoqda» | Buyurtmani qabul qiladi, bajaradi, hisobot yozadi |
+| Admin | Saytda ocholmaydi — alohida buyruq bilan yaratiladi | `/admin` | Ustalarni tasdiqlaydi, buyurtmani ustaga belgilaydi, narx va hisob-kitobni yuritadi |
+| Tashkilot (keyin) | Admin ochib beradi | — | Bir nechta manzil, ustalar ro'yxati, oylik hisob-kitob |
+
+**Kirish qoidalari**
+- Telefon raqam va parol bilan. Raqam istalgan ko'rinishda yoziladi (`90 123 45 67`), tizim o'zi to'g'rilaydi.
+- Bir marta kirgan odam 7 kun qayta kirmaydi.
+- Bir daqiqada 5 martadan ortiq noto'g'ri urinish to'xtatiladi.
+- Har rol faqat o'z sahifalarini ko'radi; boshqasini ochsa, o'z bosh sahifasiga qaytariladi.
+- Parol unutilsa: birinchi versiyada admin yangi parol qo'yib beradi; keyin Telegram yoki SMS kod orqali.
+
+## 3. Ekranlar ro'yxati (UI)
+
+Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 28 ekran, 2 tasi chizilgan.
+
+**Ochiq sahifalar (hamma ko'radi)**
+- ⬜ Mehmon uchun bosh sahifa: xizmat nima, qanday ishlaydi, «Usta chaqirish»
+- ⬜ Xizmatlar va narxlar
+- ⬜ Kirish
+- ⬜ Ro'yxatdan o'tish
+- ⬜ Yordam va aloqa
+
+**Mijoz**
+- ✅ Bosh sahifa
+- ⬜ Buyurtma berish — 3 qadam: xizmat → muammo va rasm → manzil va tasdiq
+- ⬜ Buyurtmalarim
+- ✅ Buyurtma holati
+- ⬜ Smetani tasdiqlash
+- ⬜ Ishni tasdiqlash va baho
+- ⬜ Profil va manzillar
+- ⬜ Bildirishnomalar
+
+**Usta**
+- ⬜ Ariza: mutaxassislik, tumanlar, hujjatlar
+- ⬜ Tekshiruv holati
+- ⬜ Buyurtmalar ro'yxati
+- ⬜ Buyurtma tafsiloti: qabul yoki rad, «Yo'ldaman», «Boshladim», «Tugatdim»
+- ⬜ Ish hisoboti: oldin va keyin rasm, material
+- ⬜ Smeta yozish
+- ⬜ Daromad va platformaga qarz
+- ⬜ Profil
+
+**Admin** (kompyuter uchun ham qulay)
+- ⬜ Umumiy ko'rinish
+- ⬜ Buyurtmalar va ustani belgilash
+- ⬜ Ustalar: arizalarni tasdiqlash
+- ⬜ Mijozlar
+- ⬜ Xizmatlar va narxlar
+- ⬜ Hisob-kitob: ustalarning qarzi va to'lovlari
+- ⬜ Shikoyatlar va baholar
+
+## 4. UX maqsadlari (har ekran shularga tekshiriladi)
+
+1. Mijoz buyurtmani **3 qadamda, 1 daqiqa ichida** beradi.
+2. Har ekranda **bitta asosiy tugma** bor, u sariq.
+3. Mijoz **narxni buyurtmadan oldin** ko'radi.
+4. Buyurtma holati **har doim ko'rinadi**: hozir nima bo'lyapti va keyin nima bo'ladi.
+5. Telefonda **360 px** kenglikda yon tomonga surilmaydi; bosiladigan narsa kamida **44 px**.
+6. Har ekranda to'rt holat chizilgan: **yuklanmoqda, bo'sh, xato, tayyor**.
+7. Xato matni **nima bo'lganini va nima qilishni** aytadi, o'zbek tilida.
+8. Matn va fon orasidagi farq kamida **4,5 : 1**; hamma narsani klaviatura bilan bosib bo'ladi.
+9. Ikki marta bosish **ikki marta yozuv yaratmaydi**.
+10. Internet uzilsa, ilova buni **aytadi** va kiritilgan ma'lumotni yo'qotmaydi.
+
+## 5. Ish ro'yxati
+
+### 0-bosqich — asos · reja: `rejalar/2026-12-15-bosqich-0-asos.md`
+- **Backend:** ⬜ ish maydoni va `/api/health` · ⬜ baza: foydalanuvchi va usta · ⬜ ro'yxatdan o'tish, kirish, chiqish · ⬜ rol tekshiruvi va admin yaratish
+- **Frontend:** ⬜ sayt asosi, ranglar, shriftlar, tarjima fayli · ⬜ kirish va ro'yxatdan o'tish · ⬜ uch rolning bosh sahifasi
+- **Dizayn:** ✅ logo va ranglar · ⬜ kirish va ro'yxatdan o'tish ekranlari
+
+### 1-bosqich — mijoz buyurtmasi
+- **Backend:** ⬜ davlat, shahar, tuman · ⬜ xizmat turkumlari va narxlar · ⬜ manzillar · ⬜ buyurtma yaratish va rasm yuklash · ⬜ buyurtma holatlari va tarixi
+- **Frontend:** ⬜ buyurtma berish (3 qadam) · ⬜ buyurtmalarim · ⬜ buyurtma holati · ⬜ profil va manzillar
+- **Dizayn:** ⬜ buyurtma berish · ⬜ buyurtmalarim · ⬜ profil
+- **Ilova:** ⬜ saytni telefonga o'rnatish (belgi, nom, to'liq ekran)
+
+### 2-bosqich — admin
+- **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ buyurtmani ustaga belgilash · ⬜ xizmat va narxlarni boshqarish · ⬜ parolni tiklash
+- **Frontend:** ⬜ umumiy ko'rinish · ⬜ buyurtmalar · ⬜ ustalar · ⬜ mijozlar · ⬜ xizmatlar va narxlar
+- **Dizayn:** ⬜ admin ekranlari (5 ta)
+
+### 3-bosqich — usta
+- **Backend:** ⬜ ariza va hujjat yuklash · ⬜ qabul yoki rad, 15 daqiqa qoidasi · ⬜ holat o'zgarishlari · ⬜ ish hisoboti va materiallar · ⬜ smeta
+- **Frontend:** ⬜ ariza · ⬜ buyurtmalar · ⬜ buyurtma tafsiloti · ⬜ ish hisoboti · ⬜ smeta · ⬜ mijozda smetani tasdiqlash
+- **Dizayn:** ⬜ usta ekranlari (8 ta)
+
+### 4-bosqich — yakun va hisob-kitob
+- **Backend:** ⬜ mijoz tasdig'i va baho · ⬜ kafolat chaqiruvi (30 kun) · ⬜ platforma foizi va usta qarzi · ⬜ bildirishnomalar · ⬜ shikoyatlar
+- **Frontend:** ⬜ tasdiq va baho · ⬜ bildirishnomalar · ⬜ usta daromadi · ⬜ admin hisob-kitobi · ⬜ shikoyatlar
+- **Dizayn:** ⬜ baho · ⬜ bildirishnomalar · ⬜ daromad · ⬜ hisob-kitob
+
+### 5-bosqich — sinov va ishga tushirish
+- ⬜ Uch rol bilan boshidan oxirigacha sinov, telefonda
+- ⬜ Mehmon uchun bosh sahifa, xizmatlar va narxlar, yordam sahifasi
+- ⬜ Server, domen, zaxira nusxa
+- ⬜ Birinchi ustalar va narxlar ro'yxatini kiritish
+
+### Keyingi bosqichlar (tartib bilan)
+1. Santexnika turkumi
+2. Telegram bot orqali xabarlar va parolni tiklash
+3. Onlayn to'lov
+4. Tashkilotlar uchun hisob
+5. Boshqa tillar (kirill tillar uchun sarlavha shrifti almashtiriladi)
+6. Mobil ilova (App Store va Google Play)
+7. Obuna
+8. Boshqa shaharlar va davlatlar
+
+## 6. Muddat (taxminiy)
+
+Hisob Samandar va Claude kuniga 3–4 soat birga ishlashiga asoslangan. Bu taxmin, va'da emas: birinchi bosqich
+tugagach haqiqiy tezlik ko'rinadi va jadval shu yerda yangilanadi.
+
+| Bosqich | Ish kuni |
+|---|---|
+| 0 — asos | 2–3 |
+| 1 — mijoz buyurtmasi | 4–5 |
+| 2 — admin | 3–4 |
+| 3 — usta | 4–5 |
+| 4 — yakun va hisob-kitob | 3–4 |
+| 5 — sinov va ishga tushirish | 3–4 |
+| **Jami** | **19–25 ish kuni (taxminan 4–5 hafta)** |
+
+Dizayn har bosqich boshida shu bosqich ekranlari uchun qilinadi (1 kun) va yuqoridagi kunlarga kiradi.
+
+## 7. Ish tartibi
+
+Har bosqich bir xil yo'ldan o'tadi:
+
+1. **Dizayn** — bosqich ekranlari chiziladi, Samandar ko'rib tasdiqlaydi.
+2. **Ish rejasi** — `rejalar/` ga yoziladi, Samandar tasdiqlaydi.
+3. **Kod** — har vazifa avval test, keyin kod.
+4. **Tekshiruv** — testlar, brauzerda telefon kengligida ko'rish.
+5. **Commit va push** — har tugagan vazifa `main` ga commit qilinadi va GitHub'ga push qilinadi
+   (`Samandar-dev-hack/home-servece`). Reja va dizayn o'zgarishlari ham.
+
+## 8. Ochiq savollar
+
+1. Platforma foizi necha foiz?
+2. Xizmatlar ro'yxati va narxlari (Toshkent uchun) — Samandar tuzadi.
+3. Beshinchi til qaysi?
+4. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?

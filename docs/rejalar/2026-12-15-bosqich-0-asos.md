@@ -12,7 +12,7 @@
 
 ## Umumiy cheklovlar
 
-- Ishchi papka: `C:\Users\Админ\Desktop\home-service`. Git shu papkada, tarmoq `main`. GitHub'ga push qilinmaydi (Samandar aytmaguncha).
+- Ishchi papka: `C:\Users\Админ\Desktop\home-service`. Git shu papkada allaqachon ochilgan, tarmoq `main`, `origin` ulangan.
 - Foydalanuvchi ko'radigan hamma matn o'zbek tilida, lotin yozuvida, shu rejadagi so'zlar bilan aynan.
 - Ranglar aynan: ko'k `#1A56FF`, sariq `#FFD60A`, matn `#0B1B3F`, fon `#F2F6FF`, chiziq `#D6E0F5`, xira matn `#52628A`, yashil `#17754A`. Shriftlar: sarlavha Space Grotesk, matn Inter (paketdan, Google'ga so'rovsiz).
 - Avval telefon: har sahifa 360 px kenglikda gorizontal aylantirishsiz ishlaydi; bosiladigan narsa kamida 44 px.
@@ -20,7 +20,9 @@
 - `.npmrc`: `save-exact=true`. Paket versiyalari `^` yoki `~` siz.
 - Sir saqlanadigan narsa (`.env`, parol, `JWT_SECRET`) git'ga tushmaydi; `.env.example` tushadi.
 - `window.alert` va `window.confirm` ishlatilmaydi. Foydalanuvchi matni `innerHTML` bilan qo'yilmaydi.
-- Xato javobi shakli har doim `{ "message": string }`.
+- Xato javobi shakli har doim `{ "code": string, "message": string }`: `code` — o'zgarmaydigan inglizcha kalit (keyin boshqa tillarga tarjima shu kalit bo'yicha qilinadi), `message` — o'zbekcha matn.
+- Saytda ko'rinadigan hamma matn `apps/web/src/i18n/uz.ts` lug'atida turadi; sahifa ichida qattiq yozilgan matn bo'lmaydi. Til qo'shish keyin yangi lug'at fayli bo'ladi. Shu rejadagi «aynan» matnlar lug'atning qiymatlari.
+- GitHub'ga push: har vazifaning commit'idan keyin `git push origin main` (Samandar, 2026-12-15). Uzoq repo: `https://github.com/Samandar-dev-hack/home-servece.git`.
 - `prisma migrate reset` yoki bazani tozalaydigan buyruq faqat `test` sxemasida.
 
 ## Tekshiruvda e'tibor
@@ -42,10 +44,10 @@
 - Test: `apps/api/test/health.spec.ts`
 
 **Bog'lanishlar:**
-- Beradi: `createApp(): Promise<INestApplication>` (`app.factory.ts`) — global prefiks `api`, `cookie-parser`, xato filtri (`{message}` shakli). `main.ts` va hamma testlar shuni ishlatadi.
+- Beradi: `createApp(): Promise<INestApplication>` (`app.factory.ts`) — global prefiks `api`, `cookie-parser`, xato filtri (`{code, message}` shakli; noma'lum yo'l — `NOT_FOUND`, kutilmagan xato — 500 `INTERNAL`, `Serverda xato yuz berdi`). `main.ts` va hamma testlar shuni ishlatadi.
 - Beradi: ildiz skriptlari `pnpm dev:api`, `pnpm dev:web`, `pnpm test`, `pnpm typecheck`.
 
-- [ ] **1-qadam: Ish maydonini yarating.** `git init -b main`; `pnpm-workspace.yaml` da `packages: ["apps/*"]`; ildiz `package.json` da `"packageManager": "pnpm@9.15.0"` va skriptlar: `dev:api` → `pnpm --filter api dev`, `dev:web` → `pnpm --filter web dev`, `test` → `pnpm -r test`, `typecheck` → `pnpm -r typecheck`. `.gitignore`: `node_modules`, `dist`, `.env`, `.env.test`, `*.tsbuildinfo`, `uploads`.
+- [ ] **1-qadam: Ish maydonini yarating.** Git va `.gitignore` bor — qayta ochilmaydi; `pnpm-workspace.yaml` da `packages: ["apps/*"]`; ildiz `package.json` da `"packageManager": "pnpm@9.15.0"` va skriptlar: `dev:api` → `pnpm --filter api dev`, `dev:web` → `pnpm --filter web dev`, `test` → `pnpm -r test`, `typecheck` → `pnpm -r typecheck`. `.gitignore`: `node_modules`, `dist`, `.env`, `.env.test`, `*.tsbuildinfo`, `uploads`.
 
 - [ ] **2-qadam: Yiqiladigan testni yozing.**
 
@@ -64,7 +66,7 @@ describe('GET /api/health', () => {
     await app.init();
     const res = await request(app.getHttpServer()).get('/api/yoq-sahifa');
     expect(res.status).toBe(404);
-    expect(res.body).toEqual({ message: 'Topilmadi' });
+    expect(res.body).toMatchObject({ message: 'Topilmadi' });
     await app.close();
   });
 });
@@ -160,17 +162,19 @@ it('starts a master profile as PENDING and deletes it with the user', async () =
   - Cookie: nomi `hs_session`, `httpOnly`, `sameSite: 'lax'`, `path: '/'`, `secure` faqat `NODE_ENV=production` da, muddati 7 kun. JWT ichida `{sub, role}`, muddati 7 kun.
   - Xato matnlari (aynan):
 
-| Holat | Kod | `message` |
-|---|---|---|
-| Telefon noto'g'ri | 400 | `Telefon raqam noto'g'ri. Namuna: +998 90 123 45 67` |
-| Ism 2 belgidan kam yoki 80 dan ko'p | 400 | `Ismingizni kiriting` |
-| Parol 8 belgidan kam | 400 | `Parol kamida 8 ta belgidan iborat bo'lsin` |
-| Parol 72 baytdan uzun | 400 | `Parol juda uzun` |
-| Rol `ADMIN` yoki noma'lum | 400 | `Rol noto'g'ri` |
-| Raqam band | 409 | `Bu raqam ro'yxatdan o'tgan` |
-| Telefon yoki parol xato | 401 | `Telefon yoki parol noto'g'ri` |
-| Sessiya yo'q yoki eskirgan | 401 | `Avval tizimga kiring` |
-| Urinish ko'p | 429 | `Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring` |
+| Holat | Status | `code` | `message` |
+|---|---|---|---|
+| Telefon noto'g'ri | 400 | `PHONE_INVALID` | `Telefon raqam noto'g'ri. Namuna: +998 90 123 45 67` |
+| Ism 2 belgidan kam yoki 80 dan ko'p | 400 | `NAME_INVALID` | `Ismingizni kiriting` |
+| Parol 8 belgidan kam | 400 | `PASSWORD_SHORT` | `Parol kamida 8 ta belgidan iborat bo'lsin` |
+| Parol 72 baytdan uzun | 400 | `PASSWORD_LONG` | `Parol juda uzun` |
+| Rol `ADMIN` yoki noma'lum | 400 | `ROLE_INVALID` | `Rol noto'g'ri` |
+| Raqam band | 409 | `PHONE_TAKEN` | `Bu raqam ro'yxatdan o'tgan` |
+| Telefon yoki parol xato | 401 | `BAD_CREDENTIALS` | `Telefon yoki parol noto'g'ri` |
+| Sessiya yo'q yoki eskirgan | 401 | `UNAUTHENTICATED` | `Avval tizimga kiring` |
+| Urinish ko'p | 429 | `TOO_MANY_ATTEMPTS` | `Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring` |
+
+Testlarda xato javobi `toMatchObject({ message })` bilan, shu jadvaldagi `code` esa har holat uchun kamida bir marta `toMatchObject({ code })` bilan tekshiriladi.
 
 - [ ] **1-qadam: `normalizePhone` uchun yiqiladigan testni yozing.**
 
@@ -220,14 +224,14 @@ it.each([
 ])('rejects %j', async (patch, message) => {
   const res = await agent.post('/api/auth/register').send({ ...valid, ...patch });
   expect(res.status).toBe(400);
-  expect(res.body).toEqual({ message });
+  expect(res.body).toMatchObject({ message });
   expect(await prisma.user.count()).toBe(0);
 });
 it('rejects a phone that is already registered, in any spelling', async () => {
   await agent.post('/api/auth/register').send(valid);
   const res = await request(server).post('/api/auth/register').send({ ...valid, phone: '+998901234567' });
   expect(res.status).toBe(409);
-  expect(res.body).toEqual({ message: "Bu raqam ro'yxatdan o'tgan" });
+  expect(res.body).toMatchObject({ message: "Bu raqam ro'yxatdan o'tgan" });
   expect(await prisma.user.count()).toBe(1);
 });
 it('logs in with the right password and gives one message for every wrong pair', async () => {
@@ -236,13 +240,13 @@ it('logs in with the right password and gives one message for every wrong pair',
   for (const body of [{ phone: '90 123 45 67', password: 'xato-parol' }, { phone: '90 999 99 99', password: 'parol12345' }]) {
     const res = await request(server).post('/api/auth/login').send(body);
     expect(res.status).toBe(401);
-    expect(res.body).toEqual({ message: "Telefon yoki parol noto'g'ri" });
+    expect(res.body).toMatchObject({ message: "Telefon yoki parol noto'g'ri" });
   }
 });
 it('closes the session on logout and when the user is deleted', async () => {
   await agent.post('/api/auth/register').send(valid);
   expect((await agent.post('/api/auth/logout')).status).toBe(204);
-  expect((await agent.get('/api/auth/me')).body).toEqual({ message: 'Avval tizimga kiring' });
+  expect((await agent.get('/api/auth/me')).body).toMatchObject({ message: 'Avval tizimga kiring' });
   await agent.post('/api/auth/login').send({ phone: valid.phone, password: valid.password });
   await prisma.user.deleteMany();
   expect((await agent.get('/api/auth/me')).status).toBe(401);
@@ -274,7 +278,7 @@ it('shows a changed master status on the next request', async () => {
 
 **Bog'lanishlar:**
 - Oladi: `AuthGuard`, `SessionUser`, `@CurrentUser()`.
-- Beradi: `@Roles(...roles: Role[])`, `RolesGuard` (rol mos kelmasa 403 `{ message: "Bu sahifaga ruxsatingiz yo'q" }`); `GET /api/admin/overview` (faqat `ADMIN`) → `{ customers: number; masters: number; pendingMasters: number }`; `ensureAdmin(prisma, input: { phone: string; password: string; fullName: string }): Promise<'created' | 'exists'>`.
+- Beradi: `@Roles(...roles: Role[])`, `RolesGuard` (rol mos kelmasa 403 `{ code: 'FORBIDDEN', message: "Bu sahifaga ruxsatingiz yo'q" }`); `GET /api/admin/overview` (faqat `ADMIN`) → `{ customers: number; masters: number; pendingMasters: number }`; `ensureAdmin(prisma, input: { phone: string; password: string; fullName: string }): Promise<'created' | 'exists'>`.
 
 - [ ] **1-qadam: Yiqiladigan testni yozing.**
 
@@ -290,7 +294,7 @@ it('refuses anonymous and non-admin callers', async () => {
   await customer.post('/api/auth/register').send(validCustomer);
   const res = await customer.get('/api/admin/overview');
   expect(res.status).toBe(403);
-  expect(res.body).toEqual({ message: "Bu sahifaga ruxsatingiz yo'q" });
+  expect(res.body).toMatchObject({ message: "Bu sahifaga ruxsatingiz yo'q" });
 });
 it('counts customers, masters and pending masters for the admin', async () => {
   await request(server).post('/api/auth/register').send(validCustomer);
@@ -323,7 +327,7 @@ it('creates the admin once and never promotes an existing account', async () => 
 
 **Fayllar:**
 - Yaratiladi: `apps/web/package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.setup.ts`, `index.html`
-- Yaratiladi: `apps/web/src/main.tsx`, `src/app.css`, `src/api/client.ts`, `src/auth/hooks.ts`, `src/auth/types.ts`
+- Yaratiladi: `apps/web/src/main.tsx`, `src/app.css`, `src/api/client.ts`, `src/auth/hooks.ts`, `src/auth/types.ts`, `src/i18n/uz.ts`, `src/i18n/index.ts`
 - Yaratiladi: `apps/web/src/components/Logo.tsx`, `Button.tsx`, `Field.tsx`, `FormError.tsx`
 - Yaratiladi: `apps/web/src/pages/Login.tsx`, `src/pages/Register.tsx`
 - Test: `apps/web/src/pages/Login.test.tsx`, `apps/web/src/pages/Register.test.tsx`
@@ -331,7 +335,8 @@ it('creates the admin once and never promotes an existing account', async () => 
 **Bog'lanishlar:**
 - Oladi: 3-vazifadagi yo'llar va xato shakli.
 - Beradi:
-  - `api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T>` — `/api` + `path`, `credentials: 'same-origin'`; xatoda `ApiError { status: number; message: string }` otadi; tarmoq uzilsa `ApiError(0, "Internet yo'q. Ulanib, qayta urinib ko'ring")`; 204 da `undefined`.
+  - `api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T>` — `/api` + `path`, `credentials: 'same-origin'`; xatoda `ApiError { status: number; code: string; message: string }` otadi; tarmoq uzilsa `ApiError(0, 'NETWORK', "Internet yo'q. Ulanib, qayta urinib ko'ring")`; 204 da `undefined`.
+  - `uz` lug'ati (`src/i18n/uz.ts`, `as const` obyekt, bo'limlar: `common`, `login`, `register`, `customer`, `master`, `admin`, `notFound`, `errors`) va `t` (`src/i18n/index.ts` hozircha `export const t = uz`). Sahifalar matnni `t.login.title` ko'rinishida oladi. `type Dictionary = typeof uz` — keyingi tillar shu turga mos yoziladi.
   - `type Role = 'CUSTOMER' | 'MASTER' | 'ADMIN'`, `type SessionUser` (3-vazifadagi bilan bir xil maydonlar).
   - `useMe(): UseQueryResult<SessionUser | null>` (401 → `null`, kalit `['me']`), `useLogin()`, `useRegister()`, `useLogout()` — muvaffaqiyatda `['me']` ni yangilaydi.
   - `<Logo size?: number />` (`dizayn/logo/logo-belgi.svg` dagi chizma aynan), `<Button variant: 'primary' | 'outline'>` (primary: sariq fon, to'q matn; balandligi 48 px), `<Field label type name autoComplete hint?>`, `<FormError message?>` (`role="alert"`).

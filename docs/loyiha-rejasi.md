@@ -10,7 +10,13 @@ Home Service — uyida elektr bilan muammo chiqqan odam (mijoz) va tekshirilgan 
 Mijoz muammosini yozadi va rasmini yuboradi, admin ustani belgilaydi, usta keladi va ishni bajaradi, mijoz
 tasdiqlaydi va baho qo'yadi.
 
-Birinchi versiya bitta shaharda, kam sonli usta bilan ishlaydigan haqiqiy xizmat sifatida rejalashtirilgan.
+Birinchi versiya Toshkent shahrida, kam sonli usta bilan ishlaydigan haqiqiy xizmat sifatida rejalashtirilgan.
+
+**Katta maqsad (Samandar, 2026-12-15):** xizmat keyinchalik Markaziy Osiyo shaharlariga chiqadi, besh tilda ishlaydi
+(o'zbek, qozoq, qirg'iz, tojik va yana bitta), elektrdan tashqari santexnika va boshqa turlarni, oddiy mijozdan
+tashqari shirkat va tashkilotlarni qamraydi, sayt va mobil ilova ko'rinishida bo'ladi. Birinchi versiya bularni
+qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qatorlari). Tartib va muddat —
+`yol-xaritasi.md`.
 
 ## 2. Qarorlar
 
@@ -26,7 +32,12 @@ Birinchi versiya bitta shaharda, kam sonli usta bilan ishlaydigan haqiqiy xizmat
 | To'lov | Onlayn to'lov yo'q. Mijoz ustaga to'laydi, admin belgilaydi | Taklif |
 | Platforma daromadi | Har buyurtmadan foiz, ustaning platformaga qarzi sifatida yoziladi | Taklif |
 | Usta belgilash | Admin qo'lda belgilaydi | Taklif |
-| Qamrov | Bitta shahar, tumanlar ro'yxati bilan | Taklif |
+| Qamrov | Toshkent shahri, tumanlar ro'yxati bilan | Samandar qarori |
+| Til | Hozircha faqat o'zbek (lotin) | Samandar qarori |
+| Poydevor: til | Saytdagi hamma matn tarjima faylida turadi; xato javobida o'zgarmas `code` bor | Taklif |
+| Poydevor: hudud | Bazada davlat → shahar → tuman; telefon xalqaro ko'rinishda saqlanadi | Taklif |
+| Poydevor: xizmat | Xizmatlar turkumlarga bo'linadi, usta o'z turkumlarini belgilaydi; hozir faqat «Elektr» yoqilgan | Taklif |
+| Poydevor: ilova | Sayt telefonga o'rnatiladigan qilib quriladi; server mobil ilovaga ham xizmat qila oladi | Taklif |
 
 ## 3. Birinchi versiyaga kiradi
 
@@ -89,7 +100,9 @@ Yangi → Usta belgilandi → Usta qabul qildi → Usta yo'lda → Ish bajarilmo
 | `users` | Telefon, parol, ism, rol (mijoz, usta, admin) |
 | `master_profiles` | Usta holati (kutilmoqda, tasdiqlangan, rad etilgan), tajriba, o'rtacha baho |
 | `master_documents` | Usta yuborgan hujjat fayllari |
-| `districts` | Tumanlar |
+| `countries`, `cities` | Davlat (telefon kodi, pul birligi) va shahar; hozir bitta qator: O'zbekiston, Toshkent |
+| `districts` | Shahar tumanlari |
+| `service_categories` | Xizmat turkumlari (Elektr, keyin Santexnika); `master_categories` — usta qaysi turkumda ishlaydi |
 | `master_districts` | Qaysi usta qaysi tumanda ishlaydi |
 | `services` | Xizmat nomi, narxi, faolligi |
 | `addresses` | Mijoz manzillari |
@@ -138,11 +151,12 @@ Uch yo'l ko'rib chiqildi:
 
 ## 10. Ochiq savollar
 
-1. Qaysi shahar va qaysi tumanlar?
-2. Platforma foizi necha foiz?
-3. Xizmatlar ro'yxati va narxlari (dastlabki ro'yxatni Samandar tuzadi).
-4. Kirish usuli: telefon va parol (taklif) yoki SMS kod (pullik).
-5. Usta haqi: mijoz to'lagan summadan foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+1. Platforma foizi necha foiz?
+2. Xizmatlar ro'yxati va narxlari (Toshkent uchun dastlabki ro'yxatni Samandar tuzadi).
+3. Beshinchi til qaysi?
+4. Usta haqi: mijoz to'lagan summadan foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+
+Hal bo'lganlar: shahar — Toshkent; kirish usuli — telefon va parol (0-bosqich rejasi shu bilan tasdiqlangan).
 
 ## 11. Dizayn
 
