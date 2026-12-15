@@ -12,6 +12,14 @@ function tokenOf(payload: unknown): string | null {
   return typeof data.token === 'string' && data.token !== '' ? data.token : null;
 }
 
+function accepted(payload: unknown): boolean {
+  if (typeof payload !== 'object' || payload === null || !('id' in payload)) return false;
+  const { id } = payload;
+  const status = 'status' in payload && typeof payload.status === 'string' ? payload.status.toLowerCase() : '';
+  const hasId = (typeof id === 'string' && id !== '') || typeof id === 'number';
+  return hasId && !['error', 'fail', 'failed', 'rejected'].includes(status);
+}
+
 async function drain(response: Response): Promise<void> {
   await response.arrayBuffer().catch(() => undefined);
 }
@@ -27,14 +35,20 @@ export class EskizSmsSender extends SmsSender {
 
   async send(phone: string, text: string): Promise<void> {
     const fields = { mobile_phone: phone.replace(/^\+/, ''), message: text, from: this.options.from };
-    let response = await this.post('/message/sms/send', fields, await this.currentToken());
+    const used = this.currentToken();
+    let response = await this.post('/message/sms/send', fields, await used);
     if (response.status === 401) {
       await drain(response);
-      this.token = null;
+      if (this.token === used) this.token = null;
       response = await this.post('/message/sms/send', fields, await this.currentToken());
     }
-    await drain(response);
-    if (!response.ok) throw new Error(`Eskiz SMS qabul qilmadi: HTTP ${response.status}`);
+    if (!response.ok) {
+      await drain(response);
+      throw new Error(`Eskiz SMS qabul qilmadi: HTTP ${response.status}`);
+    }
+    if (!accepted(await response.json().catch(() => null))) {
+      throw new Error("Eskiz javobida xabar raqami yo'q yoki holati xato");
+    }
   }
 
   private currentToken(): Promise<string> {

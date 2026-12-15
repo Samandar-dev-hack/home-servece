@@ -69,6 +69,23 @@ describe('EskizSmsSender', () => {
     expect(calls[3].headers.authorization).toBe('Bearer tok-2');
   });
 
+  it('does not drop a token that another send has already renewed', async () => {
+    const { fn, calls } = fakeFetch([login('tok-1'), json(401, {}), json(401, {}), login('tok-2'), sent(), sent()]);
+    const sender = eskiz(fn);
+    await Promise.all([sender.send('+998901234567', TEXT), sender.send('+998907654321', TEXT)]);
+    expect(calls.filter((c) => c.url === `${BASE}/auth/login`)).toHaveLength(2);
+    expect(calls.slice(4).map((c) => c.headers.authorization)).toEqual(['Bearer tok-2', 'Bearer tok-2']);
+  });
+
+  it.each([
+    ['an error status', { status: 'error', message: 'Invalid number' }],
+    ['no message id', { message: 'Waiting for SMS provider', status: 'waiting' }],
+    ['an empty body', {}],
+  ])('treats a 2xx answer with %s as a failure', async (_name, body) => {
+    const { fn } = fakeFetch([login('tok-1'), json(200, body)]);
+    await expect(eskiz(fn).send('+998901234567', TEXT)).rejects.toThrow();
+  });
+
   it('gives up after the second 401', async () => {
     const { fn, calls } = fakeFetch([login('tok-1'), json(401, {}), login('tok-2'), json(401, {})]);
     await expect(eskiz(fn).send('+998901234567', TEXT)).rejects.toThrow();
