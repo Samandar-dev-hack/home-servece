@@ -2,16 +2,24 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PhoneFrameGate } from './PhoneShell';
 
-function stubViewport(wide: boolean) {
+function stubDevice(width: number, mouse: boolean) {
   vi.stubGlobal(
     'matchMedia',
-    vi.fn((query: string) => ({
-      matches: wide && query === '(min-width: 768px)',
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
+    vi.fn((query: string) => {
+      const minWidth = Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0);
+      const needsMouse = query.includes('hover: hover') && query.includes('pointer: fine');
+      return {
+        matches: width >= minWidth && (!needsMouse || mouse),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      };
+    }),
   );
+}
+
+function stubViewport(wide: boolean) {
+  stubDevice(wide ? 1200 : 400, true);
 }
 
 function renderGate() {
@@ -42,6 +50,19 @@ describe('phone frame on wide screens', () => {
     expect(frame).toHaveAttribute('height', '844');
     expect(screen.getAllByText("Telefon ko'rinishi").length).toBeGreaterThan(0);
     expect(screen.queryByText('real app')).not.toBeInTheDocument();
+  });
+
+  it('shows the frame in a 751 px wide window with a mouse', () => {
+    stubDevice(751, true);
+    const { container } = renderGate();
+    expect(container.querySelector('iframe')).not.toBeNull();
+  });
+
+  it('shows no frame on a 900 px wide touch device', () => {
+    stubDevice(900, false);
+    const { container } = renderGate();
+    expect(screen.getByText('real app')).toBeInTheDocument();
+    expect(container.querySelector('iframe')).toBeNull();
   });
 
   it('shows the normal app on a narrow window', () => {

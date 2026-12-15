@@ -3,7 +3,7 @@ import { dictionaries } from '../i18n';
 import { defaultLanguage, isLanguageCode, type LanguageCode } from '../i18n/languages';
 import { readSetting } from '../storage';
 
-const WIDE_QUERY = '(min-width: 768px)';
+const WIDE_QUERY = '(min-width: 600px) and (hover: hover) and (pointer: fine)';
 const SCREEN_WIDTH = 390;
 const SCREEN_HEIGHT = 844;
 const BEZEL = 12;
