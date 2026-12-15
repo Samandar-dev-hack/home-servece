@@ -101,7 +101,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Ilova:** ⬜ saytni telefonga o'rnatish (belgi, nom, to'liq ekran)
 
 ### 2-bosqich — admin
-- **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ buyurtmani ustaga belgilash · ⬜ xizmat va narxlarni boshqarish · ⬜ parolni tiklash
+- **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ buyurtmani ustaga belgilash · ⬜ xizmat va narxlarni boshqarish · ✅ parolni tiklash (SMS kod bilan, 2026-12-16)
 - **Frontend:** ⬜ umumiy ko'rinish · ⬜ buyurtmalar · ⬜ ustalar · ⬜ mijozlar · ⬜ xizmatlar va narxlar
 - **Dizayn:** ⬜ admin ekranlari (5 ta)
 
@@ -116,6 +116,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Dizayn:** ⬜ baho · ⬜ bildirishnomalar · ⬜ daromad · ⬜ hisob-kitob
 
 ### 5-bosqich — sinov va ishga tushirish
+- ⬜ Eskiz.uz bilan haqiqiy SMS sinovi; SMS suiiste'moliga qarshi himoya (rejalar/2026-12-16-sms-tasdiqlash.md, «Ishga tushirishdan oldin»)
 - ⬜ Qozoq, qirg'iz, tojik (va rus, ingliz) matnlarini ona tili egasi tekshiradi
 - ⬜ Uch rol bilan boshidan oxirigacha sinov, telefonda
 - ⬜ Mehmon uchun bosh sahifa, xizmatlar va narxlar, yordam sahifasi
@@ -123,7 +124,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - ⬜ Birinchi ustalar va narxlar ro'yxatini kiritish
 
 ### Keyingi bosqichlar (tartib bilan)
-1. Telegram bot orqali xabarlar va parolni tiklash
+1. Telegram bot orqali xabarlar
 2. Onlayn to'lov
 3. Tashkilotlar uchun hisob
 4. Mobil ilova (App Store va Google Play)

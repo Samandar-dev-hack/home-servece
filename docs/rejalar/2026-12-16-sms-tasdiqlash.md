@@ -2,6 +2,12 @@
 
 > Samandar tasdiqladi; SMS xizmati — **Eskiz.uz** (Samandar qarori). Eskiz hisobi va kaliti Samandar tomonidan ochiladi;
 > ungacha kod faqat kompyuterdagi server oynasida ko'rinadi (sinov uchun).
+> **Holat: tayyor (2026-12-16, `d24f99c`).** Tekshiruvdan keyin qo'shilgan: ro'yxatdan o'tish uni boshlagan
+> brauzerga bog'langan (`hs_reg` cookie); kunlik chegaralar — bitta raqamga 24 soatda 10 SMS (`SMS_DAILY_LIMIT`), 15 ta
+> noto'g'ri urinish, butun sayt bo'yicha `SMS_DAILY_BUDGET` (standart 500, `SMS_UNAVAILABLE`).
+> **Ishga tushirishdan oldin:** Eskiz bilan haqiqiy SMS sinovi; bitta raqamni 15 ta noto'g'ri urinish bilan 24 soatga
+> bloklash va umumiy SMS byudjetini tugatish mumkinligiga qarshi qo'shimcha himoya (masalan, «robot emasman» tekshiruvi);
+> `register/start` raqam ro'yxatda borligini aytadi (`PHONE_TAKEN`) — Samandar qarori kutilmoqda.
 
 ## Maqsad
 
