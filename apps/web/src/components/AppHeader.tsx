@@ -2,6 +2,7 @@ import { errorText } from '../api/errors';
 import { useLogout } from '../auth/hooks';
 import { useT } from '../i18n/LanguageProvider';
 import { FormError } from './FormError';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -14,11 +15,10 @@ export function AppHeader() {
       <div className="relative flex h-11 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <Logo />
-          <span className="truncate font-display text-[19px] font-bold tracking-tight max-[399px]:sr-only">
-            {t.common.appName}
-          </span>
+          <span className="sr-only">{t.common.appName}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
           <button
             type="button"

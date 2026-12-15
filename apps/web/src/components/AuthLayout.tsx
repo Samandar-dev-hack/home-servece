@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useT } from '../i18n/LanguageProvider';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -15,6 +16,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </div>
