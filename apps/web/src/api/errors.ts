@@ -17,6 +17,12 @@ export const errorCodes = [
   'INTERNAL',
   'BAD_REQUEST',
   'PAYLOAD_TOO_LARGE',
+  'CODE_INVALID',
+  'CODE_EXPIRED',
+  'CODE_ATTEMPTS',
+  'CODE_RESEND_WAIT',
+  'SMS_LIMIT',
+  'SMS_FAILED',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

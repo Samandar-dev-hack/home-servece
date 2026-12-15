@@ -96,5 +96,11 @@ export const en: Dictionary = {
     INTERNAL: 'Server error',
     BAD_REQUEST: 'Invalid request. Refresh the page and try again',
     PAYLOAD_TOO_LARGE: 'The data you sent is too large',
+    CODE_INVALID: 'Wrong code',
+    CODE_EXPIRED: 'The code has expired. Request a new one',
+    CODE_ATTEMPTS: 'No attempts left. Request a new code',
+    CODE_RESEND_WAIT: 'Please wait a little before requesting a new code',
+    SMS_LIMIT: 'Too many SMS requested. Try again in 10 minutes',
+    SMS_FAILED: "Couldn't send the SMS. Try again shortly",
   },
 };

@@ -94,5 +94,11 @@ export const uz = {
     INTERNAL: 'Serverda xato yuz berdi',
     BAD_REQUEST: "So'rov noto'g'ri tuzilgan. Sahifani yangilab, qayta urinib ko'ring",
     PAYLOAD_TOO_LARGE: "Yuborilgan ma'lumot juda katta",
+    CODE_INVALID: "Kod noto'g'ri",
+    CODE_EXPIRED: "Kod muddati tugadi. Yangi kod so'rang",
+    CODE_ATTEMPTS: "Urinishlar tugadi. Yangi kod so'rang",
+    CODE_RESEND_WAIT: "Yangi kodni biroz keyin so'rang",
+    SMS_LIMIT: "SMS juda ko'p so'raldi. 10 daqiqadan keyin urinib ko'ring",
+    SMS_FAILED: "SMS yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring",
   },
 };
