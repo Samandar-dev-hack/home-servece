@@ -27,6 +27,7 @@ export const ru: Dictionary = {
     logout: 'Выйти',
   },
   loading: 'Загрузка…',
+  phoneView: 'Вид телефона',
   customer: {
     greeting: (name: string) => `Здравствуйте, ${name}`,
     title: 'Чем вам помочь?',

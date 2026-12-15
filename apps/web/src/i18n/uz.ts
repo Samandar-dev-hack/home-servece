@@ -25,6 +25,7 @@ export const uz = {
     logout: 'Chiqish',
   },
   loading: 'Yuklanmoqda…',
+  phoneView: "Telefon ko'rinishi",
   customer: {
     greeting: (name: string) => `Assalomu alaykum, ${name}`,
     title: 'Qanday yordam kerak?',

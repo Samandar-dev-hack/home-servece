@@ -1,0 +1,150 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { dictionaries } from '../i18n';
+import { defaultLanguage, isLanguageCode, type LanguageCode } from '../i18n/languages';
+import { readSetting } from '../storage';
+
+const WIDE_QUERY = '(min-width: 768px) and (min-height: 700px)';
+const SCREEN_WIDTH = 390;
+const SCREEN_HEIGHT = 844;
+const BEZEL = 12;
+const MARGIN = 32;
+const CAPTION_SPACE = 40;
+const BODY_WIDTH = SCREEN_WIDTH + BEZEL * 2;
+const BODY_HEIGHT = SCREEN_HEIGHT + BEZEL * 2;
+
+function isWide(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(WIDE_QUERY).matches;
+}
+
+function isTopLevel(): boolean {
+  return window.self === window.top;
+}
+
+function useWide(): boolean {
+  const [wide, setWide] = useState(isWide);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const query = window.matchMedia(WIDE_QUERY);
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return wide;
+}
+
+function savedLanguage(): LanguageCode {
+  const saved = readSetting('hs.lang');
+  return isLanguageCode(saved) ? saved : defaultLanguage;
+}
+
+function useSavedLanguage(): [LanguageCode, () => void] {
+  const [language, setLanguage] = useState(savedLanguage);
+  const refresh = () => setLanguage(savedLanguage());
+  useEffect(() => {
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, []);
+  return [language, refresh];
+}
+
+function useScale(): number {
+  const [scale, setScale] = useState(() => fitScale());
+  useEffect(() => {
+    const update = () => setScale(fitScale());
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return scale;
+}
+
+function fitScale(): number {
+  const room = window.innerHeight - MARGIN * 2 - CAPTION_SPACE;
+  return Math.min(1, room / BODY_HEIGHT);
+}
+
+function currentUrl(): string {
+  return window.location.pathname + window.location.search + window.location.hash;
+}
+
+export function PhoneShell() {
+  const [language, refreshLanguage] = useSavedLanguage();
+  const scale = useScale();
+  const [src] = useState(currentUrl);
+  const caption = dictionaries[language].phoneView;
+
+  const syncOuter = (frame: HTMLIFrameElement | null) => {
+    try {
+      const inner = frame?.contentWindow?.location;
+      if (!inner || inner.href === 'about:blank') {
+        return;
+      }
+      const next = inner.pathname + inner.search + inner.hash;
+      if (next !== currentUrl()) {
+        window.history.replaceState(null, '', next);
+      }
+    } catch {
+      return;
+    }
+  };
+
+  const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      syncOuter(frame);
+      refreshLanguage();
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [frame]);
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-ground">
+      <div
+        style={{
+          width: BODY_WIDTH * scale,
+          height: BODY_HEIGHT * scale,
+        }}
+      >
+        <div
+          className="relative rounded-[48px] border border-line bg-ink shadow-2xl"
+          style={{
+            width: BODY_WIDTH,
+            height: BODY_HEIGHT,
+            padding: BEZEL,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-[5px] h-[6px] w-20 -translate-x-1/2 rounded-full bg-surface/30"
+          />
+          <iframe
+            ref={setFrame}
+            title={caption}
+            src={src}
+            width={SCREEN_WIDTH}
+            height={SCREEN_HEIGHT}
+            onLoad={() => {
+              syncOuter(frame);
+              refreshLanguage();
+            }}
+            className="block rounded-[36px] border-0 bg-surface"
+          />
+        </div>
+      </div>
+      <p className="mt-4 text-sm text-muted">{caption}</p>
+    </div>
+  );
+}
+
+export function PhoneFrameGate({ children }: { children: ReactNode }) {
+  const wide = useWide();
+  if (wide && isTopLevel()) {
+    return <PhoneShell />;
+  }
+  return children;
+}

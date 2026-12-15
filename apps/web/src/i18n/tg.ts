@@ -27,6 +27,7 @@ export const tg: Dictionary = {
     logout: 'Баромадан',
   },
   loading: 'Боргирӣ…',
+  phoneView: 'Намуди телефон',
   customer: {
     greeting: (name: string) => `Ассалому алайкум, ${name}`,
     title: 'Чӣ гуна кӯмак лозим аст?',

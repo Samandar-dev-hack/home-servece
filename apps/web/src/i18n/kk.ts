@@ -27,6 +27,7 @@ export const kk: Dictionary = {
     logout: 'Шығу',
   },
   loading: 'Жүктелуде…',
+  phoneView: 'Телефон көрінісі',
   customer: {
     greeting: (name: string) => `Сәлеметсіз бе, ${name}`,
     title: 'Қандай көмек керек?',

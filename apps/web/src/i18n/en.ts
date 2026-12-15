@@ -27,6 +27,7 @@ export const en: Dictionary = {
     logout: 'Log out',
   },
   loading: 'Loading…',
+  phoneView: 'Phone view',
   customer: {
     greeting: (name: string) => `Hello, ${name}`,
     title: 'What do you need help with?',
