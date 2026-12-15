@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -102,5 +102,13 @@ describe('Register', () => {
   it('shows the password hint', () => {
     renderPage(<Register />);
     expect(screen.getByText('Kamida 8 ta belgi')).toBeInTheDocument();
+  });
+
+  it('names the role group and keeps both radios inside it', () => {
+    renderPage(<Register />);
+    const group = screen.getByRole('group', { name: "Kim sifatida ro'yxatdan o'tasiz?" });
+    expect(within(group).getAllByRole('radio')).toHaveLength(2);
+    expect(within(group).getByLabelText('Men mijozman')).toBeInTheDocument();
+    expect(within(group).getByLabelText('Men ustaman')).toBeInTheDocument();
   });
 });

@@ -41,10 +41,11 @@ export default function Register() {
     <AuthLayout title={t.register.title}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0">
+          <legend className="sr-only">{t.register.roleLegend}</legend>
           {roles.map((item) => (
             <label
               key={item.value}
-              className="box-border flex min-h-12 cursor-pointer items-center gap-2 rounded-[14px] border border-line bg-white px-3 text-sm font-semibold has-[:checked]:border-brand has-[:checked]:bg-ground"
+              className="box-border flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-[14px] border border-line bg-white px-3 py-2 text-sm leading-tight font-semibold has-[:checked]:border-brand has-[:checked]:bg-ground"
             >
               <input
                 type="radio"
@@ -52,7 +53,7 @@ export default function Register() {
                 value={item.value}
                 checked={role === item.value}
                 onChange={() => setRole(item.value)}
-                className="size-5 accent-brand"
+                className="size-5 shrink-0 accent-brand"
               />
               {item.label}
             </label>

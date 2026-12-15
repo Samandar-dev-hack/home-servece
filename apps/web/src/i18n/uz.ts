@@ -12,6 +12,7 @@ export const uz = {
   },
   register: {
     title: "Ro'yxatdan o'tish",
+    roleLegend: "Kim sifatida ro'yxatdan o'tasiz?",
     roleCustomer: 'Men mijozman',
     roleMaster: 'Men ustaman',
     fullName: 'Ism va familiya',
