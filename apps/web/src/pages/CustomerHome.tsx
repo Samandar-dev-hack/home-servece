@@ -23,7 +23,7 @@ export default function CustomerHome() {
           </h2>
           <p className="m-0 text-sm leading-normal text-white">{t.customer.cardText}</p>
         </div>
-        <Button variant="primary" disabled aria-describedby="order-soon">
+        <Button variant="primary" surface="brand" disabled aria-describedby="order-soon">
           {t.customer.callMaster}
         </Button>
         <p id="order-soon" className="m-0 text-sm leading-snug text-white">
