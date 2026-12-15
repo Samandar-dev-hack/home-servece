@@ -1,0 +1,153 @@
+# Home Service — loyiha rejasi
+
+> **Holati: Samandar 2026-12-15 da tasdiqladi.**
+> «Taklif» deb belgilangan joylar Claude taklif qilgan va Samandar shu tasdiq bilan qabul qilgan qarorlar.
+> 10-bo'limdagi savollar hali ochiq. Ish rejalari: `docs/rejalar/`.
+
+## 1. Bu nima va nima uchun
+
+Home Service — uyida elektr bilan muammo chiqqan odam (mijoz) va tekshirilgan elektrik (usta) uchrashadigan sayt.
+Mijoz muammosini yozadi va rasmini yuboradi, admin ustani belgilaydi, usta keladi va ishni bajaradi, mijoz
+tasdiqlaydi va baho qo'yadi.
+
+Birinchi versiya bitta shaharda, kam sonli usta bilan ishlaydigan haqiqiy xizmat sifatida rejalashtirilgan.
+
+## 2. Qarorlar
+
+| Mavzu | Qaror | Kim |
+|---|---|---|
+| Nomi | Home Service | Samandar qarori |
+| Ko'rinishi | Yorqin ko'k va sariq, logo: uy ichida chaqmoq (`dizayn/` papkasi) | Samandar qarori |
+| Server tili | Node.js | Samandar qarori |
+| Obuna | Birinchi versiyada yo'q, keyingi bosqichga | Samandar qarori |
+| Xizmatlar | Birinchi versiyada faqat elektr | Topshiriqdan |
+| Rollar | Mijoz, usta, admin | Topshiriqdan |
+| Narx | Har xizmatning belgilangan narxi bor, mijoz buyurtmadan oldin ko'radi; katta ishga usta smeta yozadi | Taklif |
+| To'lov | Onlayn to'lov yo'q. Mijoz ustaga to'laydi, admin belgilaydi | Taklif |
+| Platforma daromadi | Har buyurtmadan foiz, ustaning platformaga qarzi sifatida yoziladi | Taklif |
+| Usta belgilash | Admin qo'lda belgilaydi | Taklif |
+| Qamrov | Bitta shahar, tumanlar ro'yxati bilan | Taklif |
+
+## 3. Birinchi versiyaga kiradi
+
+**Mijoz**
+- Ro'yxatdan o'tadi va kiradi.
+- Xizmatni tanlaydi, narxini ko'radi, muammoni yozadi, rasm va manzil qo'shadi.
+- Buyurtma holatini kuzatadi, usta ismini ko'radi, ustaga qo'ng'iroq qiladi.
+- Ish tugaganini tasdiqlaydi, baho va izoh qoldiradi.
+- 30 kun ichida shu ish bo'yicha kafolat chaqiruvini bepul beradi.
+
+**Usta**
+- Ro'yxatdan o'tadi, hujjatlarini va ishlaydigan tumanlarini kiritadi. Admin tasdiqlamaguncha buyurtma olmaydi.
+- O'ziga belgilangan buyurtmani qabul qiladi yoki rad etadi.
+- Holatni o'zgartiradi: «Yo'ldaman», «Boshladim», «Tugatdim».
+- Ish hisoboti: oldin va keyin rasm, ishlatilgan material va narxi.
+- Katta ishga smeta yozadi; mijoz tasdiqlamaguncha ish boshlanmaydi.
+- Bajarilgan ishlari va daromadini ko'radi.
+
+**Admin**
+- Ustalarni tekshiradi, tasdiqlaydi yoki rad etadi.
+- Yangi buyurtmalarni ko'radi va ustaga belgilaydi.
+- Xizmatlar va narxlar ro'yxatini boshqaradi.
+- To'lovni belgilaydi, ustalarning platformaga qarzini ko'radi.
+- Shikoyat va past baholarni ko'radi.
+
+## 4. Birinchi versiyaga kirmaydi
+
+- Obuna va tariflar.
+- Click, Payme va boshqa onlayn to'lov.
+- Ustani avtomatik taqsimlash, xaritada ustaning joylashuvi.
+- Santexnika, konditsioner va boshqa xizmat turlari.
+- Mobil ilova (sayt telefonda to'liq ishlaydi).
+- Internetsiz ishlash.
+
+## 5. Buyurtma holatlari
+
+```
+Yangi → Usta belgilandi → Usta qabul qildi → Usta yo'lda → Ish bajarilmoqda → Usta tugatdi → Mijoz tasdiqladi
+```
+
+- Usta rad etsa, buyurtma «Yangi» holatiga qaytadi va admin boshqa ustani belgilaydi.
+- Usta 15 daqiqada javob bermasa, admin ogohlantirish ko'radi.
+- «Bekor qilindi» holatiga faqat sabab bilan o'tiladi. Usta yo'lga chiqqandan keyin mijoz o'zi bekor qila olmaydi,
+  adminga murojaat qiladi.
+- Har holat o'zgarishi tarixga yoziladi: kim, qachon.
+
+## 6. Qoidalar
+
+- Usta mijoz telefonini faqat buyurtmani qabul qilgandan keyin ko'radi.
+- Usta hujjatlarini faqat admin ko'radi.
+- Material har doim alohida to'lanadi va hisobotda ko'rinadi.
+- Xavfli holatda («hid kelyapti», «uchqun chiqyapti») mijozga darrov yozuv chiqadi: avtomatni o'chiring.
+- Butun sayt o'zbek tilida, lotin yozuvida.
+- Avval telefon uchun chiziladi.
+
+## 7. Ma'lumotlar
+
+| Jadval | Nima saqlaydi |
+|---|---|
+| `users` | Telefon, parol, ism, rol (mijoz, usta, admin) |
+| `master_profiles` | Usta holati (kutilmoqda, tasdiqlangan, rad etilgan), tajriba, o'rtacha baho |
+| `master_documents` | Usta yuborgan hujjat fayllari |
+| `districts` | Tumanlar |
+| `master_districts` | Qaysi usta qaysi tumanda ishlaydi |
+| `services` | Xizmat nomi, narxi, faolligi |
+| `addresses` | Mijoz manzillari |
+| `orders` | Buyurtma: mijoz, xizmat, manzil, tavsif, holat, usta, narx, to'langan-to'lanmagani |
+| `order_images` | Muammo rasmi, oldin va keyin rasmlari |
+| `order_events` | Holat o'zgarishlari tarixi |
+| `order_materials` | Ishlatilgan material va narxi |
+| `estimates` | Katta ish uchun smeta va mijozning javobi |
+| `reviews` | Baho va izoh |
+| `notifications` | Bildirishnomalar |
+| `master_settlements` | Ustaning platformaga to'lovlari |
+
+Topshiriqdagi `roles` jadvali olib tashlandi (uch rol o'zgarmaydi). `subscriptions`, `plans` va `payments`
+keyingi bosqichga qoldirildi.
+
+## 8. Qanday quriladi
+
+Uch yo'l ko'rib chiqildi:
+
+1. **NestJS va React, bitta papkada ikki ilova.** Tokzor shunday qurilgan, tuzilishi tanish. Rollar, ruxsatlar va
+   rasm yuklash uchun tayyor yechimlari bor. Kamchiligi: boshlang'ich sozlash ko'proq.
+2. **Next.js, bitta ilova.** Boshlash tez, ochiq sahifalar qidiruvda yaxshi chiqadi. Kamchiligi: yangi tuzilish,
+   mobil ilova qo'shilsa serverni ajratish kerak bo'ladi.
+3. **Express va React.** Eng sodda. Kamchiligi: rollar va tekshiruvlar qo'lda yoziladi, loyiha kattalashganda
+   tartibsizlashadi.
+
+**Tanlov: 1-yo'l.**
+
+- Server: NestJS, Prisma, PostgreSQL, JWT.
+- Sayt: React, Vite, Tailwind.
+- Papka: `apps/api` va `apps/web`, pnpm.
+- Rasmlar: boshida serverdagi papkada, keyin fayl saqlash xizmatiga ko'chiriladi.
+
+## 9. Ish tartibi
+
+| Bosqich | Nima quriladi | Tugaganini qanday bilamiz |
+|---|---|---|
+| 0 | Papka, repo, baza, ro'yxatdan o'tish va kirish | Uch rol bilan kirish mumkin, har biri o'z sahifasini ko'radi |
+| 1 | Mijoz: buyurtma berish va holat sahifasi | Mijoz rasm bilan buyurtma beradi va uni ro'yxatda ko'radi |
+| 2 | Admin: buyurtmalar, usta belgilash, ustalarni tasdiqlash, xizmat va narxlar | Admin yangi buyurtmani tasdiqlangan ustaga belgilaydi |
+| 3 | Usta: buyurtmalar, qabul yoki rad, holatlar, ish hisoboti, smeta | Usta buyurtmani boshidan oxirigacha olib boradi |
+| 4 | Yakun: mijoz tasdig'i, baho, kafolat chaqiruvi, foiz hisobi | Bitta buyurtma to'liq yopiladi va ustaning qarzi ko'rinadi |
+| 5 | Sinov va serverga chiqarish | Uch rol bilan to'liq sinov o'tadi |
+
+**Keyingi bosqichlar:** Telegram bot orqali xabarlar, onlayn to'lov, obuna, avtomatik taqsimlash, boshqa xizmat turlari.
+
+## 10. Ochiq savollar
+
+1. Qaysi shahar va qaysi tumanlar?
+2. Platforma foizi necha foiz?
+3. Xizmatlar ro'yxati va narxlari (dastlabki ro'yxatni Samandar tuzadi).
+4. Kirish usuli: telefon va parol (taklif) yoki SMS kod (pullik).
+5. Usta haqi: mijoz to'lagan summadan foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+
+## 11. Dizayn
+
+- Qoralamalar: `dizayn/brend.html`, `dizayn/bosh-sahifa.html`, `dizayn/buyurtma-holati.html`, `dizayn/logo-3d.html`.
+- Logo fayllari: `dizayn/logo/`.
+- Ranglar: yorqin ko'k `#1A56FF`, sariq `#FFD60A`, matn `#0B1B3F`, fon `#F2F6FF`, holat yashili `#17754A`.
+- Shriftlar: sarlavha Space Grotesk, matn Inter.
+- Tahrirlanadigan nusxa: https://claude.ai/artifact/BbaPLAHTfKCp5shLHYZA6E

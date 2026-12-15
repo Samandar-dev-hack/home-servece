@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="780" viewBox="0 0 240 260" role="img" aria-label="Hajmli Home Service belgisi">
+<ellipse cx="120" cy="240" rx="80" ry="10" fill="#0B1B3F" opacity="0.16"/>
+<rect x="30" y="42" width="180" height="180" rx="45" fill="#0E36B8"/>
+<rect x="30" y="24" width="180" height="180" rx="45" fill="#1A56FF"/>
+<rect x="37" y="31" width="166" height="166" rx="38" fill="none" stroke="#4D7DFF" stroke-width="2"/>
+<g transform="translate(30 24) scale(1.875)">
+<g transform="translate(2.2 5.5)">
+<path d="M20 46 L48 22 L76 46" fill="none" stroke="#1240D0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 44 V69 Q28 75 34 75 H62 Q68 75 68 69 V44" fill="none" stroke="#1240D0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0 3)">
+<path d="M20 46 L48 22 L76 46" fill="none" stroke="#B4C6F5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 44 V69 Q28 75 34 75 H62 Q68 75 68 69 V44" fill="none" stroke="#B4C6F5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M20 46 L48 22 L76 46" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 44 V69 Q28 75 34 75 H62 Q68 75 68 69 V44" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="53,34 38,55 47.5,55 44,68 59,47 49.5,47" transform="translate(2 6)" fill="#1240D0" stroke="#1240D0" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="53,34 38,55 47.5,55 44,68 59,47 49.5,47" transform="translate(0 3.2)" fill="#D69A00" stroke="#D69A00" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="53,34 38,55 47.5,55 44,68 59,47 49.5,47" transform="translate(0 1.6)" fill="#D69A00" stroke="#D69A00" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="53,34 38,55 47.5,55 44,68 59,47 49.5,47" fill="#FFD60A" stroke="#FFD60A" stroke-width="2.5" stroke-linejoin="round"/>
+</g>
+</svg>
