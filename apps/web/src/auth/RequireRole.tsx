@@ -34,7 +34,7 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
   if (me.isPending) {
     return <Loading />;
   }
-  if (me.isError) {
+  if (me.isError && !me.data) {
     return <SessionError me={me} />;
   }
   if (!me.data) {
@@ -51,7 +51,7 @@ export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
   if (me.isPending) {
     return <Loading />;
   }
-  if (me.isError) {
+  if (me.isError && !me.data) {
     return <SessionError me={me} />;
   }
   if (me.data) {
@@ -65,7 +65,7 @@ export function HomeRedirect() {
   if (me.isPending) {
     return <Loading />;
   }
-  if (me.isError) {
+  if (me.isError && !me.data) {
     return <SessionError me={me} />;
   }
   return <Navigate to={me.data ? homePathFor(me.data.role) : '/kirish'} replace />;

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,11 +37,12 @@ function mockLogoutThenAnonymous() {
 function renderAt(path: string) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const queryClient = new QueryClient();
-  return render(
+  render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  return { queryClient };
 }
 
 const user = userEvent.setup();
@@ -221,6 +222,25 @@ describe('role routing', () => {
       expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
     },
   );
+
+  it('keeps the page visible when a background refresh of /auth/me fails', async () => {
+    let healthy = true;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/api/auth/me') {
+        return healthy
+          ? json(200, { user: customer })
+          : json(500, { code: 'INTERNAL', message: 'Server xatosi' });
+      }
+      return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
+    });
+    const { queryClient } = renderAt('/mijoz');
+    expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+    healthy = false;
+    await act(() => queryClient.invalidateQueries({ queryKey: ['me'] }));
+    await waitFor(() => expect(queryClient.getQueryState(['me'])?.status).toBe('error'));
+    expect(screen.getByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 
   it('shows the not-found page with a link home', async () => {
     mockMe(customer);
