@@ -8,6 +8,7 @@ const valid = { phone: '90 123 45 67', password: 'parol12345', fullName: 'Ali Va
 const SHORT_PASSWORD = "Parol kamida 8 ta belgidan iborat bo'lsin";
 const PHONE_MESSAGE = "Telefon raqam noto'g'ri. Namuna: +998 90 123 45 67";
 const BAD_CREDENTIALS = "Telefon yoki parol noto'g'ri";
+const BAD_REQUEST = "So'rov noto'g'ri tuzilgan. Sahifani yangilab, qayta urinib ko'ring";
 
 describe('auth', () => {
   let app: INestApplication;
@@ -116,7 +117,7 @@ describe('auth', () => {
   it('answers a malformed JSON body in the common error shape', async () => {
     const res = await request(server).post('/api/auth/register').set('Content-Type', 'application/json').send('{"phone":');
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ code: 'PHONE_INVALID', message: PHONE_MESSAGE });
+    expect(res.body).toEqual({ code: 'BAD_REQUEST', message: BAD_REQUEST });
   });
 
   it('rejects a phone that is already registered, in any spelling', async () => {
@@ -160,7 +161,7 @@ describe('auth', () => {
   it('answers a malformed JSON body on login in the common error shape', async () => {
     const res = await request(server).post('/api/auth/login').set('Content-Type', 'application/json').send('{"phone":');
     expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ code: 'PHONE_INVALID' });
+    expect(res.body).toEqual({ code: 'BAD_REQUEST', message: BAD_REQUEST });
   });
 
   it('closes the session on logout and when the user is deleted', async () => {

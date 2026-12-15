@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Response } from 'express';
+import { httpErrorBody } from './common/http-errors';
 
 const NOT_FOUND = { code: 'NOT_FOUND', message: 'Topilmadi' };
 const INTERNAL = { code: 'INTERNAL', message: 'Serverda xato yuz berdi' };
@@ -22,12 +23,11 @@ export class ErrorFilter implements ExceptionFilter {
         return;
       }
       if (status < HttpStatus.INTERNAL_SERVER_ERROR) {
-        res.status(status).json({ code: `HTTP_${status}`, message: exception.message });
+        res.status(status).json(httpErrorBody('BAD_REQUEST'));
         return;
       }
-    } else {
-      this.logger.error(exception);
     }
+    this.logger.error(exception);
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json(INTERNAL);
   }
 }
