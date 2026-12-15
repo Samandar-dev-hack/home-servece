@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  MASTER
+  ADMIN
+}
+
+enum MasterStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  phone         String         @unique
+  passwordHash  String
+  fullName      String
+  role          Role
+  createdAt     DateTime       @default(now())
+  masterProfile MasterProfile?
+}
+
+model MasterProfile {
+  id        Int          @id @default(autoincrement())
+  userId    Int          @unique
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    MasterStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+}

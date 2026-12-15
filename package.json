@@ -3,7 +3,10 @@
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "dev:api": "pnpm --filter api dev",
+    "db:start": "node scripts/db.mjs start",
+    "db:stop": "node scripts/db.mjs stop",
+    "db:status": "node scripts/db.mjs status",
+    "dev:api": "pnpm db:start && pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
