@@ -51,4 +51,4 @@ export const uz = {
     network: "Internet yo'q. Ulanib, qayta urinib ko'ring",
     unknown: "Nimadir noto'g'ri ketdi. Qayta urinib ko'ring",
   },
-} as const;
+};
