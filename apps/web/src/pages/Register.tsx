@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ApiError } from '../api/client';
+import { errorText } from '../api/errors';
 import { useRegister } from '../auth/hooks';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
@@ -27,11 +27,7 @@ export default function Register() {
     register.mutate({ phone, password, fullName, role }, { onSuccess: () => navigate('/') });
   }
 
-  const message = register.error
-    ? register.error instanceof ApiError
-      ? register.error.message
-      : t.errors.unknown
-    : undefined;
+  const message = register.error ? errorText(register.error, t) : undefined;
 
   const roles: { value: RegisterRole; label: string }[] = [
     { value: 'CUSTOMER', label: t.register.roleCustomer },

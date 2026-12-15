@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
-import { ApiError } from '../api/client';
+import { errorText } from '../api/errors';
 import { Button } from '../components/Button';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
@@ -23,7 +23,7 @@ function SessionError({ me }: { me: Me }) {
   const t = useT();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-3 bg-ground px-5 py-8 font-sans text-ink">
-      <FormError message={me.error instanceof ApiError ? me.error.message : t.errors.unknown} />
+      <FormError message={errorText(me.error, t)} />
       <Button variant="outline" onClick={() => me.refetch()}>
         {t.common.retry}
       </Button>

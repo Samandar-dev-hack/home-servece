@@ -140,11 +140,11 @@ describe('role routing', () => {
       }
       overviewCalls += 1;
       return overviewCalls === 1
-        ? json(500, { code: 'INTERNAL', message: 'Server xatosi' })
+        ? json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' })
         : json(200, { customers: 1, masters: 1, pendingMasters: 1 });
     });
     renderAt('/admin');
-    expect(await screen.findByText('Server xatosi')).toBeInTheDocument();
+    expect(await screen.findByText('Serverda xato yuz berdi')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));
     expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
   });
@@ -194,11 +194,11 @@ describe('role routing', () => {
     fetchMock.mockImplementation(async (url: string) =>
       url === '/api/auth/me'
         ? json(200, { user: customer })
-        : json(500, { code: 'INTERNAL', message: 'Server xatosi' }),
+        : json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' }),
     );
     renderAt('/mijoz');
     await user.click(await screen.findByRole('button', { name: 'Chiqish' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Server xatosi');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Serverda xato yuz berdi');
     expect(screen.getByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
   });
 
@@ -210,12 +210,12 @@ describe('role routing', () => {
         if (url === '/api/auth/me') {
           return healthy
             ? json(200, { user: customer })
-            : json(500, { code: 'INTERNAL', message: 'Server xatosi' });
+            : json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' });
         }
         return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
       });
       renderAt(path);
-      expect(await screen.findByRole('alert')).toHaveTextContent('Server xatosi');
+      expect(await screen.findByRole('alert')).toHaveTextContent('Serverda xato yuz berdi');
       expect(screen.queryByRole('heading', { name: 'Kirish' })).not.toBeInTheDocument();
       healthy = true;
       await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));
@@ -229,7 +229,7 @@ describe('role routing', () => {
       if (url === '/api/auth/me') {
         return healthy
           ? json(200, { user: customer })
-          : json(500, { code: 'INTERNAL', message: 'Server xatosi' });
+          : json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' });
       }
       return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
     });

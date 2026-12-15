@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { api, ApiError } from '../api/client';
+import { api } from '../api/client';
+import { errorText } from '../api/errors';
 import { AppHeader } from '../components/AppHeader';
 import { Button } from '../components/Button';
 import { useT } from '../i18n/LanguageProvider';
@@ -33,9 +34,7 @@ export default function AdminHome() {
       )}
       {overview.isError && (
         <div role="alert" className="flex flex-col gap-3">
-          <p className="m-0 text-base text-ink">
-            {overview.error instanceof ApiError ? overview.error.message : t.errors.unknown}
-          </p>
+          <p className="m-0 text-base text-ink">{errorText(overview.error, t)}</p>
           <Button variant="outline" onClick={() => overview.refetch()}>
             {t.common.retry}
           </Button>

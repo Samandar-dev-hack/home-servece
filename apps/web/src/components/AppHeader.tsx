@@ -1,4 +1,4 @@
-import { ApiError } from '../api/client';
+import { errorText } from '../api/errors';
 import { useLogout } from '../auth/hooks';
 import { useT } from '../i18n/LanguageProvider';
 import { FormError } from './FormError';
@@ -7,11 +7,7 @@ import { Logo } from './Logo';
 export function AppHeader() {
   const t = useT();
   const logout = useLogout();
-  const message = logout.error
-    ? logout.error instanceof ApiError
-      ? logout.error.message
-      : t.errors.unknown
-    : undefined;
+  const message = logout.error ? errorText(logout.error, t) : undefined;
   return (
     <header className="flex flex-col gap-2">
       <div className="flex h-11 items-center justify-between gap-3">

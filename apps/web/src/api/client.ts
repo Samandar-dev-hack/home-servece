@@ -43,7 +43,7 @@ export async function api<T>(path: string, init: RequestOptions = {}): Promise<T
     throw new ApiError(
       response.status,
       typeof body.code === 'string' ? body.code : 'UNKNOWN',
-      typeof body.message === 'string' ? body.message : uz.errors.unknown,
+      typeof body.message === 'string' ? body.message : '',
     );
   }
 

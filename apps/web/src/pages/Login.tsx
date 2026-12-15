@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ApiError } from '../api/client';
+import { errorText } from '../api/errors';
 import { useLogin } from '../auth/hooks';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
@@ -23,11 +23,7 @@ export default function Login() {
     login.mutate({ phone, password }, { onSuccess: () => navigate('/') });
   }
 
-  const message = login.error
-    ? login.error instanceof ApiError
-      ? login.error.message
-      : t.errors.unknown
-    : undefined;
+  const message = login.error ? errorText(login.error, t) : undefined;
 
   return (
     <AuthLayout title={t.login.title}>
