@@ -20,10 +20,33 @@ export const uz = {
     submit: "Ro'yxatdan o'tish",
     loginLink: 'Hisobim bor, kirish',
   },
-  customer: {},
-  master: {},
-  admin: {},
-  notFound: {},
+  header: {
+    logout: 'Chiqish',
+  },
+  loading: 'Yuklanmoqda…',
+  customer: {
+    greeting: (name: string) => `Assalomu alaykum, ${name}`,
+    title: 'Qanday yordam kerak?',
+    cardTitle: 'Elektrda muammo bormi?',
+    cardText: 'Muammoni yozing, rasmini yuboring. Tasdiqlangan ustani biz belgilaymiz.',
+    callMaster: 'Usta chaqirish',
+    comingSoon: 'Buyurtma berish tez orada ishga tushadi',
+  },
+  master: {
+    pending: 'Hujjatlaringiz tekshirilmoqda. Admin tasdiqlagach, buyurtma ola boshlaysiz.',
+    approved: "Siz tasdiqlangansiz. Buyurtmalar shu yerda ko'rinadi.",
+    rejected: "Arizangiz rad etildi. Admin bilan bog'laning.",
+  },
+  admin: {
+    customers: 'Mijozlar',
+    masters: 'Ustalar',
+    pendingMasters: 'Tasdiq kutayotgan ustalar',
+    retry: 'Qayta urinish',
+  },
+  notFound: {
+    title: 'Sahifa topilmadi',
+    home: 'Bosh sahifaga',
+  },
   errors: {
     network: "Internet yo'q. Ulanib, qayta urinib ko'ring",
     unknown: "Nimadir noto'g'ri ketdi. Qayta urinib ko'ring",

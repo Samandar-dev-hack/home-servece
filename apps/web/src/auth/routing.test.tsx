@@ -1,0 +1,157 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { appRoutes } from '../routes';
+import { homePathFor } from './home-path';
+import type { SessionUser } from './types';
+
+const fetchMock = vi.fn();
+
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function mockMe(me: SessionUser | null) {
+  fetchMock.mockImplementation(async (url: string) => {
+    if (url === '/api/auth/me') {
+      return me ? json(200, { user: me }) : json(401, { code: 'UNAUTHORIZED', message: 'Kirish kerak' });
+    }
+    return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
+  });
+}
+
+function mockLogoutThenAnonymous() {
+  fetchMock.mockImplementation(async (url: string) => {
+    if (url === '/api/auth/logout') {
+      return new Response(null, { status: 204 });
+    }
+    return json(401, { code: 'UNAUTHORIZED', message: 'Kirish kerak' });
+  });
+}
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+  const queryClient = new QueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
+
+const user = userEvent.setup();
+
+const customer: SessionUser = {
+  id: 1,
+  phone: '+998901234567',
+  fullName: 'Ali Valiyev',
+  role: 'CUSTOMER',
+  masterStatus: null,
+};
+
+describe('role routing', () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  it.each([
+    ['CUSTOMER', '/mijoz'],
+    ['MASTER', '/usta'],
+    ['ADMIN', '/admin'],
+  ] as const)('homePathFor(%s) is %s', (role, path) => {
+    expect(homePathFor(role)).toBe(path);
+  });
+
+  it('sends an anonymous visitor to the login page', async () => {
+    mockMe(null);
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
+  });
+
+  it("sends a customer who opens /admin to the customer's own home", async () => {
+    mockMe(customer);
+    renderAt('/admin');
+    expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+    expect(screen.queryByText('Tasdiq kutayotgan ustalar')).not.toBeInTheDocument();
+  });
+
+  it('shows the pending notice to a master who is not approved yet', async () => {
+    mockMe({
+      id: 2,
+      phone: '+998901112233',
+      fullName: 'Usta',
+      role: 'MASTER',
+      masterStatus: 'PENDING',
+    });
+    renderAt('/');
+    expect(await screen.findByText(/Hujjatlaringiz tekshirilmoqda/)).toBeInTheDocument();
+  });
+
+  it('returns to the login page after logout', async () => {
+    mockMe(customer);
+    renderAt('/mijoz');
+    mockLogoutThenAnonymous();
+    await user.click(await screen.findByRole('button', { name: 'Chiqish' }));
+    expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
+  });
+
+  it('sends a logged-in user away from the login page to their home', async () => {
+    mockMe(customer);
+    renderAt('/kirish');
+    expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+  });
+
+  it('shows nothing but the loading text while the session is being checked', () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    renderAt('/mijoz');
+    expect(screen.getByText('Yuklanmoqda…')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Kirish' })).not.toBeInTheDocument();
+  });
+
+  it('shows the three counts to an admin', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/auth/me'
+        ? json(200, {
+            user: { id: 9, phone: '+998900000000', fullName: 'Admin', role: 'ADMIN', masterStatus: null },
+          })
+        : json(200, { customers: 3, masters: 2, pendingMasters: 1 }),
+    );
+    renderAt('/admin');
+    expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
+    expect(screen.getByText('Mijozlar').parentElement).toHaveTextContent('3');
+    expect(screen.getByText('Ustalar').parentElement).toHaveTextContent('2');
+    expect(screen.getByText('Tasdiq kutayotgan ustalar').parentElement).toHaveTextContent('1');
+  });
+
+  it('shows the server message and retries when the overview fails', async () => {
+    let overviewCalls = 0;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/api/auth/me') {
+        return json(200, {
+          user: { id: 9, phone: '+998900000000', fullName: 'Admin', role: 'ADMIN', masterStatus: null },
+        });
+      }
+      overviewCalls += 1;
+      return overviewCalls === 1
+        ? json(500, { code: 'INTERNAL', message: 'Server xatosi' })
+        : json(200, { customers: 1, masters: 1, pendingMasters: 1 });
+    });
+    renderAt('/admin');
+    expect(await screen.findByText('Server xatosi')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));
+    expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
+  });
+
+  it('shows the not-found page with a link home', async () => {
+    mockMe(customer);
+    renderAt('/yoq-sahifa');
+    expect(await screen.findByRole('heading', { name: 'Sahifa topilmadi' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bosh sahifaga' })).toHaveAttribute('href', '/');
+  });
+});

@@ -1,9 +1,11 @@
 # Home Service
 
-Uy-joylarga elektr xizmati ko'rsatish platformasi. Hozircha bu papkada faqat reja va dizayn bor, kod hali yozilmagan.
+Uy-joylarga elektr xizmati ko'rsatish platformasi. Papkada reja, dizayn va 0-bosqich kodi (kirish, ro'yxatdan o'tish, uch rolning bosh sahifasi) bor.
 
 | Papka yoki fayl | Ichida nima |
 |---|---|
+| `apps/` | Kod: `apps/api` (NestJS, Prisma, PostgreSQL) va `apps/web` (React, Vite, Tailwind) |
+| `docs/ishga-tushirish.md` | Loyihani ishga tushirish: baza, `.env`, admin, testlar |
 | `docs/loyiha-rejasi.md` | Loyiha rejasi: nima quriladi, qarorlar va qoidalar |
 | `docs/yol-xaritasi.md` | Yo'l xaritasi: rollar, ekranlar ro'yxati, ish ro'yxati, muddat |
 | `docs/rejalar/` | Har bosqichning aniq ish rejasi |
