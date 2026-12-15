@@ -16,7 +16,7 @@
 - Foydalanuvchi ko'radigan hamma matn o'zbek tilida, lotin yozuvida, shu rejadagi so'zlar bilan aynan.
 - Ranglar aynan: ko'k `#1A56FF`, sariq `#FFD60A`, matn `#0B1B3F`, fon `#F2F6FF`, chiziq `#D6E0F5`, xira matn `#52628A`, yashil `#17754A`. Shriftlar: sarlavha Space Grotesk, matn Inter (paketdan, Google'ga so'rovsiz).
 - Avval telefon: har sahifa 360 px kenglikda gorizontal aylantirishsiz ishlaydi; bosiladigan narsa kamida 44 px.
-- Portlar: API `4020`, sayt `5190` (tokzor 4010 va 5180 ni band qiladi).
+- Portlar: API `4020`, sayt `5190`, baza `5433` (tokzor 4010, 5180 va 5432 ni band qiladi). Tokzor'ning 5432 dagi Postgres'iga hech qachon ulanilmaydi.
 - `.npmrc`: `save-exact=true`. Paket versiyalari `^` yoki `~` siz.
 - Sir saqlanadigan narsa (`.env`, parol, `JWT_SECRET`) git'ga tushmaydi; `.env.example` tushadi.
 - `window.alert` va `window.confirm` ishlatilmaydi. Foydalanuvchi matni `innerHTML` bilan qo'yilmaydi.
@@ -85,7 +85,8 @@ describe('GET /api/health', () => {
 - Yaratiladi: `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/*` (Prisma o'zi yaratadi)
 - Yaratiladi: `apps/api/src/prisma/prisma.service.ts`, `apps/api/src/prisma/prisma.module.ts`
 - Yaratiladi: `apps/api/test/setup-db.ts` (jest `globalSetup`), `apps/api/test/helpers/db.ts`
-- O'zgaradi: `apps/api/jest.config.ts`, `apps/api/src/app.module.ts`, `.env.example`
+- O'zgaradi: `apps/api/jest.config.ts`, `apps/api/src/app.module.ts`, `.env.example`, `package.json` (ildiz)
+- Yaratiladi: `scripts/db.mjs`
 - Test: `apps/api/test/db.spec.ts`
 
 **Bog'lanishlar:**
@@ -116,8 +117,8 @@ model MasterProfile {
 
 - Beradi: `PrismaService` (global `PrismaModule`), test yordamchisi `resetDb(prisma: PrismaClient): Promise<void>` (ikki jadvalni tozalaydi, `id` ni 1 dan boshlaydi).
 
-- [ ] **1-qadam: To'xtang va Samandardan so'rang.** Baza va foydalanuvchini faqat u yarata oladi (postgres superuser paroli chatga yozilmaydi). U `C:\Program Files\PostgreSQL\18\bin\psql.exe -U postgres` da bajaradi: `CREATE USER home_service WITH PASSWORD '<o'zi tanlaydi>'; CREATE DATABASE home_service OWNER home_service;`. Keyin o'zi `apps/api/.env` va `apps/api/.env.test` ni `.env.example` dan nusxalab to'ldiradi.
-- [ ] **2-qadam: `.env.example` ni yozing.** Kalitlar: `DATABASE_URL="postgresql://home_service:PAROL@localhost:5432/home_service?schema=public"`, `JWT_SECRET=` (kamida 32 belgi; yaratish: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`), `PORT=4020`, `BCRYPT_COST=12`, `THROTTLE_LIMIT=5`, `ADMIN_PHONE=`, `ADMIN_PASSWORD=`, `ADMIN_NAME=`. `.env.test` da `?schema=test`, `BCRYPT_COST=4`, `THROTTLE_LIMIT=1000`.
+- [ ] **1-qadam: Bazani boshqaradigan skriptni yozing.** Baza tayyor (2026-12-15): loyihaning o'z Postgres nusxasi, tokzor'nikidan alohida — ma'lumot papkasi `D:\home-service-db\data`, jurnal `D:\home-service-db\postgres.log`, port `5433`, foydalanuvchi va baza nomi `home_service`; `apps/api/.env` va `.env.test` to'ldirilgan. U Windows xizmati emas, kompyuter qayta yonganda o'zi ishga tushmaydi. Shuning uchun `scripts/db.mjs` yoziladi: `node scripts/db.mjs start | stop | status`. `start` — `pg_isready` javob bersa hech narsa qilmaydi, aks holda `pg_ctl -D <data> -l <log> -w start`; `stop` — `pg_ctl -D <data> -m fast stop`; `status` — `ishlayapti` yoki `to'xtagan` deb chiqaradi va shunga mos 0 yoki 1 bilan tugaydi. Postgres dasturlari papkasi `PG_BIN` dan (standart `D:\postgersql\bin`), ma'lumot papkasi `PG_DATA` dan (standart `D:\home-service-db\data`), port `PG_PORT` dan (standart `5433`) olinadi. Ildiz `package.json` skriptlari: `db:start`, `db:stop`, `db:status`; `dev:api` avval `db:start` ni bajaradi. Skript parol o'qimaydi va chiqarmaydi.
+- [ ] **2-qadam: `.env.example` ni yozing.** Kalitlar: `DATABASE_URL="postgresql://home_service:PAROL@localhost:5433/home_service?schema=public"`, `JWT_SECRET=` (kamida 32 belgi; yaratish: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`), `PORT=4020`, `BCRYPT_COST=12`, `THROTTLE_LIMIT=5`, `ADMIN_PHONE=`, `ADMIN_PASSWORD=`, `ADMIN_NAME=`. `.env.test` da `?schema=test`, `BCRYPT_COST=4`, `THROTTLE_LIMIT=1000`.
 - [ ] **3-qadam: Yiqiladigan testni yozing.**
 
 ```ts
@@ -446,7 +447,7 @@ it('returns to the login page after logout', async () => {
 - [ ] **2-qadam: Yiqilishini ko'ring.** `pnpm --filter web test -- routing` → FAIL.
 - [ ] **3-qadam: Yo'llar, `RequireRole`, sarlavha va to'rt sahifani yozing.** `useMe` yuklanayotganda `RequireRole` hech qayerga yo'naltirmaydi (`Yuklanmoqda…`), aks holda kirgan odam bir lahza kirish sahifasini ko'radi.
 - [ ] **4-qadam: O'tishini ko'ring.** `pnpm test` → API va sayt testlarining hammasi PASS; `pnpm typecheck` → 0 xato.
-- [ ] **5-qadam: `docs/ishga-tushirish.md` ni yozing.** Ichida: Postgres xizmati, `pnpm install`, `.env` ni to'ldirish, `prisma migrate deploy`, `pnpm --filter api seed:admin`, `pnpm dev:api`, `pnpm dev:web`, manzillar (`http://localhost:5190`, `http://localhost:4020/api/health`), testni ishga tushirish. Parol va kalit qiymatlari yozilmaydi. `README.md` jadvaliga shu fayl va `apps/` qo'shiladi.
+- [ ] **5-qadam: `docs/ishga-tushirish.md` ni yozing.** Ichida: loyihaning o'z Postgres nusxasi (`D:\home-service-db`, port 5433) va `pnpm db:start` / `db:stop` / `db:status`, `pnpm install`, `.env` ni to'ldirish, `prisma migrate deploy`, `pnpm --filter api seed:admin`, `pnpm dev:api`, `pnpm dev:web`, manzillar (`http://localhost:5190`, `http://localhost:4020/api/health`), testni ishga tushirish. Parol va kalit qiymatlari yozilmaydi. `README.md` jadvaliga shu fayl va `apps/` qo'shiladi.
 - [ ] **6-qadam: Brauzerda qo'lda tekshiring** (`pnpm dev:api` va `pnpm dev:web` ishlab turganda, 390 px kenglikda): mijoz ro'yxatdan o'tadi → `/mijoz`; chiqadi; usta ro'yxatdan o'tadi → `/usta` da «tekshirilmoqda»; `seed:admin` dan keyin admin kiradi → `/admin` da `Mijozlar 1`, `Ustalar 1`, `Tasdiq kutayotgan ustalar 1`; mijoz bo'lib kirib `/admin` ochilsa `/mijoz` ga qaytadi; noto'g'ri parol bilan xato matni chiqadi. Har natijani hisobotda yozing.
 - [ ] **7-qadam: Commit.** `git commit -m "Rol bo'yicha yo'llar va bosh sahifalar"`
 
