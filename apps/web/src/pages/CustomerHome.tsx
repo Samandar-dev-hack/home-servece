@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useMe } from '../auth/hooks';
 import { categories, type CategorySlug } from '../catalog/categories';
 import { AppHeader } from '../components/AppHeader';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 const cardStyles: Record<CategorySlug, { card: string; subtitle: string; icon: string; chevron: string }> = {
   elektr: {
@@ -32,6 +32,7 @@ function CategoryIcon({ slug }: { slug: CategorySlug }) {
 }
 
 export default function CustomerHome() {
+  const t = useT();
   const me = useMe();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 bg-ground px-5 py-5 font-sans text-ink">

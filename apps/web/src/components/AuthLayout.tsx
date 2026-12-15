@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 import { Logo } from './Logo';
 
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
+  const t = useT();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 bg-ground px-5 py-6 font-sans text-ink">
       <div className="flex h-11 items-center gap-2.5">

@@ -3,7 +3,7 @@ import { Navigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { Button } from '../components/Button';
 import { FormError } from '../components/FormError';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 import { useMe } from './hooks';
 import { homePathFor } from './home-path';
 import type { Role } from './types';
@@ -11,6 +11,7 @@ import type { Role } from './types';
 type Me = ReturnType<typeof useMe>;
 
 function Loading() {
+  const t = useT();
   return (
     <p role="status" className="m-0 p-5 font-sans text-base text-muted">
       {t.loading}
@@ -19,6 +20,7 @@ function Loading() {
 }
 
 function SessionError({ me }: { me: Me }) {
+  const t = useT();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-3 bg-ground px-5 py-8 font-sans text-ink">
       <FormError message={me.error instanceof ApiError ? me.error.message : t.errors.unknown} />

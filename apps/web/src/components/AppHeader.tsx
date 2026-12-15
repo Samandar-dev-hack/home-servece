@@ -1,10 +1,11 @@
 import { ApiError } from '../api/client';
 import { useLogout } from '../auth/hooks';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 import { FormError } from './FormError';
 import { Logo } from './Logo';
 
 export function AppHeader() {
+  const t = useT();
   const logout = useLogout();
   const message = logout.error
     ? logout.error instanceof ApiError

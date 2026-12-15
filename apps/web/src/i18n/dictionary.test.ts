@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import type { Dictionary } from './index';
+import { dictionaries, type Dictionary } from './index';
+import { languages } from './languages';
 import { uz } from './uz';
+
+type Leaf = [path: string, value: string];
+
+function leaves(node: unknown, path = ''): Leaf[] {
+  if (typeof node === 'string') {
+    return [[path, node]];
+  }
+  if (typeof node === 'function') {
+    return [[`${path}()`, String(node('Ali'))]];
+  }
+  return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) =>
+    leaves(value, path ? `${path}.${key}` : key),
+  );
+}
 
 describe('Dictionary', () => {
   it('accepts a dictionary with the same keys and different strings', () => {
@@ -12,4 +27,32 @@ describe('Dictionary', () => {
     expect(other.common.retry).toBe('Retry');
     expect(other.customer.greeting('Ali')).toBe('Hello, Ali');
   });
+
+  it('has a dictionary for each of the six languages, uz first', () => {
+    expect(languages.map((language) => language.code)).toEqual(['uz', 'kk', 'ky', 'tg', 'ru', 'en']);
+    expect(Object.keys(dictionaries).sort()).toEqual(['en', 'kk', 'ky', 'ru', 'tg', 'uz']);
+  });
+
+  it.each(languages.map((language) => language.code))('%s has the same keys as uz', (code) => {
+    const paths = (dictionary: Dictionary) => leaves(dictionary).map(([path]) => path);
+    expect(paths(dictionaries[code])).toEqual(paths(uz));
+  });
+
+  it.each(languages.map((language) => language.code))('%s has no empty text', (code) => {
+    for (const [path, value] of leaves(dictionaries[code])) {
+      expect(value.trim(), path).not.toBe('');
+    }
+  });
+
+  it.each(languages.map((language) => language.code))('%s keeps the name in the greeting', (code) => {
+    expect(dictionaries[code].customer.greeting('Ali Valiyev')).toContain('Ali Valiyev');
+  });
+
+  it.each(languages.map((language) => language.code))(
+    '%s keeps the app name and the phone sample untranslated',
+    (code) => {
+      expect(dictionaries[code].common.appName).toBe('Home Service');
+      expect(dictionaries[code].common.phonePlaceholder).toBe(uz.common.phonePlaceholder);
+    },
+  );
 });

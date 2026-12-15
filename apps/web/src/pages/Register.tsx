@@ -6,11 +6,12 @@ import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 type RegisterRole = 'CUSTOMER' | 'MASTER';
 
 export default function Register() {
+  const t = useT();
   const [role, setRole] = useState<RegisterRole>('CUSTOMER');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');

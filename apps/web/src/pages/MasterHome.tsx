@@ -1,8 +1,9 @@
 import { useMe } from '../auth/hooks';
 import { AppHeader } from '../components/AppHeader';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 export default function MasterHome() {
+  const t = useT();
   const me = useMe();
   const status = me.data?.masterStatus;
   const notice =

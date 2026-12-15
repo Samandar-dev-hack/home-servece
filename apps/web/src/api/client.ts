@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { uz } from '../i18n/uz';
 
 export class ApiError extends Error {
   status: number;
@@ -24,7 +24,7 @@ export async function api<T>(path: string, init: RequestOptions = {}): Promise<T
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', t.errors.network);
+    throw new ApiError(0, 'NETWORK', uz.errors.NETWORK);
   }
 
   if (response.status === 204) {
@@ -43,7 +43,7 @@ export async function api<T>(path: string, init: RequestOptions = {}): Promise<T
     throw new ApiError(
       response.status,
       typeof body.code === 'string' ? body.code : 'UNKNOWN',
-      typeof body.message === 'string' ? body.message : t.errors.unknown,
+      typeof body.message === 'string' ? body.message : uz.errors.unknown,
     );
   }
 

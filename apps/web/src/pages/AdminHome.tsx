@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from '../api/client';
 import { AppHeader } from '../components/AppHeader';
 import { Button } from '../components/Button';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 type Overview = { customers: number; masters: number; pendingMasters: number };
 
@@ -16,6 +16,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 }
 
 export default function AdminHome() {
+  const t = useT();
   const overview = useQuery({
     queryKey: ['admin-overview'],
     retry: false,

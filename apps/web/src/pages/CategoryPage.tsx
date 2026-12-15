@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { categories } from '../catalog/categories';
 import { AppHeader } from '../components/AppHeader';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 import NotFound from './NotFound';
 
 export default function CategoryPage() {
+  const t = useT();
   const { slug } = useParams();
   const [picked, setPicked] = useState(false);
   const category = categories.find((c) => c.slug === slug);

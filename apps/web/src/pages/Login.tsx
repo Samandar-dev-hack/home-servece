@@ -6,9 +6,10 @@ import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
-import { t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 export default function Login() {
+  const t = useT();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
