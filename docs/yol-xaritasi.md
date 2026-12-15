@@ -9,7 +9,7 @@
 | | Katta maqsad | Hozir (birinchi versiya) |
 |---|---|---|
 | Hudud | Markaziy Osiyo shaharlari | Toshkent shahri |
-| Til | O'zbek, qozoq, qirg'iz, tojik va yana bitta (hali aniqlanmagan) | Faqat o'zbek (lotin) |
+| Til | O'zbek, qozoq, qirg'iz, tojik, rus, ingliz | 6 til saytda tayyor (2026-12-15); qozoq, qirg'iz, tojik matnlarini ona tili egasi ko'rib chiqadi |
 | Xizmat | Elektr, santexnika va boshqalar; ustalar turlarga bo'linadi | Elektr va santexnika (Samandar, 2026-12-15) |
 | Mijoz | Oddiy foydalanuvchi, shirkat va tashkilotlar | Oddiy foydalanuvchi |
 | Ko'rinish | Sayt va mobil ilova | Telefonga o'rnatiladigan sayt |
@@ -116,6 +116,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Dizayn:** ⬜ baho · ⬜ bildirishnomalar · ⬜ daromad · ⬜ hisob-kitob
 
 ### 5-bosqich — sinov va ishga tushirish
+- ⬜ Qozoq, qirg'iz, tojik (va rus, ingliz) matnlarini ona tili egasi tekshiradi
 - ⬜ Uch rol bilan boshidan oxirigacha sinov, telefonda
 - ⬜ Mehmon uchun bosh sahifa, xizmatlar va narxlar, yordam sahifasi
 - ⬜ Server, domen, zaxira nusxa
@@ -162,5 +163,4 @@ Har bosqich bir xil yo'ldan o'tadi:
 
 1. Platforma foizi necha foiz?
 2. Xizmatlar ro'yxati va narxlari (Toshkent uchun) — Samandar tuzadi.
-3. Beshinchi til qaysi?
-4. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+3. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?

@@ -33,7 +33,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 | Platforma daromadi | Har buyurtmadan foiz, ustaning platformaga qarzi sifatida yoziladi | Taklif |
 | Usta belgilash | Admin qo'lda belgilaydi | Taklif |
 | Qamrov | Toshkent shahri, tumanlar ro'yxati bilan | Samandar qarori |
-| Til | Hozircha faqat o'zbek (lotin) | Samandar qarori |
+| Til | 6 til: o'zbek (asosiy), qozoq, qirg'iz, tojik, rus, ingliz — bayroqli til tugmasi; tun/kun ko'rinishi (2026-12-15) | Samandar qarori |
 | Poydevor: til | Saytdagi hamma matn tarjima faylida turadi; xato javobida o'zgarmas `code` bor | Taklif |
 | Poydevor: hudud | Bazada davlat → shahar → tuman; telefon xalqaro ko'rinishda saqlanadi | Taklif |
 | Poydevor: xizmat | Xizmatlar turkumlarga bo'linadi, usta o'z turkumlarini belgilaydi; hozir faqat «Elektr» yoqilgan | Taklif |
@@ -153,10 +153,9 @@ Uch yo'l ko'rib chiqildi:
 
 1. Platforma foizi necha foiz?
 2. Xizmatlar ro'yxati va narxlari (Toshkent uchun dastlabki ro'yxatni Samandar tuzadi).
-3. Beshinchi til qaysi?
-4. Usta haqi: mijoz to'lagan summadan foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+3. Usta haqi: mijoz to'lagan summadan foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
 
-Hal bo'lganlar: shahar — Toshkent; kirish usuli — telefon va parol (0-bosqich rejasi shu bilan tasdiqlangan).
+Hal bo'lganlar: shahar — Toshkent; tillar — 6 ta, beshinchisi rus, oltinchisi ingliz (2026-12-15); kirish usuli — telefon va parol (0-bosqich rejasi shu bilan tasdiqlangan).
 
 ## 11. Dizayn
 

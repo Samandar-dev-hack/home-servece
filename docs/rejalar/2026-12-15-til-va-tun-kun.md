@@ -3,6 +3,9 @@
 > Sana: 2026-12-15. Samandar qoralamani ko'rib tasdiqladi; beshinchi til — rus tili, oltinchisi — ingliz tili
 > (Samandar qarori). Ingliz tili bayrog'i — Buyuk Britaniya (Claude tanlovi, o'zgartirsa bo'ladi).
 > Faqat sayt (`apps/web`); serverga o'zgarish yo'q.
+> **Holat: tayyor (2026-12-15, `c45a439`).** Farqlar: tunda havolalar uchun `brand-ink` (`#6690FF`) tokeni qo'shildi,
+> chunki `#1A56FF` tungi fonda matn sifatida 3,4 : 1; sarlavhadagi «Home Service» yozuvi joy yetmagani uchun faqat
+> ekran o'quvchiga qoldirildi (logo ko'rinadi). Ochiq: ona tili egasi tekshiruvi; «расиши кӯтоҳ» (tojikcha) shubhali.
 
 ## Maqsad
 
