@@ -35,7 +35,7 @@
 
 ---
 
-### 1-vazifa: Ish maydoni va `/api/health`
+### Task 1: Ish maydoni va `/api/health`
 
 **Fayllar:**
 - Yaratiladi: `package.json`, `pnpm-workspace.yaml`, `.npmrc`, `.gitignore`, `.env.example`
@@ -79,7 +79,7 @@ describe('GET /api/health', () => {
 
 ---
 
-### 2-vazifa: Baza va jadvallar
+### Task 2: Baza va jadvallar
 
 **Fayllar:**
 - Yaratiladi: `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/*` (Prisma o'zi yaratadi)
@@ -145,7 +145,7 @@ it('starts a master profile as PENDING and deletes it with the user', async () =
 
 ---
 
-### 3-vazifa: Ro'yxatdan o'tish, kirish, chiqish, `me`
+### Task 3: Ro'yxatdan o'tish, kirish, chiqish, `me`
 
 **Fayllar:**
 - Yaratiladi: `apps/api/src/auth/phone.ts`, `auth.dto.ts`, `auth.service.ts`, `auth.controller.ts`, `auth.guard.ts`, `current-user.decorator.ts`, `auth.module.ts`, `session-user.ts` (hammasi `apps/api/src/auth/` ichida)
@@ -267,7 +267,7 @@ it('shows a changed master status on the next request', async () => {
 
 ---
 
-### 4-vazifa: Rol tekshiruvi, admin ko'rinishi, admin yaratish
+### Task 4: Rol tekshiruvi, admin ko'rinishi, admin yaratish
 
 **Fayllar:**
 - Yaratiladi: `apps/api/src/auth/roles.decorator.ts`, `apps/api/src/auth/roles.guard.ts`
@@ -323,7 +323,7 @@ it('creates the admin once and never promotes an existing account', async () => 
 
 ---
 
-### 5-vazifa: Sayt asosi, kirish va ro'yxatdan o'tish sahifalari
+### Task 5: Sayt asosi, kirish va ro'yxatdan o'tish sahifalari
 
 **Fayllar:**
 - Yaratiladi: `apps/web/package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.setup.ts`, `index.html`
@@ -388,7 +388,7 @@ it('says the internet is down when the request cannot be sent', async () => {
 
 ---
 
-### 6-vazifa: Rol bo'yicha yo'llar va uch bosh sahifa
+### Task 6: Rol bo'yicha yo'llar va uch bosh sahifa
 
 **Fayllar:**
 - Yaratiladi: `apps/web/src/auth/RequireRole.tsx`, `src/auth/home-path.ts`, `src/routes.tsx`
