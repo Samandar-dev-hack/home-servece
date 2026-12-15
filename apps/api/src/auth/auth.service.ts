@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { SmsSender } from '../sms/sms-sender';
 import { CodeInput, LoginInput, MAX_PASSWORD_BYTES, PhoneInput, RegisterInput, ResetInput } from './auth.dto';
@@ -12,11 +12,13 @@ import { SessionUser, toSessionUser } from './session-user';
 
 export type CodeSent = { expiresIn: number; resendIn: number };
 export type Session = { user: SessionUser; token: string };
+export type RegistrationStarted = { sent: CodeSent; nonce: string };
 
 const CODE_SENT: CodeSent = { expiresIn: CODE_TTL_SECONDS, resendIn: RESEND_SECONDS };
 
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.message : "noma'lum xato";
+function failureText(error: unknown, code: string): string {
+  const message = error instanceof Error ? error.message : "noma'lum xato";
+  return message.split(code).join('******');
 }
 
 @Injectable()
@@ -35,27 +37,30 @@ export class AuthService {
     this.dummyHash = bcrypt.hashSync(randomUUID(), this.cost);
   }
 
-  async registerStart(input: RegisterInput): Promise<CodeSent> {
+  async registerStart(input: RegisterInput): Promise<RegistrationStarted> {
     const taken = await this.prisma.user.findUnique({ where: { phone: input.phone }, select: { id: true } });
     if (taken) throw authError('PHONE_TAKEN');
+    await this.codes.assertCanIssue(input.phone);
     const passwordHash = await bcrypt.hash(input.password, this.cost);
+    const nonce = randomBytes(32).toString('base64url');
     const { id, code } = await this.codes.issue(input.phone, 'REGISTER', {
-      fullName: input.fullName,
-      role: input.role,
-      passwordHash,
+      activate: false,
+      nonce,
+      pending: { fullName: input.fullName, role: input.role, passwordHash },
     });
     try {
       await this.sms.send(input.phone, smsText(code));
     } catch (error) {
-      await this.codes.discard(id);
-      this.logger.error(`SMS yuborilmadi (ro'yxatdan o'tish): ${errorName(error)}`);
+      await this.codes.markFailed(id);
+      this.logger.error(`SMS yuborilmadi (ro'yxatdan o'tish): ${failureText(error, code)}`);
       throw authError('SMS_FAILED');
     }
-    return CODE_SENT;
+    await this.codes.activate(id, input.phone, 'REGISTER');
+    return { sent: CODE_SENT, nonce };
   }
 
-  async registerVerify(input: CodeInput): Promise<Session> {
-    const row = await this.codes.check(input.phone, 'REGISTER', input.code);
+  async registerVerify(input: CodeInput, nonce: string | null): Promise<Session> {
+    const row = await this.codes.check(input.phone, 'REGISTER', input.code, nonce);
     const { fullName, role, passwordHash } = row;
     if (!fullName || !passwordHash || (role !== 'CUSTOMER' && role !== 'MASTER')) throw authError('CODE_EXPIRED');
     try {
@@ -81,11 +86,13 @@ export class AuthService {
 
   async passwordStart(input: PhoneInput): Promise<CodeSent> {
     const user = await this.prisma.user.findUnique({ where: { phone: input.phone }, select: { id: true } });
-    const { code } = await this.codes.issue(input.phone, 'RESET_PASSWORD');
+    const { code } = await this.codes.issue(input.phone, 'RESET_PASSWORD', { activate: true });
     if (user) {
-      this.sms.send(input.phone, smsText(code)).catch((error: unknown) => {
-        this.logger.error(`SMS yuborilmadi (parolni tiklash): ${errorName(error)}`);
-      });
+      Promise.resolve()
+        .then(() => this.sms.send(input.phone, smsText(code)))
+        .catch((error: unknown) => {
+          this.logger.error(`SMS yuborilmadi (parolni tiklash): ${failureText(error, code)}`);
+        });
     }
     return CODE_SENT;
   }

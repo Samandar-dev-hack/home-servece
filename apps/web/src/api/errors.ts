@@ -23,6 +23,8 @@ export const errorCodes = [
   'CODE_RESEND_WAIT',
   'SMS_LIMIT',
   'SMS_FAILED',
+  'SMS_DAILY_LIMIT',
+  'SMS_UNAVAILABLE',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

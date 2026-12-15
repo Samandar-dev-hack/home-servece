@@ -102,5 +102,7 @@ export const en: Dictionary = {
     CODE_RESEND_WAIT: 'Please wait a little before requesting a new code',
     SMS_LIMIT: 'Too many SMS requested. Try again in 10 minutes',
     SMS_FAILED: "Couldn't send the SMS. Try again shortly",
+    SMS_DAILY_LIMIT: 'Too many SMS sent to this number today. Try again tomorrow',
+    SMS_UNAVAILABLE: 'SMS service is temporarily unavailable. Try again later',
   },
 };

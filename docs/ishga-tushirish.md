@@ -17,7 +17,7 @@ Loyihaning o'z PostgreSQL nusxasi bor: `D:\home-service-db`, port `5433`. Tokzor
 ## Birinchi marta
 
 1. Paketlarni o'rnating: `pnpm install`
-2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SMS_PROVIDER`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM`. Qiymatlar git'ga tushmaydi.
+2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SMS_PROVIDER`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM`, `SMS_DAILY_BUDGET`. Qiymatlar git'ga tushmaydi.
 3. Bazani ishga tushiring: `pnpm db:start`
 4. Jadvallarni yarating: `pnpm --filter api exec prisma migrate deploy`
 5. Adminni yarating (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`
@@ -53,6 +53,11 @@ Ro'yxatdan o'tish va parolni tiklashda telefonga 6 xonali kod yuboriladi. Qaysi 
   `NODE_ENV=production` da bu yo'l ishlamaydi: API ishga tushmaydi.
 - `SMS_PROVIDER=eskiz`: haqiqiy SMS Eskiz.uz orqali ketadi. Yana kerak: `ESKIZ_EMAIL` va `ESKIZ_PASSWORD` (Eskiz
   hisobiga kirish), `ESKIZ_FROM` (jo'natuvchi nomi, bo'sh bo'lsa `4546`). Ular bo'sh bo'lsa, API ishga tushmaydi.
+
+`SMS_DAILY_BUDGET`: oxirgi 24 soatda hamma raqamlarga jami nechta kod berilishi mumkin (bo'sh bo'lsa `500`). Shu
+songa yetganda yangi kod so'rovlari `SMS_UNAVAILABLE` bilan rad etiladi va API oynasiga xato qatori yoziladi; bu Eskiz
+hisobidagi pulni himoya qiladi. Bundan tashqari bitta raqamga 24 soatda ko'pi bilan 10 ta SMS va 15 ta noto'g'ri kod
+urinishi bor.
 
 `.env` o'zgargandan keyin API ni qayta ishga tushiring. Testlar hech qachon SMS yubormaydi va tarmoqqa chiqmaydi.
 

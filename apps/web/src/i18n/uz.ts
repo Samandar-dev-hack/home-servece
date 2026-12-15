@@ -100,5 +100,7 @@ export const uz = {
     CODE_RESEND_WAIT: "Yangi kodni biroz keyin so'rang",
     SMS_LIMIT: "SMS juda ko'p so'raldi. 10 daqiqadan keyin urinib ko'ring",
     SMS_FAILED: "SMS yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring",
+    SMS_DAILY_LIMIT: "Bugun bu raqamga juda ko'p SMS yuborildi. Ertaga qayta urinib ko'ring",
+    SMS_UNAVAILABLE: "SMS xizmati vaqtincha ishlamayapti. Keyinroq urinib ko'ring",
   },
 };

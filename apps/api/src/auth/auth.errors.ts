@@ -17,6 +17,8 @@ const ERRORS = {
   CODE_RESEND_WAIT: { status: 429, message: "Yangi kodni biroz keyin so'rang" },
   SMS_LIMIT: { status: 429, message: "SMS juda ko'p so'raldi. 10 daqiqadan keyin urinib ko'ring" },
   SMS_FAILED: { status: 502, message: "SMS yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring" },
+  SMS_DAILY_LIMIT: { status: 429, message: "Bugun bu raqamga juda ko'p SMS yuborildi. Ertaga qayta urinib ko'ring" },
+  SMS_UNAVAILABLE: { status: 503, message: "SMS xizmati vaqtincha ishlamayapti. Keyinroq urinib ko'ring" },
 } as const;
 
 export type AuthErrorCode = keyof typeof ERRORS;

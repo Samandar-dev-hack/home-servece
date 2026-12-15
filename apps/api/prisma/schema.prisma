@@ -50,11 +50,14 @@ model PhoneCode {
   codeHash     String
   expiresAt    DateTime
   attempts     Int              @default(0)
+  activatedAt  DateTime?
   consumedAt   DateTime?
   createdAt    DateTime         @default(now())
   fullName     String?
   role         Role?
   passwordHash String?
+  nonceHash    String?
 
   @@index([phone, createdAt])
+  @@index([createdAt])
 }
