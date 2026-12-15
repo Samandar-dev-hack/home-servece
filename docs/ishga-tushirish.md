@@ -17,7 +17,7 @@ Loyihaning o'z PostgreSQL nusxasi bor: `D:\home-service-db`, port `5433`. Tokzor
 ## Birinchi marta
 
 1. Paketlarni o'rnating: `pnpm install`
-2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`. Qiymatlar git'ga tushmaydi.
+2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SMS_PROVIDER`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM`. Qiymatlar git'ga tushmaydi.
 3. Bazani ishga tushiring: `pnpm db:start`
 4. Jadvallarni yarating: `pnpm --filter api exec prisma migrate deploy`
 5. Adminni yarating (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`
@@ -42,6 +42,19 @@ Testlar faqat bazaning `test` sxemasida ishlaydi. `apps/api/.env.test` faylini `
 - `JWT_SECRET` uchun o'zining alohida qiymati.
 
 Bu fayl ham git'ga tushmaydi.
+
+### SMS kodlar
+
+Ro'yxatdan o'tish va parolni tiklashda telefonga 6 xonali kod yuboriladi. Qaysi yo'l bilan yuborilishini
+`apps/api/.env` dagi `SMS_PROVIDER` belgilaydi:
+
+- `SMS_PROVIDER=console` (yoki bo'sh): SMS hech qayerga ketmaydi, kod `pnpm dev:api` ishlab turgan oynada
+  `SMS → +998… : Home Service tasdiqlash kodi: 123456. …` qatori bo'lib chiqadi. Sinov uchun shu koddan foydalaning.
+  `NODE_ENV=production` da bu yo'l ishlamaydi: API ishga tushmaydi.
+- `SMS_PROVIDER=eskiz`: haqiqiy SMS Eskiz.uz orqali ketadi. Yana kerak: `ESKIZ_EMAIL` va `ESKIZ_PASSWORD` (Eskiz
+  hisobiga kirish), `ESKIZ_FROM` (jo'natuvchi nomi, bo'sh bo'lsa `4546`). Ular bo'sh bo'lsa, API ishga tushmaydi.
+
+`.env` o'zgargandan keyin API ni qayta ishga tushiring. Testlar hech qachon SMS yubormaydi va tarmoqqa chiqmaydi.
 
 ### Baza porti
 
