@@ -126,10 +126,9 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 1. Telegram bot orqali xabarlar va parolni tiklash
 2. Onlayn to'lov
 3. Tashkilotlar uchun hisob
-4. Boshqa tillar (kirill tillar uchun sarlavha shrifti almashtiriladi)
-5. Mobil ilova (App Store va Google Play)
-6. Obuna
-7. Boshqa shaharlar va davlatlar
+4. Mobil ilova (App Store va Google Play)
+5. Obuna
+6. Boshqa shaharlar va davlatlar
 
 ## 6. Muddat (taxminiy)
 
