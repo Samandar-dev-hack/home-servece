@@ -49,6 +49,14 @@ describe('Dictionary', () => {
   });
 
   it.each(languages.map((language) => language.code))(
+    '%s keeps the phone in the code line and the time on the resend button',
+    (code) => {
+      expect(dictionaries[code].code.sentTo('+998 90 123 45 67')).toContain('+998 90 123 45 67');
+      expect(dictionaries[code].code.resendIn('0:59')).toContain('0:59');
+    },
+  );
+
+  it.each(languages.map((language) => language.code))(
     '%s keeps the app name and the phone sample untranslated',
     (code) => {
       expect(dictionaries[code].common.appName).toBe('Home Service');

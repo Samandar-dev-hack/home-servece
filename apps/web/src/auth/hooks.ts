@@ -33,15 +33,45 @@ export function useLogin() {
   });
 }
 
-export function useRegister() {
+export type CodeSent = { expiresIn: number; resendIn: number };
+
+export type RegisterInput = {
+  phone: string;
+  password: string;
+  fullName: string;
+  role: Extract<Role, 'CUSTOMER' | 'MASTER'>;
+};
+
+export function useRegisterStart() {
+  return useMutation({
+    mutationFn: (input: RegisterInput) =>
+      api<CodeSent>('/auth/register/start', { method: 'POST', body: input }),
+  });
+}
+
+export function useRegisterVerify() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      phone: string;
-      password: string;
-      fullName: string;
-      role: Extract<Role, 'CUSTOMER' | 'MASTER'>;
-    }) => api<{ user: SessionUser }>('/auth/register', { method: 'POST', body: input }),
+    mutationFn: (input: { phone: string; code: string }) =>
+      api<{ user: SessionUser }>('/auth/register/verify', { method: 'POST', body: input }),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData(ME_KEY, user);
+    },
+  });
+}
+
+export function usePasswordStart() {
+  return useMutation({
+    mutationFn: (input: { phone: string }) =>
+      api<CodeSent>('/auth/password/start', { method: 'POST', body: input }),
+  });
+}
+
+export function usePasswordReset() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { phone: string; code: string; password: string }) =>
+      api<{ user: SessionUser }>('/auth/password/reset', { method: 'POST', body: input }),
     onSuccess: ({ user }) => {
       queryClient.setQueryData(ME_KEY, user);
     },

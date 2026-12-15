@@ -12,6 +12,7 @@ export const en: Dictionary = {
     title: 'Log in',
     submit: 'Log in',
     registerLink: 'Sign up',
+    forgotPassword: 'Forgot password?',
   },
   register: {
     title: 'Sign up',
@@ -20,8 +21,22 @@ export const en: Dictionary = {
     roleMaster: "I'm a specialist",
     fullName: 'Full name',
     passwordHint: 'At least 8 characters',
-    submit: 'Sign up',
     loginLink: 'Already have an account? Log in',
+  },
+  code: {
+    title: 'Enter the code',
+    sentTo: (phone: string) => `SMS sent to ${phone}`,
+    label: 'SMS code',
+    send: 'Send code',
+    submit: 'Confirm',
+    resend: 'Resend code',
+    resendIn: (time: string) => `Resend code — ${time}`,
+    changeNumber: 'Change number',
+  },
+  reset: {
+    title: 'Reset password',
+    newPassword: 'New password',
+    submit: 'Save password',
   },
   header: {
     logout: 'Log out',

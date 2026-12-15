@@ -10,6 +10,7 @@ export const uz = {
     title: 'Kirish',
     submit: 'Kirish',
     registerLink: "Ro'yxatdan o'tish",
+    forgotPassword: 'Parolni unutdingizmi?',
   },
   register: {
     title: "Ro'yxatdan o'tish",
@@ -18,8 +19,22 @@ export const uz = {
     roleMaster: 'Men ustaman',
     fullName: 'Ism va familiya',
     passwordHint: 'Kamida 8 ta belgi',
-    submit: "Ro'yxatdan o'tish",
     loginLink: 'Hisobim bor, kirish',
+  },
+  code: {
+    title: 'Kodni kiriting',
+    sentTo: (phone: string) => `${phone} raqamiga SMS yuborildi`,
+    label: 'SMS kod',
+    send: 'Kod yuborish',
+    submit: 'Tasdiqlash',
+    resend: 'Qayta yuborish',
+    resendIn: (time: string) => `Qayta yuborish — ${time}`,
+    changeNumber: "Raqamni o'zgartirish",
+  },
+  reset: {
+    title: 'Parolni tiklash',
+    newPassword: 'Yangi parol',
+    submit: 'Parolni saqlash',
   },
   header: {
     logout: 'Chiqish',

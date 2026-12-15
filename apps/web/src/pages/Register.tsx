@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
-import { useRegister } from '../auth/hooks';
+import { useCountdown } from '../auth/countdown';
+import { useRegisterStart, useRegisterVerify, type RegisterInput } from '../auth/hooks';
+import { homePathFor } from '../auth/home-path';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
+import { CodeStep, isDeadCode } from '../components/CodeStep';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
 
-type RegisterRole = 'CUSTOMER' | 'MASTER';
+type RegisterRole = RegisterInput['role'];
 
 export default function Register() {
   const t = useT();
@@ -16,18 +20,103 @@ export default function Register() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [step, setStep] = useState<'details' | 'code'>('details');
+  const [returned, setReturned] = useState(false);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<unknown>(null);
   const navigate = useNavigate();
-  const register = useRegister();
+  const start = useRegisterStart();
+  const verify = useRegisterVerify();
+  const countdown = useCountdown();
 
-  function submit(event: FormEvent) {
+  function sendCode(event: FormEvent) {
     event.preventDefault();
-    if (register.isPending) {
+    if (start.isPending) {
       return;
     }
-    register.mutate({ phone, password, fullName, role }, { onSuccess: () => navigate('/') });
+    setError(null);
+    start.mutate(
+      { phone, password, fullName, role },
+      {
+        onSuccess: ({ resendIn }) => {
+          countdown.start(resendIn);
+          setCode('');
+          setStep('code');
+        },
+        onError: setError,
+      },
+    );
   }
 
-  const message = register.error ? errorText(register.error, t) : undefined;
+  function resend() {
+    if (start.isPending) {
+      return;
+    }
+    setError(null);
+    start.mutate(
+      { phone, password, fullName, role },
+      {
+        onSuccess: ({ resendIn }) => {
+          countdown.start(resendIn);
+          setCode('');
+        },
+        onError: (failure) => {
+          setError(failure);
+          if (failure instanceof ApiError && failure.retryIn !== undefined) {
+            countdown.start(failure.retryIn);
+          }
+        },
+      },
+    );
+  }
+
+  function confirm() {
+    if (verify.isPending) {
+      return;
+    }
+    setError(null);
+    verify.mutate(
+      { phone, code },
+      {
+        onSuccess: ({ user }) => navigate(homePathFor(user.role), { replace: true }),
+        onError: (failure) => {
+          setError(failure);
+          if (isDeadCode(failure)) {
+            setCode('');
+          }
+        },
+      },
+    );
+  }
+
+  function changeNumber() {
+    setError(null);
+    setCode('');
+    setReturned(true);
+    setStep('details');
+  }
+
+  if (step === 'code') {
+    return (
+      <AuthLayout title={t.code.title}>
+        <CodeStep
+          phone={phone}
+          code={code}
+          onCodeChange={setCode}
+          submitLabel={t.code.submit}
+          submitting={verify.isPending}
+          error={error}
+          secondsLeft={countdown.secondsLeft}
+          resending={start.isPending}
+          onSubmit={confirm}
+          onResend={resend}
+          onChangeNumber={changeNumber}
+        />
+      </AuthLayout>
+    );
+  }
+
+  const message = error ? errorText(error, t) : undefined;
 
   const roles: { value: RegisterRole; label: string }[] = [
     { value: 'CUSTOMER', label: t.register.roleCustomer },
@@ -36,7 +125,7 @@ export default function Register() {
 
   return (
     <AuthLayout title={t.register.title}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">
         <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0">
           <legend className="sr-only">{t.register.roleLegend}</legend>
           {roles.map((item) => (
@@ -70,6 +159,7 @@ export default function Register() {
           type="tel"
           autoComplete="tel"
           placeholder={t.common.phonePlaceholder}
+          autoFocus={returned}
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
         />
@@ -83,8 +173,8 @@ export default function Register() {
           onChange={(event) => setPassword(event.target.value)}
         />
         <FormError message={message} />
-        <Button variant="primary" type="submit" disabled={register.isPending}>
-          {t.register.submit}
+        <Button variant="primary" type="submit" disabled={start.isPending}>
+          {t.code.send}
         </Button>
       </form>
       <Link

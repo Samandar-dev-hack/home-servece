@@ -12,6 +12,7 @@ export const ru: Dictionary = {
     title: 'Вход',
     submit: 'Войти',
     registerLink: 'Зарегистрироваться',
+    forgotPassword: 'Забыли пароль?',
   },
   register: {
     title: 'Регистрация',
@@ -20,8 +21,22 @@ export const ru: Dictionary = {
     roleMaster: 'Я мастер',
     fullName: 'Имя и фамилия',
     passwordHint: 'Не менее 8 символов',
-    submit: 'Зарегистрироваться',
     loginLink: 'Уже есть аккаунт? Войти',
+  },
+  code: {
+    title: 'Введите код',
+    sentTo: (phone: string) => `SMS отправлено на номер ${phone}`,
+    label: 'Код из SMS',
+    send: 'Получить код',
+    submit: 'Подтвердить',
+    resend: 'Отправить снова',
+    resendIn: (time: string) => `Отправить снова — ${time}`,
+    changeNumber: 'Изменить номер',
+  },
+  reset: {
+    title: 'Восстановление пароля',
+    newPassword: 'Новый пароль',
+    submit: 'Сохранить пароль',
   },
   header: {
     logout: 'Выйти',

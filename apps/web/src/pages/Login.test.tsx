@@ -81,4 +81,12 @@ describe('Login', () => {
       '/royxatdan-otish',
     );
   });
+
+  it('links to the password reset page', () => {
+    renderPage(<Login />);
+    expect(screen.getByRole('link', { name: 'Parolni unutdingizmi?' })).toHaveAttribute(
+      'href',
+      '/parol-tiklash',
+    );
+  });
 });

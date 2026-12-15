@@ -108,6 +108,18 @@ describe('role routing', () => {
     expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
   });
 
+  it('opens the password reset page for an anonymous visitor', async () => {
+    mockMe(null);
+    renderAt('/parol-tiklash');
+    expect(await screen.findByRole('heading', { name: 'Parolni tiklash' })).toBeInTheDocument();
+  });
+
+  it('sends a logged-in user away from the password reset page to their home', async () => {
+    mockMe(customer);
+    renderAt('/parol-tiklash');
+    expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+  });
+
   it('shows nothing but the loading text while the session is being checked', () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
     renderAt('/mijoz');

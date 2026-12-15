@@ -12,6 +12,7 @@ export const tg: Dictionary = {
     title: 'Воридшавӣ',
     submit: 'Ворид шудан',
     registerLink: 'Сабти ном',
+    forgotPassword: 'Паролро фаромӯш кардед?',
   },
   register: {
     title: 'Сабти ном',
@@ -20,8 +21,22 @@ export const tg: Dictionary = {
     roleMaster: 'Ман усто ҳастам',
     fullName: 'Ном ва насаб',
     passwordHint: 'Ақаллан 8 аломат',
-    submit: 'Сабти ном',
     loginLink: 'Ҳисоб дорам, ворид шудан',
+  },
+  code: {
+    title: 'Кодро ворид кунед',
+    sentTo: (phone: string) => `Ба рақами ${phone} SMS фиристода шуд`,
+    label: 'Коди SMS',
+    send: 'Фиристодани код',
+    submit: 'Тасдиқ кардан',
+    resend: 'Аз нав фиристодан',
+    resendIn: (time: string) => `Аз нав фиристодан — ${time}`,
+    changeNumber: 'Иваз кардани рақам',
+  },
+  reset: {
+    title: 'Барқарорсозии парол',
+    newPassword: 'Пароли нав',
+    submit: 'Нигоҳ доштани парол',
   },
   header: {
     logout: 'Баромадан',

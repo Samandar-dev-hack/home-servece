@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import MasterHome from './pages/MasterHome';
 import NotFound from './pages/NotFound';
 import Register from './pages/Register';
+import ResetPassword from './pages/ResetPassword';
 
 export const appRoutes: RouteObject[] = [
   {
@@ -31,6 +32,14 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RedirectIfLoggedIn>
             <Register />
+          </RedirectIfLoggedIn>
+        ),
+      },
+      {
+        path: '/parol-tiklash',
+        element: (
+          <RedirectIfLoggedIn>
+            <ResetPassword />
           </RedirectIfLoggedIn>
         ),
       },

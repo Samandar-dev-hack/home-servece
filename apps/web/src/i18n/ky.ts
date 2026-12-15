@@ -12,6 +12,7 @@ export const ky: Dictionary = {
     title: 'Кирүү',
     submit: 'Кирүү',
     registerLink: 'Катталуу',
+    forgotPassword: 'Сырсөздү унуттуңузбу?',
   },
   register: {
     title: 'Катталуу',
@@ -20,8 +21,22 @@ export const ky: Dictionary = {
     roleMaster: 'Мен устамын',
     fullName: 'Аты-жөнү',
     passwordHint: 'Кеминде 8 белги',
-    submit: 'Катталуу',
     loginLink: 'Аккаунтум бар, кирүү',
+  },
+  code: {
+    title: 'Кодду киргизиңиз',
+    sentTo: (phone: string) => `${phone} номерине SMS жөнөтүлдү`,
+    label: 'SMS код',
+    send: 'Код жөнөтүү',
+    submit: 'Ырастоо',
+    resend: 'Кайра жөнөтүү',
+    resendIn: (time: string) => `Кайра жөнөтүү — ${time}`,
+    changeNumber: 'Номерди өзгөртүү',
+  },
+  reset: {
+    title: 'Сырсөздү калыбына келтирүү',
+    newPassword: 'Жаңы сырсөз',
+    submit: 'Сырсөздү сактоо',
   },
   header: {
     logout: 'Чыгуу',

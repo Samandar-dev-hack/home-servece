@@ -45,6 +45,12 @@ export default function Login() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+        <Link
+          to="/parol-tiklash"
+          className="-mt-2 flex min-h-11 items-center self-end text-sm font-semibold text-brand-ink"
+        >
+          {t.login.forgotPassword}
+        </Link>
         <FormError message={message} />
         <Button variant="primary" type="submit" disabled={login.isPending}>
           {t.login.submit}
