@@ -1,0 +1,58 @@
+import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { Prisma, Role } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
+import { PrismaService } from '../prisma/prisma.service';
+import { LoginInput, MAX_PASSWORD_BYTES, RegisterInput } from './auth.dto';
+import { authError } from './auth.errors';
+import { SessionUser, toSessionUser } from './session-user';
+
+@Injectable()
+export class AuthService {
+  private readonly cost: number;
+  private readonly dummyHash: string;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+  ) {
+    this.cost = Number.parseInt(process.env.BCRYPT_COST ?? '12', 10);
+    this.dummyHash = bcrypt.hashSync(randomUUID(), this.cost);
+  }
+
+  async register(input: RegisterInput): Promise<{ user: SessionUser; token: string }> {
+    const passwordHash = await bcrypt.hash(input.password, this.cost);
+    try {
+      const created = await this.prisma.user.create({
+        data: {
+          phone: input.phone,
+          passwordHash,
+          fullName: input.fullName,
+          role: input.role as Role,
+          ...(input.role === 'MASTER' ? { masterProfile: { create: {} } } : {}),
+        },
+        include: { masterProfile: true },
+      });
+      return { user: toSessionUser(created), token: await this.sign(created.id, created.role) };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw authError('PHONE_TAKEN');
+      throw error;
+    }
+  }
+
+  async login(input: LoginInput): Promise<{ user: SessionUser; token: string }> {
+    const found = input.phone
+      ? await this.prisma.user.findUnique({ where: { phone: input.phone }, include: { masterProfile: true } })
+      : null;
+    const password = input.password ?? '';
+    const matches = await bcrypt.compare(password, found?.passwordHash ?? this.dummyHash);
+    const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
+    if (!found || !matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
+    return { user: toSessionUser(found), token: await this.sign(found.id, found.role) };
+  }
+
+  private sign(id: number, role: Role): Promise<string> {
+    return this.jwt.signAsync({ sub: id, role });
+  }
+}

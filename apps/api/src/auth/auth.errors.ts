@@ -1,0 +1,20 @@
+import { HttpException } from '@nestjs/common';
+
+const ERRORS = {
+  PHONE_INVALID: { status: 400, message: "Telefon raqam noto'g'ri. Namuna: +998 90 123 45 67" },
+  NAME_INVALID: { status: 400, message: 'Ismingizni kiriting' },
+  PASSWORD_SHORT: { status: 400, message: "Parol kamida 8 ta belgidan iborat bo'lsin" },
+  PASSWORD_LONG: { status: 400, message: 'Parol juda uzun' },
+  ROLE_INVALID: { status: 400, message: "Rol noto'g'ri" },
+  PHONE_TAKEN: { status: 409, message: "Bu raqam ro'yxatdan o'tgan" },
+  BAD_CREDENTIALS: { status: 401, message: "Telefon yoki parol noto'g'ri" },
+  UNAUTHENTICATED: { status: 401, message: 'Avval tizimga kiring' },
+  TOO_MANY_ATTEMPTS: { status: 429, message: "Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring" },
+} as const;
+
+export type AuthErrorCode = keyof typeof ERRORS;
+
+export function authError(code: AuthErrorCode): HttpException {
+  const { status, message } = ERRORS[code];
+  return new HttpException({ code, message }, status);
+}
