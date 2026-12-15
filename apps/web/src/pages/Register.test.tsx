@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppProviders } from '../AppProviders';
 import Register from './Register';
 
 const fetchMock = vi.fn();
@@ -19,7 +20,9 @@ function renderPage(page: ReactElement) {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{page}</MemoryRouter>
+      <AppProviders>
+        <MemoryRouter>{page}</MemoryRouter>
+      </AppProviders>
     </QueryClientProvider>,
   );
 }

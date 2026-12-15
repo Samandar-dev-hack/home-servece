@@ -9,7 +9,7 @@ type Overview = { customers: number; masters: number; pendingMasters: number };
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="box-border flex flex-col gap-1 rounded-[16px] border border-line bg-white p-4">
+    <div className="box-border flex flex-col gap-1 rounded-[16px] border border-line bg-surface p-4">
       <span className="text-sm text-muted">{label}</span>
       <span className="font-display text-[32px] font-bold leading-none tracking-tight">{value}</span>
     </div>

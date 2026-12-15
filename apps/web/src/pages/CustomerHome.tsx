@@ -6,16 +6,16 @@ import { useT } from '../i18n/LanguageProvider';
 
 const cardStyles: Record<CategorySlug, { card: string; subtitle: string; icon: string; chevron: string }> = {
   elektr: {
-    card: 'bg-brand text-white',
-    subtitle: 'text-white/90',
-    icon: 'bg-accent text-ink',
-    chevron: 'text-white',
+    card: 'bg-brand text-on-brand',
+    subtitle: 'text-on-brand/90',
+    icon: 'bg-accent text-on-accent',
+    chevron: 'text-on-brand',
   },
   santexnika: {
-    card: 'border border-line bg-white text-ink',
+    card: 'border border-line bg-surface text-ink',
     subtitle: 'text-muted',
-    icon: 'bg-brand-tint text-brand',
-    chevron: 'text-brand',
+    icon: 'bg-brand-tint text-brand-ink',
+    chevron: 'text-brand-ink',
   },
 };
 

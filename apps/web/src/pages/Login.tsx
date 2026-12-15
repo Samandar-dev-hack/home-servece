@@ -52,7 +52,7 @@ export default function Login() {
       </form>
       <Link
         to="/royxatdan-otish"
-        className="flex min-h-11 items-center justify-center text-base font-semibold text-brand"
+        className="flex min-h-11 items-center justify-center text-base font-semibold text-brand-ink"
       >
         {t.login.registerLink}
       </Link>

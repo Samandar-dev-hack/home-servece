@@ -8,7 +8,7 @@ export default function NotFound() {
       <h1 className="m-0 font-display text-[26px] font-bold leading-tight tracking-tight">
         {t.notFound.title}
       </h1>
-      <Link to="/" className="flex min-h-11 items-center text-base font-semibold text-brand">
+      <Link to="/" className="flex min-h-11 items-center text-base font-semibold text-brand-ink">
         {t.notFound.home}
       </Link>
     </main>

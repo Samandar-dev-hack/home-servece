@@ -6,13 +6,13 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const styles = {
-  primary: 'border-0 bg-accent text-ink',
-  outline: 'border-[1.5px] border-brand bg-white text-brand',
+  primary: 'border-0 bg-accent text-on-accent',
+  outline: 'border-[1.5px] border-brand-ink bg-surface text-brand-ink',
 };
 
 const disabledStyles = {
   ground: 'disabled:opacity-60',
-  brand: 'disabled:border-[1.5px] disabled:border-white/40 disabled:bg-white/10 disabled:text-white',
+  brand: 'disabled:border-[1.5px] disabled:border-on-brand/40 disabled:bg-on-brand/10 disabled:text-on-brand',
 };
 
 export function Button({ variant, surface = 'ground', className = '', type = 'button', ...rest }: Props) {

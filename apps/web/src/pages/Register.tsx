@@ -42,7 +42,7 @@ export default function Register() {
           {roles.map((item) => (
             <label
               key={item.value}
-              className="box-border flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-[14px] border border-line bg-white px-3 py-2 text-sm leading-tight font-semibold has-[:checked]:border-brand has-[:checked]:bg-ground"
+              className="box-border flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-[14px] border border-line bg-surface px-3 py-2 text-sm leading-tight font-semibold has-[:checked]:border-brand-ink has-[:checked]:bg-ground"
             >
               <input
                 type="radio"
@@ -89,7 +89,7 @@ export default function Register() {
       </form>
       <Link
         to="/kirish"
-        className="flex min-h-11 items-center justify-center text-base font-semibold text-brand"
+        className="flex min-h-11 items-center justify-center text-base font-semibold text-brand-ink"
       >
         {t.register.loginLink}
       </Link>

@@ -16,13 +16,13 @@ export default function CategoryPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 bg-ground px-5 py-5 font-sans text-ink">
       <AppHeader />
-      <Link to="/mijoz" className="flex min-h-11 items-center self-start text-base font-semibold text-brand">
+      <Link to="/mijoz" className="flex min-h-11 items-center self-start text-base font-semibold text-brand-ink">
         {t.categories.back}
       </Link>
       <h1 className="m-0 font-display text-[26px] font-bold leading-tight tracking-tight">
         {t.categories.titles[category.titleKey]}
       </h1>
-      <ul className="m-0 box-border flex list-none flex-col overflow-hidden rounded-[18px] border border-line bg-white p-0">
+      <ul className="m-0 box-border flex list-none flex-col overflow-hidden rounded-[18px] border border-line bg-surface p-0">
         {category.services.map((key) => (
           <li key={key} className="border-b border-line last:border-b-0">
             <button

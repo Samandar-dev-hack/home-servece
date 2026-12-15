@@ -2,15 +2,37 @@
 
 @theme {
   --color-brand: #1a56ff;
+  --color-brand-ink: #1a56ff;
   --color-brand-tint: #e4ecff;
+  --color-on-brand: #ffffff;
   --color-accent: #ffd60a;
+  --color-on-accent: #0b1b3f;
   --color-ink: #0b1b3f;
   --color-ground: #f2f6ff;
+  --color-surface: #ffffff;
   --color-line: #d6e0f5;
   --color-muted: #52628a;
   --color-ok: #17754a;
-  --font-display: 'Space Grotesk Variable', sans-serif;
+  --color-error: #b91c1c;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
   --font-sans: 'Inter Variable', sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-brand-ink: #6690ff;
+  --color-brand-tint: #1c2a4d;
+  --color-ink: #e8eefc;
+  --color-ground: #0b1220;
+  --color-surface: #151e33;
+  --color-line: #26324d;
+  --color-muted: #9aa8c7;
+  --color-ok: #4ade80;
+  --color-error: #f87171;
 }
 
 html,
