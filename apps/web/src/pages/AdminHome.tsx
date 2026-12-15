@@ -36,7 +36,7 @@ export default function AdminHome() {
             {overview.error instanceof ApiError ? overview.error.message : t.errors.unknown}
           </p>
           <Button variant="outline" onClick={() => overview.refetch()}>
-            {t.admin.retry}
+            {t.common.retry}
           </Button>
         </div>
       )}

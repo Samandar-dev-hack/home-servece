@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
+import { ApiError } from '../api/client';
+import { Button } from '../components/Button';
+import { FormError } from '../components/FormError';
 import { t } from '../i18n';
 import { useMe } from './hooks';
 import { homePathFor } from './home-path';
 import type { Role } from './types';
+
+type Me = ReturnType<typeof useMe>;
 
 function Loading() {
   return (
@@ -13,10 +18,24 @@ function Loading() {
   );
 }
 
+function SessionError({ me }: { me: Me }) {
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-3 bg-ground px-5 py-8 font-sans text-ink">
+      <FormError message={me.error instanceof ApiError ? me.error.message : t.errors.unknown} />
+      <Button variant="outline" onClick={() => me.refetch()}>
+        {t.common.retry}
+      </Button>
+    </main>
+  );
+}
+
 export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const me = useMe();
   if (me.isPending) {
     return <Loading />;
+  }
+  if (me.isError) {
+    return <SessionError me={me} />;
   }
   if (!me.data) {
     return <Navigate to="/kirish" replace />;
@@ -32,6 +51,9 @@ export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
   if (me.isPending) {
     return <Loading />;
   }
+  if (me.isError) {
+    return <SessionError me={me} />;
+  }
   if (me.data) {
     return <Navigate to={homePathFor(me.data.role)} replace />;
   }
@@ -42,6 +64,9 @@ export function HomeRedirect() {
   const me = useMe();
   if (me.isPending) {
     return <Loading />;
+  }
+  if (me.isError) {
+    return <SessionError me={me} />;
   }
   return <Navigate to={me.data ? homePathFor(me.data.role) : '/kirish'} replace />;
 }

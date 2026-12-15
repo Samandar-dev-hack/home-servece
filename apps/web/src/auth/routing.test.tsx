@@ -148,6 +148,80 @@ describe('role routing', () => {
     expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
   });
 
+  it('does not show the previous admin counts to the next user after logout', async () => {
+    const admin = (id: number): SessionUser => ({
+      id,
+      phone: '+998900000000',
+      fullName: 'Admin',
+      role: 'ADMIN',
+      masterStatus: null,
+    });
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/auth/me'
+        ? json(200, { user: admin(9) })
+        : json(200, { customers: 37, masters: 2, pendingMasters: 1 }),
+    );
+    renderAt('/admin');
+    expect(await screen.findByText('37')).toBeInTheDocument();
+    let loggedIn = false;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/api/auth/logout') {
+        return new Response(null, { status: 204 });
+      }
+      if (url === '/api/auth/login') {
+        loggedIn = true;
+        return json(200, { user: admin(10) });
+      }
+      if (url === '/api/auth/me' && loggedIn) {
+        return json(200, { user: admin(10) });
+      }
+      if (url === '/api/admin/overview') {
+        return new Promise(() => {});
+      }
+      return json(401, { code: 'UNAUTHORIZED', message: 'Kirish kerak' });
+    });
+    await user.click(screen.getByRole('button', { name: 'Chiqish' }));
+    await screen.findByRole('heading', { name: 'Kirish' });
+    await user.type(screen.getByLabelText('Telefon raqam'), '90 000 00 00');
+    await user.type(screen.getByLabelText('Parol'), 'parol-12345');
+    await user.click(screen.getByRole('button', { name: 'Kirish' }));
+    expect(await screen.findByText('Yuklanmoqda…')).toBeInTheDocument();
+    expect(screen.queryByText('37')).not.toBeInTheDocument();
+  });
+
+  it('shows the error and stays on the page when logout fails', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/auth/me'
+        ? json(200, { user: customer })
+        : json(500, { code: 'INTERNAL', message: 'Server xatosi' }),
+    );
+    renderAt('/mijoz');
+    await user.click(await screen.findByRole('button', { name: 'Chiqish' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server xatosi');
+    expect(screen.getByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+  });
+
+  it.each(['/mijoz', '/'])(
+    'shows the error and a retry button, not the login page, when /auth/me fails on %s',
+    async (path) => {
+      let healthy = false;
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url === '/api/auth/me') {
+          return healthy
+            ? json(200, { user: customer })
+            : json(500, { code: 'INTERNAL', message: 'Server xatosi' });
+        }
+        return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
+      });
+      renderAt(path);
+      expect(await screen.findByRole('alert')).toHaveTextContent('Server xatosi');
+      expect(screen.queryByRole('heading', { name: 'Kirish' })).not.toBeInTheDocument();
+      healthy = true;
+      await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));
+      expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+    },
+  );
+
   it('shows the not-found page with a link home', async () => {
     mockMe(customer);
     renderAt('/yoq-sahifa');

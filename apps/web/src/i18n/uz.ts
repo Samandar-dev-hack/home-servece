@@ -4,6 +4,7 @@ export const uz = {
     phone: 'Telefon raqam',
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Parol',
+    retry: 'Qayta urinish',
   },
   login: {
     title: 'Kirish',
@@ -41,7 +42,6 @@ export const uz = {
     customers: 'Mijozlar',
     masters: 'Ustalar',
     pendingMasters: 'Tasdiq kutayotgan ustalar',
-    retry: 'Qayta urinish',
   },
   notFound: {
     title: 'Sahifa topilmadi',
