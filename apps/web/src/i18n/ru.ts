@@ -28,14 +28,17 @@ export const ru: Dictionary = {
     sentTo: (phone: string) => `SMS отправлено на номер ${phone}`,
     label: 'Код из SMS',
     send: 'Получить код',
+    sendIn: (time: string) => `Получить код — ${time}`,
     submit: 'Подтвердить',
     resend: 'Отправить снова',
     resendIn: (time: string) => `Отправить снова — ${time}`,
+    resent: 'Новый код отправлен',
     changeNumber: 'Изменить номер',
   },
   reset: {
     title: 'Восстановление пароля',
     newPassword: 'Новый пароль',
+    passwordHint: 'Не менее 8 символов',
     submit: 'Сохранить пароль',
   },
   header: {

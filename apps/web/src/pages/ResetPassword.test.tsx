@@ -71,6 +71,7 @@ describe('ResetPassword', () => {
       expect.objectContaining({ method: 'POST', body: JSON.stringify({ phone: '+998 90 111 22 33' }) }),
     );
     expect(screen.getByText('+998 90 111 22 33 raqamiga SMS yuborildi')).toBeInTheDocument();
+    expect(codeField).toHaveAccessibleDescription(/^\+998\s90\s111\s22\s33 raqamiga SMS yuborildi$/);
     expect(codeField).toHaveFocus();
     expect(codeField).toHaveAttribute('autocomplete', 'one-time-code');
     const passwordField = screen.getByLabelText('Yangi parol');
@@ -106,6 +107,24 @@ describe('ResetPassword', () => {
     expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
   });
 
+  it('shows how long to wait on the phone step and stays there', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    fetchMock.mockResolvedValueOnce(
+      json(429, { code: 'CODE_RESEND_WAIT', message: "Yangi kodni biroz keyin so'rang", retryIn: 42 }),
+    );
+    renderPage();
+    await user.type(screen.getByLabelText('Telefon raqam'), '90 111 22 33');
+    await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Yangi kodni biroz keyin so'rang");
+    expect(screen.getByRole('button', { name: 'Kod yuborish — 0:42' })).toBeDisabled();
+    expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(42_000);
+    });
+    expect(screen.getByRole('button', { name: 'Kod yuborish' })).toBeEnabled();
+  });
+
   it('keeps the send button disabled while the request is running', async () => {
     fetchMock.mockReturnValueOnce(new Promise(() => {}));
     renderPage();
@@ -136,6 +155,7 @@ describe('ResetPassword', () => {
     await user.click(screen.getByRole('button', { name: 'Parolni saqlash' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Kod muddati tugadi. Yangi kod so'rang");
     expect(codeField).toHaveValue('');
+    expect(codeField).toHaveFocus();
     expect(screen.getByLabelText('Yangi parol')).toHaveValue('yangi-parol-1');
   });
 
@@ -144,7 +164,7 @@ describe('ResetPassword', () => {
     user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     fetchMock.mockResolvedValueOnce(codeSent()).mockResolvedValueOnce(codeSent());
     renderPage();
-    await sendCode();
+    const codeField = await sendCode();
     expect(screen.getByRole('button', { name: 'Qayta yuborish — 1:00' })).toBeDisabled();
     act(() => {
       vi.advanceTimersByTime(60_000);
@@ -156,5 +176,7 @@ describe('ResetPassword', () => {
       expect.objectContaining({ body: JSON.stringify({ phone: '+998 90 111 22 33' }) }),
     );
     expect(await screen.findByRole('button', { name: 'Qayta yuborish — 1:00' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Yangi kod yuborildi');
+    expect(codeField).toHaveFocus();
   });
 });

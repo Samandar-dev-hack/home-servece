@@ -28,14 +28,17 @@ export const en: Dictionary = {
     sentTo: (phone: string) => `SMS sent to ${phone}`,
     label: 'SMS code',
     send: 'Send code',
+    sendIn: (time: string) => `Send code — ${time}`,
     submit: 'Confirm',
     resend: 'Resend code',
     resendIn: (time: string) => `Resend code — ${time}`,
+    resent: 'New code sent',
     changeNumber: 'Change number',
   },
   reset: {
     title: 'Reset password',
     newPassword: 'New password',
+    passwordHint: 'At least 8 characters',
     submit: 'Save password',
   },
   header: {

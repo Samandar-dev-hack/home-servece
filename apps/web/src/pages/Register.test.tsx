@@ -96,6 +96,7 @@ describe('Register', () => {
     );
     expect(screen.getByRole('heading', { name: 'Kodni kiriting' })).toBeInTheDocument();
     expect(screen.getByText('90 123 45 67 raqamiga SMS yuborildi')).toBeInTheDocument();
+    expect(codeField).toHaveAccessibleDescription(/^90\s123\s45\s67 raqamiga SMS yuborildi$/);
     expect(codeField).toHaveFocus();
     expect(codeField).toHaveAttribute('inputmode', 'numeric');
     expect(codeField).toHaveAttribute('autocomplete', 'one-time-code');
@@ -137,6 +138,51 @@ describe('Register', () => {
     expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
   });
 
+  it('shows how long to wait on the first step when the server says it is too early', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    fetchMock.mockResolvedValueOnce(
+      json(429, { code: 'CODE_RESEND_WAIT', message: "Yangi kodni biroz keyin so'rang", retryIn: 42 }),
+    );
+    renderPage();
+    await fillForm();
+    await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Yangi kodni biroz keyin so'rang");
+    expect(screen.getByRole('button', { name: 'Kod yuborish — 0:42' })).toBeDisabled();
+    expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(42_000);
+    });
+    expect(screen.getByRole('button', { name: 'Kod yuborish' })).toBeEnabled();
+  });
+
+  it('goes straight back to the code step when the same details are sent again during the countdown', async () => {
+    fetchMock.mockResolvedValueOnce(codeSent());
+    renderPage();
+    await sendCode();
+    await user.click(screen.getByRole('button', { name: "Raqamni o'zgartirish" }));
+    await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
+    expect(await screen.findByLabelText('SMS kod')).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Qayta yuborish — / })).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks the server again when the details were changed during the countdown', async () => {
+    fetchMock
+      .mockResolvedValueOnce(codeSent())
+      .mockResolvedValueOnce(
+        json(429, { code: 'CODE_RESEND_WAIT', message: "Yangi kodni biroz keyin so'rang", retryIn: 50 }),
+      );
+    renderPage();
+    await sendCode();
+    await user.click(screen.getByRole('button', { name: "Raqamni o'zgartirish" }));
+    await user.type(screen.getByLabelText('Parol'), '-yangi');
+    await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body as string).password).toBe('sirli-parol-1-yangi');
+    expect(await screen.findByRole('button', { name: 'Kod yuborish — 0:50' })).toBeDisabled();
+  });
+
   it('keeps the send button disabled while the request is running', async () => {
     fetchMock.mockReturnValueOnce(new Promise(() => {}));
     renderPage();
@@ -146,13 +192,15 @@ describe('Register', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the confirm button disabled while the code is being checked', async () => {
-    fetchMock.mockResolvedValueOnce(codeSent()).mockReturnValueOnce(new Promise(() => {}));
+  it('keeps the confirm and resend buttons disabled while the code is being checked', async () => {
+    fetchMock.mockResolvedValueOnce(codeSent(0)).mockReturnValueOnce(new Promise(() => {}));
     renderPage();
     const codeField = await sendCode();
+    expect(screen.getByRole('button', { name: 'Qayta yuborish' })).toBeEnabled();
     await user.type(codeField, '123456');
     await user.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
     expect(screen.getByRole('button', { name: 'Tasdiqlash' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Qayta yuborish' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -220,6 +268,7 @@ describe('Register', () => {
     await user.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(text);
     expect(codeField).toHaveValue('');
+    expect(codeField).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Tasdiqlash' })).toBeDisabled();
   });
 
@@ -228,7 +277,8 @@ describe('Register', () => {
     user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     fetchMock.mockResolvedValueOnce(codeSent()).mockResolvedValueOnce(codeSent());
     renderPage();
-    await sendCode();
+    const codeField = await sendCode();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Qayta yuborish — 1:00' })).toBeDisabled();
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -247,6 +297,8 @@ describe('Register', () => {
       expect.objectContaining({ method: 'POST', body: JSON.stringify(stepOneBody) }),
     );
     expect(await screen.findByRole('button', { name: 'Qayta yuborish — 1:00' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Yangi kod yuborildi');
+    expect(codeField).toHaveFocus();
   });
 
   it('waits as long as the server says when it is too early to resend', async () => {

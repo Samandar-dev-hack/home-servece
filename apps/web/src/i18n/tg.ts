@@ -28,14 +28,17 @@ export const tg: Dictionary = {
     sentTo: (phone: string) => `Ба рақами ${phone} SMS фиристода шуд`,
     label: 'Коди SMS',
     send: 'Фиристодани код',
+    sendIn: (time: string) => `Фиристодани код — ${time}`,
     submit: 'Тасдиқ кардан',
     resend: 'Аз нав фиристодан',
     resendIn: (time: string) => `Аз нав фиристодан — ${time}`,
+    resent: 'Коди нав фиристода шуд',
     changeNumber: 'Иваз кардани рақам',
   },
   reset: {
     title: 'Барқарорсозии парол',
     newPassword: 'Пароли нав',
+    passwordHint: 'Ақаллан 8 аломат',
     submit: 'Нигоҳ доштани парол',
   },
   header: {

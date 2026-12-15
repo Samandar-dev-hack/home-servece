@@ -26,14 +26,17 @@ export const uz = {
     sentTo: (phone: string) => `${phone} raqamiga SMS yuborildi`,
     label: 'SMS kod',
     send: 'Kod yuborish',
+    sendIn: (time: string) => `Kod yuborish — ${time}`,
     submit: 'Tasdiqlash',
     resend: 'Qayta yuborish',
     resendIn: (time: string) => `Qayta yuborish — ${time}`,
+    resent: 'Yangi kod yuborildi',
     changeNumber: "Raqamni o'zgartirish",
   },
   reset: {
     title: 'Parolni tiklash',
     newPassword: 'Yangi parol',
+    passwordHint: 'Kamida 8 ta belgi',
     submit: 'Parolni saqlash',
   },
   header: {

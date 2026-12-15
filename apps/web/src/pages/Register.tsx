@@ -1,18 +1,23 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
-import { useCountdown } from '../auth/countdown';
+import { formatSeconds, useCountdown } from '../auth/countdown';
 import { useRegisterStart, useRegisterVerify, type RegisterInput } from '../auth/hooks';
 import { homePathFor } from '../auth/home-path';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
-import { CodeStep, isDeadCode } from '../components/CodeStep';
+import { CodeStep, isDeadCode, waitSeconds } from '../components/CodeStep';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
 
 type RegisterRole = RegisterInput['role'];
+
+function detailsKey(input: RegisterInput): string {
+  const digits = input.phone.replace(/\D/g, '');
+  const phone = digits.length === 12 && digits.startsWith('998') ? digits.slice(3) : digits;
+  return JSON.stringify([phone, input.password, input.fullName, input.role]);
+}
 
 export default function Register() {
   const t = useT();
@@ -24,46 +29,65 @@ export default function Register() {
   const [returned, setReturned] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState<unknown>(null);
+  const [resent, setResent] = useState(false);
+  const [sentKey, setSentKey] = useState<string | null>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const start = useRegisterStart();
   const verify = useRegisterVerify();
   const countdown = useCountdown();
+  const wait = useCountdown();
 
   function sendCode(event: FormEvent) {
     event.preventDefault();
-    if (start.isPending) {
+    if (start.isPending || wait.secondsLeft > 0) {
       return;
     }
+    const details = { phone, password, fullName, role };
+    const key = detailsKey(details);
     setError(null);
-    start.mutate(
-      { phone, password, fullName, role },
-      {
-        onSuccess: ({ resendIn }) => {
-          countdown.start(resendIn);
-          setCode('');
-          setStep('code');
-        },
-        onError: setError,
+    setResent(false);
+    if (countdown.secondsLeft > 0 && key === sentKey) {
+      setStep('code');
+      return;
+    }
+    start.mutate(details, {
+      onSuccess: ({ resendIn }) => {
+        countdown.start(resendIn);
+        setSentKey(key);
+        setCode('');
+        setStep('code');
       },
-    );
+      onError: (failure) => {
+        setError(failure);
+        const seconds = waitSeconds(failure);
+        if (seconds !== undefined) {
+          wait.start(seconds);
+        }
+      },
+    });
   }
 
   function resend() {
-    if (start.isPending) {
+    if (start.isPending || verify.isPending) {
       return;
     }
     setError(null);
+    setResent(false);
     start.mutate(
       { phone, password, fullName, role },
       {
         onSuccess: ({ resendIn }) => {
           countdown.start(resendIn);
           setCode('');
+          setResent(true);
+          codeInput.current?.focus();
         },
         onError: (failure) => {
           setError(failure);
-          if (failure instanceof ApiError && failure.retryIn !== undefined) {
-            countdown.start(failure.retryIn);
+          const seconds = waitSeconds(failure);
+          if (seconds !== undefined) {
+            countdown.start(seconds);
           }
         },
       },
@@ -75,6 +99,7 @@ export default function Register() {
       return;
     }
     setError(null);
+    setResent(false);
     verify.mutate(
       { phone, code },
       {
@@ -83,6 +108,7 @@ export default function Register() {
           setError(failure);
           if (isDeadCode(failure)) {
             setCode('');
+            codeInput.current?.focus();
           }
         },
       },
@@ -91,6 +117,7 @@ export default function Register() {
 
   function changeNumber() {
     setError(null);
+    setResent(false);
     setCode('');
     setReturned(true);
     setStep('details');
@@ -103,9 +130,11 @@ export default function Register() {
           phone={phone}
           code={code}
           onCodeChange={setCode}
+          inputRef={codeInput}
           submitLabel={t.code.submit}
           submitting={verify.isPending}
           error={error}
+          notice={resent ? t.code.resent : undefined}
           secondsLeft={countdown.secondsLeft}
           resending={start.isPending}
           onSubmit={confirm}
@@ -173,8 +202,8 @@ export default function Register() {
           onChange={(event) => setPassword(event.target.value)}
         />
         <FormError message={message} />
-        <Button variant="primary" type="submit" disabled={start.isPending}>
-          {t.code.send}
+        <Button variant="primary" type="submit" disabled={start.isPending || wait.secondsLeft > 0}>
+          {wait.secondsLeft > 0 ? t.code.sendIn(formatSeconds(wait.secondsLeft)) : t.code.send}
         </Button>
       </form>
       <Link

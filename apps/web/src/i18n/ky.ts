@@ -28,14 +28,17 @@ export const ky: Dictionary = {
     sentTo: (phone: string) => `${phone} номерине SMS жөнөтүлдү`,
     label: 'SMS код',
     send: 'Код жөнөтүү',
+    sendIn: (time: string) => `Код жөнөтүү — ${time}`,
     submit: 'Ырастоо',
     resend: 'Кайра жөнөтүү',
     resendIn: (time: string) => `Кайра жөнөтүү — ${time}`,
+    resent: 'Жаңы код жөнөтүлдү',
     changeNumber: 'Номерди өзгөртүү',
   },
   reset: {
     title: 'Сырсөздү калыбына келтирүү',
     newPassword: 'Жаңы сырсөз',
+    passwordHint: 'Кеминде 8 белги',
     submit: 'Сырсөздү сактоо',
   },
   header: {

@@ -4,18 +4,26 @@ export function formatSeconds(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+function secondsUntil(until: number): number {
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+}
+
 export function useCountdown() {
   const [until, setUntil] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
-    if (until <= Date.now()) {
+    let shown = secondsUntil(until);
+    if (shown === 0) {
       return;
     }
     const timer = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= until) {
+      const next = secondsUntil(until);
+      if (next !== shown) {
+        shown = next;
+        setSecondsLeft(next);
+      }
+      if (next === 0) {
         clearInterval(timer);
       }
     }, 250);
@@ -23,10 +31,10 @@ export function useCountdown() {
   }, [until]);
 
   const start = useCallback((seconds: number) => {
-    const current = Date.now();
-    setNow(current);
-    setUntil(current + Math.max(0, seconds) * 1000);
+    const whole = Math.max(0, Math.ceil(seconds));
+    setUntil(Date.now() + whole * 1000);
+    setSecondsLeft(whole);
   }, []);
 
-  return { secondsLeft: Math.max(0, Math.ceil((until - now) / 1000)), start };
+  return { secondsLeft, start };
 }

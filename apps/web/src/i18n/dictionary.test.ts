@@ -53,6 +53,14 @@ describe('Dictionary', () => {
     (code) => {
       expect(dictionaries[code].code.sentTo('+998 90 123 45 67')).toContain('+998 90 123 45 67');
       expect(dictionaries[code].code.resendIn('0:59')).toContain('0:59');
+      expect(dictionaries[code].code.sendIn('0:42')).toContain('0:42');
+    },
+  );
+
+  it.each(languages.map((language) => language.code))(
+    '%s shows the same password hint on the reset page as on registration',
+    (code) => {
+      expect(dictionaries[code].reset.passwordHint).toBe(dictionaries[code].register.passwordHint);
     },
   );
 

@@ -28,14 +28,17 @@ export const kk: Dictionary = {
     sentTo: (phone: string) => `${phone} нөміріне SMS жіберілді`,
     label: 'SMS коды',
     send: 'Код жіберу',
+    sendIn: (time: string) => `Код жіберу — ${time}`,
     submit: 'Растау',
     resend: 'Қайта жіберу',
     resendIn: (time: string) => `Қайта жіберу — ${time}`,
+    resent: 'Жаңа код жіберілді',
     changeNumber: 'Нөмірді өзгерту',
   },
   reset: {
     title: 'Құпиясөзді қалпына келтіру',
     newPassword: 'Жаңа құпиясөз',
+    passwordHint: 'Кемінде 8 таңба',
     submit: 'Құпиясөзді сақтау',
   },
   header: {
