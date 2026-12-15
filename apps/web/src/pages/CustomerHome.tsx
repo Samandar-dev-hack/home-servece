@@ -1,7 +1,35 @@
+import { Link } from 'react-router';
 import { useMe } from '../auth/hooks';
+import { categories, type CategorySlug } from '../catalog/categories';
 import { AppHeader } from '../components/AppHeader';
-import { Button } from '../components/Button';
 import { t } from '../i18n';
+
+const cardStyles: Record<CategorySlug, { card: string; subtitle: string; icon: string; chevron: string }> = {
+  elektr: {
+    card: 'bg-brand text-white',
+    subtitle: 'text-white/90',
+    icon: 'bg-accent text-ink',
+    chevron: 'text-white',
+  },
+  santexnika: {
+    card: 'border border-line bg-white text-ink',
+    subtitle: 'text-muted',
+    icon: 'bg-brand-tint text-brand',
+    chevron: 'text-brand',
+  },
+};
+
+function CategoryIcon({ slug }: { slug: CategorySlug }) {
+  return slug === 'elektr' ? (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+      <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.5c3.6 4.4 6 7.7 6 11a6 6 0 0 1-12 0c0-3.3 2.4-6.6 6-11z" />
+    </svg>
+  );
+}
 
 export default function CustomerHome() {
   const me = useMe();
@@ -16,20 +44,46 @@ export default function CustomerHome() {
           {t.customer.title}
         </h1>
       </div>
-      <section className="box-border flex flex-col gap-3.5 rounded-[22px] bg-brand p-5">
-        <div className="flex flex-col gap-1.5">
-          <h2 className="m-0 font-display text-xl font-semibold leading-snug text-white">
-            {t.customer.cardTitle}
-          </h2>
-          <p className="m-0 text-sm leading-normal text-white">{t.customer.cardText}</p>
-        </div>
-        <Button variant="primary" surface="brand" disabled aria-describedby="order-soon">
-          {t.customer.callMaster}
-        </Button>
-        <p id="order-soon" className="m-0 text-sm leading-snug text-white">
-          {t.customer.comingSoon}
-        </p>
-      </section>
+      <nav className="flex flex-col gap-3">
+        {categories.map((category) => {
+          const styles = cardStyles[category.slug];
+          return (
+            <Link
+              key={category.slug}
+              to={`/mijoz/xizmat/${category.slug}`}
+              className={`box-border flex min-h-[72px] w-full items-center gap-3.5 rounded-[22px] p-3.5 no-underline ${styles.card}`}
+            >
+              <span
+                className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] ${styles.icon}`}
+              >
+                <CategoryIcon slug={category.slug} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="font-display text-lg font-semibold leading-snug">
+                  {t.categories.titles[category.titleKey]}
+                </span>
+                <span className={`text-sm leading-snug ${styles.subtitle}`}>
+                  {t.categories.subtitles[category.subtitleKey]}
+                </span>
+              </span>
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={`shrink-0 ${styles.chevron}`}
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </Link>
+          );
+        })}
+      </nav>
     </main>
   );
 }

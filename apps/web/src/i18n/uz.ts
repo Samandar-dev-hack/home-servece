@@ -28,10 +28,32 @@ export const uz = {
   customer: {
     greeting: (name: string) => `Assalomu alaykum, ${name}`,
     title: 'Qanday yordam kerak?',
-    cardTitle: 'Elektrda muammo bormi?',
-    cardText: 'Muammoni yozing, rasmini yuboring. Tasdiqlangan ustani biz belgilaymiz.',
-    callMaster: 'Usta chaqirish',
+  },
+  categories: {
+    back: 'Orqaga',
     comingSoon: 'Buyurtma berish tez orada ishga tushadi',
+    titles: {
+      elektr: 'Elektrik',
+      santexnika: 'Santexnik',
+    },
+    subtitles: {
+      elektr: 'Rozetka, chiroq, avtomat, sim',
+      santexnika: 'Kran, quvur, unitaz, suv isitgich',
+    },
+    services: {
+      elektrSocket: 'Rozetka yoki kalit almashtirish',
+      elektrLamp: "Chiroq yoki qandil o'rnatish",
+      elektrBreaker: 'Avtomatni tekshirish va almashtirish',
+      elektrWiring: "Sim ta'miri, qisqa tutashuv",
+      elektrLine: 'Yangi liniya tortish',
+      elektrOther: 'Boshqa muammo',
+      santexnikaTap: "Kran almashtirish yoki ta'mirlash",
+      santexnikaLeak: 'Quvur oqishi',
+      santexnikaToilet: 'Unitaz va rakovina',
+      santexnikaHeater: "Suv isitgich o'rnatish yoki ta'mirlash",
+      santexnikaClog: 'Tiqilib qolgan quvur',
+      santexnikaOther: 'Boshqa muammo',
+    },
   },
   master: {
     pending: 'Hujjatlaringiz tekshirilmoqda. Admin tasdiqlagach, buyurtma ola boshlaysiz.',

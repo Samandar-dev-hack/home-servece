@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 import { HomeRedirect, RedirectIfLoggedIn, RequireRole } from './auth/RequireRole';
 import AdminHome from './pages/AdminHome';
+import CategoryPage from './pages/CategoryPage';
 import CustomerHome from './pages/CustomerHome';
 import Login from './pages/Login';
 import MasterHome from './pages/MasterHome';
@@ -30,6 +31,14 @@ export const appRoutes: RouteObject[] = [
     element: (
       <RequireRole role="CUSTOMER">
         <CustomerHome />
+      </RequireRole>
+    ),
+  },
+  {
+    path: '/mijoz/xizmat/:slug',
+    element: (
+      <RequireRole role="CUSTOMER">
+        <CategoryPage />
       </RequireRole>
     ),
   },
