@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEvent } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { languageByCode, languages, type LanguageCode } from '../i18n/languages';
 import { Flag } from './flags';
@@ -59,8 +59,11 @@ export function LanguageSwitcher() {
       }
     }
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false);
+      if (event.key !== 'Escape') {
+        return;
+      }
+      setOpen(false);
+      if (rootRef.current?.contains(document.activeElement)) {
         buttonRef.current?.focus();
       }
     }
@@ -78,8 +81,15 @@ export function LanguageSwitcher() {
     buttonRef.current?.focus();
   }
 
+  function closeWhenFocusLeaves(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !event.currentTarget.contains(next)) {
+      setOpen(false);
+    }
+  }
+
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} onBlur={closeWhenFocusLeaves}>
       <button
         ref={buttonRef}
         type="button"
@@ -96,6 +106,7 @@ export function LanguageSwitcher() {
       {open && (
         <ul
           id={listId}
+          role="list"
           className="absolute top-full right-0 z-10 mt-2 box-border flex w-52 max-w-full list-none flex-col gap-0.5 rounded-[16px] border border-line bg-surface p-1.5 shadow-lg"
         >
           {languages.map((item) => {

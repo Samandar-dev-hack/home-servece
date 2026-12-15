@@ -15,7 +15,7 @@ export const ru: Dictionary = {
   },
   register: {
     title: 'Регистрация',
-    roleLegend: 'Кем вы регистрируетесь?',
+    roleLegend: 'Кто вы?',
     roleCustomer: 'Я клиент',
     roleMaster: 'Я мастер',
     fullName: 'Имя и фамилия',
@@ -40,7 +40,7 @@ export const ru: Dictionary = {
     },
     subtitles: {
       elektr: 'Розетки, свет, автоматы, проводка',
-      santexnika: 'Краны, трубы, унитаз, водонагреватель',
+      santexnika: 'Краны, трубы, унитазы, водонагреватели',
     },
     services: {
       elektrSocket: 'Замена розетки или выключателя',
@@ -92,7 +92,7 @@ export const ru: Dictionary = {
     TOO_MANY_ATTEMPTS: 'Слишком много попыток. Попробуйте через минуту',
     FORBIDDEN: 'У вас нет доступа к этой странице',
     NOT_FOUND: 'Не найдено',
-    INTERNAL: 'Ошибка на сервере',
+    INTERNAL: 'Ошибка сервера',
     BAD_REQUEST: 'Неверный запрос. Обновите страницу и попробуйте ещё раз',
     PAYLOAD_TOO_LARGE: 'Отправлено слишком много данных',
   },

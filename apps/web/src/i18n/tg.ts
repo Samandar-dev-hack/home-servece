@@ -9,7 +9,7 @@ export const tg: Dictionary = {
     retry: 'Аз нав кӯшиш кунед',
   },
   login: {
-    title: 'Ворид шудан',
+    title: 'Воридшавӣ',
     submit: 'Ворид шудан',
     registerLink: 'Сабти ном',
   },
@@ -26,9 +26,9 @@ export const tg: Dictionary = {
   header: {
     logout: 'Баромадан',
   },
-  loading: 'Бор шуда истодааст…',
+  loading: 'Боргирӣ…',
   customer: {
-    greeting: (name: string) => `Ассалому алейкум, ${name}`,
+    greeting: (name: string) => `Ассалому алайкум, ${name}`,
     title: 'Чӣ гуна кӯмак лозим аст?',
   },
   categories: {
@@ -43,17 +43,17 @@ export const tg: Dictionary = {
       santexnika: 'Кран, қубур, унитаз, обгармкунак',
     },
     services: {
-      elektrSocket: 'Иваз кардани розетка ё калид',
+      elektrSocket: 'Иваз кардани розетка ё калиди барқ',
       elektrLamp: 'Насб кардани чароғ ё қандил',
       elektrBreaker: 'Санҷиш ва иваз кардани автомат',
       elektrWiring: 'Таъмири сим, расиши кӯтоҳ',
       elektrLine: 'Кашидани хати нав',
       elektrOther: 'Мушкилоти дигар',
       santexnikaTap: 'Иваз ё таъмири кран',
-      santexnikaLeak: 'Қубур об мечаконад',
+      santexnikaLeak: 'Аз қубур об мечакад',
       santexnikaToilet: 'Унитаз ва дастшӯяк',
       santexnikaHeater: 'Насб ё таъмири обгармкунак',
-      santexnikaClog: 'Қубур баста шудааст',
+      santexnikaClog: 'Қубур банд шудааст',
       santexnikaOther: 'Мушкилоти дигар',
     },
   },

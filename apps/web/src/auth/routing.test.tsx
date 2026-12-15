@@ -130,7 +130,7 @@ describe('role routing', () => {
     expect(screen.getByText('Tasdiq kutayotgan ustalar').parentElement).toHaveTextContent('1');
   });
 
-  it('shows the server message and retries when the overview fails', async () => {
+  it('shows the dictionary text for the error code, not the server text, and retries when the overview fails', async () => {
     let overviewCalls = 0;
     fetchMock.mockImplementation(async (url: string) => {
       if (url === '/api/auth/me') {
@@ -140,11 +140,12 @@ describe('role routing', () => {
       }
       overviewCalls += 1;
       return overviewCalls === 1
-        ? json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' })
+        ? json(500, { code: 'INTERNAL', message: 'Boshqa server matni' })
         : json(200, { customers: 1, masters: 1, pendingMasters: 1 });
     });
     renderAt('/admin');
     expect(await screen.findByText('Serverda xato yuz berdi')).toBeInTheDocument();
+    expect(screen.queryByText('Boshqa server matni')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));
     expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
   });

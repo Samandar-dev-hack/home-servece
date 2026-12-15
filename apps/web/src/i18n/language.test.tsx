@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -141,6 +141,33 @@ describe('language switcher', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
+  });
+
+  it('closes when Tab moves focus past the last row', async () => {
+    mockAnonymous();
+    renderAt('/kirish');
+    await openSwitcher();
+    const options = within(screen.getByRole('list')).getAllByRole('button');
+    for (let step = 0; step < options.length; step += 1) {
+      await user.tab();
+    }
+    expect(options[options.length - 1]).toHaveFocus();
+    await user.tab();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Tungi ko'rinish" })).toHaveFocus();
+  });
+
+  it('closes on Escape without moving focus when focus is outside the switcher', async () => {
+    mockAnonymous();
+    renderAt('/kirish');
+    const trigger = await openSwitcher();
+    act(() => trigger.blur());
+    expect(screen.getByRole('list')).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+    expect(trigger).not.toHaveFocus();
   });
 
   it('closes when clicking outside', async () => {

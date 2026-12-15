@@ -15,7 +15,7 @@ export const en: Dictionary = {
   },
   register: {
     title: 'Sign up',
-    roleLegend: 'Sign up as',
+    roleLegend: 'Who are you?',
     roleCustomer: "I'm a customer",
     roleMaster: "I'm a specialist",
     fullName: 'Full name',
