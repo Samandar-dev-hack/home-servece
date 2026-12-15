@@ -26,7 +26,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 | Ko'rinishi | Yorqin ko'k va sariq, logo: uy ichida chaqmoq (`dizayn/` papkasi) | Samandar qarori |
 | Server tili | Node.js | Samandar qarori |
 | Obuna | Birinchi versiyada yo'q, keyingi bosqichga | Samandar qarori |
-| Xizmatlar | Birinchi versiyada faqat elektr | Topshiriqdan |
+| Xizmatlar | Birinchi versiyada elektr va santexnika (2026-12-15) | Samandar qarori |
 | Rollar | Mijoz, usta, admin | Topshiriqdan |
 | Narx | Har xizmatning belgilangan narxi bor, mijoz buyurtmadan oldin ko'radi; katta ishga usta smeta yozadi | Taklif |
 | To'lov | Onlayn to'lov yo'q. Mijoz ustaga to'laydi, admin belgilaydi | Taklif |
@@ -68,7 +68,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 - Obuna va tariflar.
 - Click, Payme va boshqa onlayn to'lov.
 - Ustani avtomatik taqsimlash, xaritada ustaning joylashuvi.
-- Santexnika, konditsioner va boshqa xizmat turlari.
+- Konditsioner, maishiy texnika va boshqa xizmat turlari (santexnika 2026-12-15 dan birinchi versiyada).
 - Mobil ilova (sayt telefonda to'liq ishlaydi).
 - Internetsiz ishlash.
 

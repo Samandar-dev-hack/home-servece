@@ -10,7 +10,7 @@
 |---|---|---|
 | Hudud | Markaziy Osiyo shaharlari | Toshkent shahri |
 | Til | O'zbek, qozoq, qirg'iz, tojik va yana bitta (hali aniqlanmagan) | Faqat o'zbek (lotin) |
-| Xizmat | Elektr, santexnika va boshqalar; ustalar turlarga bo'linadi | Faqat elektr |
+| Xizmat | Elektr, santexnika va boshqalar; ustalar turlarga bo'linadi | Elektr va santexnika (Samandar, 2026-12-15) |
 | Mijoz | Oddiy foydalanuvchi, shirkat va tashkilotlar | Oddiy foydalanuvchi |
 | Ko'rinish | Sayt va mobil ilova | Telefonga o'rnatiladigan sayt |
 
@@ -35,17 +35,18 @@ turkumlarga bo'lingan, server mobil ilova uchun ham ishlaydi.
 
 ## 3. Ekranlar ro'yxati (UI)
 
-Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 28 ekran, 2 tasi chizilgan.
+Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 tasi kodda tayyor (0-bosqich).
 
 **Ochiq sahifalar (hamma ko'radi)**
 - ⬜ Mehmon uchun bosh sahifa: xizmat nima, qanday ishlaydi, «Usta chaqirish»
 - ⬜ Xizmatlar va narxlar
-- ⬜ Kirish
-- ⬜ Ro'yxatdan o'tish
+- ✅ Kirish (kodda)
+- ✅ Ro'yxatdan o'tish (kodda)
 - ⬜ Yordam va aloqa
 
 **Mijoz**
-- ✅ Bosh sahifa
+- ✅ Bosh sahifa: Elektrik va Santexnik bo'limlari (kodda)
+- ✅ Bo'lim xizmatlari ro'yxati (kodda)
 - ⬜ Buyurtma berish — 3 qadam: xizmat → muammo va rasm → manzil va tasdiq
 - ⬜ Buyurtmalarim
 - ✅ Buyurtma holati
@@ -56,7 +57,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 28 ekran, 2 tasi chizilgan.
 
 **Usta**
 - ⬜ Ariza: mutaxassislik, tumanlar, hujjatlar
-- ⬜ Tekshiruv holati
+- ✅ Tekshiruv holati (kodda)
 - ⬜ Buyurtmalar ro'yxati
 - ⬜ Buyurtma tafsiloti: qabul yoki rad, «Yo'ldaman», «Boshladim», «Tugatdim»
 - ⬜ Ish hisoboti: oldin va keyin rasm, material
@@ -65,7 +66,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 28 ekran, 2 tasi chizilgan.
 - ⬜ Profil
 
 **Admin** (kompyuter uchun ham qulay)
-- ⬜ Umumiy ko'rinish
+- ✅ Umumiy ko'rinish (kodda, faqat sonlar)
 - ⬜ Buyurtmalar va ustani belgilash
 - ⬜ Ustalar: arizalarni tasdiqlash
 - ⬜ Mijozlar
@@ -88,10 +89,10 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 28 ekran, 2 tasi chizilgan.
 
 ## 5. Ish ro'yxati
 
-### 0-bosqich — asos · reja: `rejalar/2026-12-15-bosqich-0-asos.md`
-- **Backend:** ⬜ ish maydoni va `/api/health` · ⬜ baza: foydalanuvchi va usta · ⬜ ro'yxatdan o'tish, kirish, chiqish · ⬜ rol tekshiruvi va admin yaratish
-- **Frontend:** ⬜ sayt asosi, ranglar, shriftlar, tarjima fayli · ⬜ kirish va ro'yxatdan o'tish · ⬜ uch rolning bosh sahifasi
-- **Dizayn:** ✅ logo va ranglar · ⬜ kirish va ro'yxatdan o'tish ekranlari
+### 0-bosqich — asos · reja: `rejalar/2026-12-15-bosqich-0-asos.md` · natija: `rejalar/2026-12-15-bosqich-0-natija.md` · ✅ 2026-12-15
+- **Backend:** ✅ ish maydoni va `/api/health` · ✅ baza: foydalanuvchi va usta · ✅ ro'yxatdan o'tish, kirish, chiqish · ✅ rol tekshiruvi va admin yaratish
+- **Frontend:** ✅ sayt asosi, ranglar, shriftlar, tarjima fayli · ✅ kirish va ro'yxatdan o'tish · ✅ uch rolning bosh sahifasi · ✅ mijozda Elektrik va Santexnik bo'limlari
+- **Dizayn:** ✅ logo va ranglar · ✅ kirish va ro'yxatdan o'tish ekranlari (kodda)
 
 ### 1-bosqich — mijoz buyurtmasi
 - **Backend:** ⬜ davlat, shahar, tuman · ⬜ xizmat turkumlari va narxlar · ⬜ manzillar · ⬜ buyurtma yaratish va rasm yuklash · ⬜ buyurtma holatlari va tarixi
@@ -121,14 +122,13 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 28 ekran, 2 tasi chizilgan.
 - ⬜ Birinchi ustalar va narxlar ro'yxatini kiritish
 
 ### Keyingi bosqichlar (tartib bilan)
-1. Santexnika turkumi
-2. Telegram bot orqali xabarlar va parolni tiklash
-3. Onlayn to'lov
-4. Tashkilotlar uchun hisob
-5. Boshqa tillar (kirill tillar uchun sarlavha shrifti almashtiriladi)
-6. Mobil ilova (App Store va Google Play)
-7. Obuna
-8. Boshqa shaharlar va davlatlar
+1. Telegram bot orqali xabarlar va parolni tiklash
+2. Onlayn to'lov
+3. Tashkilotlar uchun hisob
+4. Boshqa tillar (kirill tillar uchun sarlavha shrifti almashtiriladi)
+5. Mobil ilova (App Store va Google Play)
+6. Obuna
+7. Boshqa shaharlar va davlatlar
 
 ## 6. Muddat (taxminiy)
 
@@ -137,7 +137,7 @@ tugagach haqiqiy tezlik ko'rinadi va jadval shu yerda yangilanadi.
 
 | Bosqich | Ish kuni |
 |---|---|
-| 0 — asos | 2–3 |
+| 0 — asos | 1 (tugadi, 2026-12-15) |
 | 1 — mijoz buyurtmasi | 4–5 |
 | 2 — admin | 3–4 |
 | 3 — usta | 4–5 |
