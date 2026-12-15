@@ -19,15 +19,18 @@ export class AuthGuard implements CanActivate {
     const token: unknown = req.cookies?.[SESSION_COOKIE];
     if (typeof token !== 'string' || token === '') throw authError('UNAUTHENTICATED');
     let id: number;
+    let sessionVersion: number;
     try {
-      const payload = await this.jwt.verifyAsync<{ sub?: unknown }>(token);
+      const payload = await this.jwt.verifyAsync<{ sub?: unknown; sv?: unknown }>(token);
       if (typeof payload.sub !== 'number' || !Number.isInteger(payload.sub)) throw new Error('bad sub');
+      if (typeof payload.sv !== 'number' || !Number.isInteger(payload.sv)) throw new Error('bad sv');
       id = payload.sub;
+      sessionVersion = payload.sv;
     } catch {
       throw authError('UNAUTHENTICATED');
     }
     const user = await this.prisma.user.findUnique({ where: { id }, include: { masterProfile: true } });
-    if (!user) throw authError('UNAUTHENTICATED');
+    if (!user || user.sessionVersion !== sessionVersion) throw authError('UNAUTHENTICATED');
     req.user = toSessionUser(user);
     return true;
   }

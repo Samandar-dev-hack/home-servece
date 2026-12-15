@@ -1,47 +1,112 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma, Role } from '@prisma/client';
+import { Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import { LoginInput, MAX_PASSWORD_BYTES, RegisterInput } from './auth.dto';
+import { SmsSender } from '../sms/sms-sender';
+import { CodeInput, LoginInput, MAX_PASSWORD_BYTES, PhoneInput, RegisterInput, ResetInput } from './auth.dto';
 import { authError } from './auth.errors';
+import { CODE_TTL_SECONDS, PhoneCodeService, RESEND_SECONDS, smsText } from './phone-code.service';
 import { SessionUser, toSessionUser } from './session-user';
+
+export type CodeSent = { expiresIn: number; resendIn: number };
+export type Session = { user: SessionUser; token: string };
+
+const CODE_SENT: CodeSent = { expiresIn: CODE_TTL_SECONDS, resendIn: RESEND_SECONDS };
+
+function errorName(error: unknown): string {
+  return error instanceof Error ? error.message : "noma'lum xato";
+}
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private readonly cost: number;
   private readonly dummyHash: string;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly codes: PhoneCodeService,
+    private readonly sms: SmsSender,
   ) {
     this.cost = Number.parseInt(process.env.BCRYPT_COST ?? '12', 10);
     this.dummyHash = bcrypt.hashSync(randomUUID(), this.cost);
   }
 
-  async register(input: RegisterInput): Promise<{ user: SessionUser; token: string }> {
+  async registerStart(input: RegisterInput): Promise<CodeSent> {
+    const taken = await this.prisma.user.findUnique({ where: { phone: input.phone }, select: { id: true } });
+    if (taken) throw authError('PHONE_TAKEN');
     const passwordHash = await bcrypt.hash(input.password, this.cost);
+    const { id, code } = await this.codes.issue(input.phone, 'REGISTER', {
+      fullName: input.fullName,
+      role: input.role,
+      passwordHash,
+    });
     try {
-      const created = await this.prisma.user.create({
-        data: {
-          phone: input.phone,
-          passwordHash,
-          fullName: input.fullName,
-          role: input.role as Role,
-          ...(input.role === 'MASTER' ? { masterProfile: { create: {} } } : {}),
-        },
-        include: { masterProfile: true },
+      await this.sms.send(input.phone, smsText(code));
+    } catch (error) {
+      await this.codes.discard(id);
+      this.logger.error(`SMS yuborilmadi (ro'yxatdan o'tish): ${errorName(error)}`);
+      throw authError('SMS_FAILED');
+    }
+    return CODE_SENT;
+  }
+
+  async registerVerify(input: CodeInput): Promise<Session> {
+    const row = await this.codes.check(input.phone, 'REGISTER', input.code);
+    const { fullName, role, passwordHash } = row;
+    if (!fullName || !passwordHash || (role !== 'CUSTOMER' && role !== 'MASTER')) throw authError('CODE_EXPIRED');
+    try {
+      const created = await this.prisma.$transaction(async (tx) => {
+        await this.codes.consume(tx, row);
+        return tx.user.create({
+          data: {
+            phone: row.phone,
+            passwordHash,
+            fullName,
+            role,
+            ...(role === 'MASTER' ? { masterProfile: { create: {} } } : {}),
+          },
+          include: { masterProfile: true },
+        });
       });
-      return { user: toSessionUser(created), token: await this.sign(created.id, created.role) };
+      return { user: toSessionUser(created), token: await this.sign(created) };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw authError('PHONE_TAKEN');
       throw error;
     }
   }
 
-  async login(input: LoginInput): Promise<{ user: SessionUser; token: string }> {
+  async passwordStart(input: PhoneInput): Promise<CodeSent> {
+    const user = await this.prisma.user.findUnique({ where: { phone: input.phone }, select: { id: true } });
+    const { code } = await this.codes.issue(input.phone, 'RESET_PASSWORD');
+    if (user) {
+      this.sms.send(input.phone, smsText(code)).catch((error: unknown) => {
+        this.logger.error(`SMS yuborilmadi (parolni tiklash): ${errorName(error)}`);
+      });
+    }
+    return CODE_SENT;
+  }
+
+  async passwordReset(input: ResetInput): Promise<Session> {
+    const row = await this.codes.check(input.phone, 'RESET_PASSWORD', input.code);
+    const passwordHash = await bcrypt.hash(input.password, this.cost);
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({ where: { phone: row.phone }, select: { id: true } });
+      if (!user) throw authError('CODE_INVALID');
+      await this.codes.consume(tx, row);
+      return tx.user.update({
+        where: { id: user.id },
+        data: { passwordHash, sessionVersion: { increment: 1 } },
+        include: { masterProfile: true },
+      });
+    });
+    return { user: toSessionUser(updated), token: await this.sign(updated) };
+  }
+
+  async login(input: LoginInput): Promise<Session> {
     const found = input.phone
       ? await this.prisma.user.findUnique({ where: { phone: input.phone }, include: { masterProfile: true } })
       : null;
@@ -49,10 +114,10 @@ export class AuthService {
     const matches = await bcrypt.compare(password, found?.passwordHash ?? this.dummyHash);
     const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
     if (!found || !matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
-    return { user: toSessionUser(found), token: await this.sign(found.id, found.role) };
+    return { user: toSessionUser(found), token: await this.sign(found) };
   }
 
-  private sign(id: number, role: Role): Promise<string> {
-    return this.jwt.signAsync({ sub: id, role });
+  private sign(user: Pick<User, 'id' | 'role' | 'sessionVersion'>): Promise<string> {
+    return this.jwt.signAsync({ sub: user.id, role: user.role, sv: user.sessionVersion });
   }
 }

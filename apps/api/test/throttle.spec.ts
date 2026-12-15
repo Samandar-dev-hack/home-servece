@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createApp } from '../src/app.factory';
+import { FakeSms } from './helpers/sms';
 
 describe('throttling', () => {
   let app: INestApplication;
@@ -9,7 +10,7 @@ describe('throttling', () => {
   beforeAll(async () => {
     previousLimit = process.env.THROTTLE_LIMIT;
     process.env.THROTTLE_LIMIT = '5';
-    app = await createApp();
+    app = await createApp({ smsSender: new FakeSms() });
     await app.init();
   });
 
@@ -33,11 +34,12 @@ describe('throttling', () => {
     });
   });
 
-  it('throttles register as well', async () => {
+  it.each(['register/start', 'register/verify', 'password/start', 'password/reset'])('throttles %s as well', async (path) => {
     const server = app.getHttpServer();
-    let last = 0;
-    for (let i = 0; i < 6; i++) last = (await request(server).post('/api/auth/register').send({})).status;
-    expect(last).toBe(429);
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) statuses.push((await request(server).post(`/api/auth/${path}`).send({})).status);
+    expect(statuses.slice(0, 5)).toEqual([400, 400, 400, 400, 400]);
+    expect(statuses[5]).toBe(429);
   });
 
   it('does not throttle health or me', async () => {

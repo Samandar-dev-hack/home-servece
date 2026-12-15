@@ -13,6 +13,11 @@ enum Role {
   ADMIN
 }
 
+enum PhoneCodePurpose {
+  REGISTER
+  RESET_PASSWORD
+}
+
 enum MasterStatus {
   PENDING
   APPROVED
@@ -20,13 +25,14 @@ enum MasterStatus {
 }
 
 model User {
-  id            Int            @id @default(autoincrement())
-  phone         String         @unique
-  passwordHash  String
-  fullName      String
-  role          Role
-  createdAt     DateTime       @default(now())
-  masterProfile MasterProfile?
+  id             Int            @id @default(autoincrement())
+  phone          String         @unique
+  passwordHash   String
+  fullName       String
+  role           Role
+  sessionVersion Int            @default(0)
+  createdAt      DateTime       @default(now())
+  masterProfile  MasterProfile?
 }
 
 model MasterProfile {
@@ -35,4 +41,20 @@ model MasterProfile {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   status    MasterStatus @default(PENDING)
   createdAt DateTime     @default(now())
+}
+
+model PhoneCode {
+  id           Int              @id @default(autoincrement())
+  phone        String
+  purpose      PhoneCodePurpose
+  codeHash     String
+  expiresAt    DateTime
+  attempts     Int              @default(0)
+  consumedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  fullName     String?
+  role         Role?
+  passwordHash String?
+
+  @@index([phone, createdAt])
 }

@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { PhoneCodeService } from './phone-code.service';
 import { AuthThrottlerGuard } from './throttle.guard';
 
 @Module({
@@ -22,7 +23,7 @@ import { AuthThrottlerGuard } from './throttle.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard, AuthThrottlerGuard],
+  providers: [AuthService, PhoneCodeService, AuthGuard, AuthThrottlerGuard],
   exports: [AuthGuard, JwtModule],
 })
 export class AuthModule {}

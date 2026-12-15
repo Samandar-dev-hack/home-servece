@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
-import { parseLogin, parseRegister } from './auth.dto';
+import { parseCode, parseLogin, parsePhone, parseRegister, parseReset } from './auth.dto';
 import { AuthGuard, SESSION_COOKIE } from './auth.guard';
-import { AuthService } from './auth.service';
+import { AuthService, CodeSent, Session } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import { SessionUser } from './session-user';
 import { AuthThrottlerGuard } from './throttle.guard';
@@ -18,25 +18,47 @@ function cookieOptions() {
   };
 }
 
+function openSession(res: Response, { user, token }: Session): { user: SessionUser } {
+  res.cookie(SESSION_COOKIE, token, { ...cookieOptions(), maxAge: WEEK_MS });
+  return { user };
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
-  @Post('register')
+  @Post('register/start')
+  @HttpCode(202)
   @UseGuards(AuthThrottlerGuard)
-  async register(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ user: SessionUser }> {
-    const { user, token } = await this.auth.register(parseRegister(body));
-    res.cookie(SESSION_COOKIE, token, { ...cookieOptions(), maxAge: WEEK_MS });
-    return { user };
+  registerStart(@Body() body: unknown): Promise<CodeSent> {
+    return this.auth.registerStart(parseRegister(body));
+  }
+
+  @Post('register/verify')
+  @UseGuards(AuthThrottlerGuard)
+  async registerVerify(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ user: SessionUser }> {
+    return openSession(res, await this.auth.registerVerify(parseCode(body)));
+  }
+
+  @Post('password/start')
+  @HttpCode(202)
+  @UseGuards(AuthThrottlerGuard)
+  passwordStart(@Body() body: unknown): Promise<CodeSent> {
+    return this.auth.passwordStart(parsePhone(body));
+  }
+
+  @Post('password/reset')
+  @HttpCode(200)
+  @UseGuards(AuthThrottlerGuard)
+  async passwordReset(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ user: SessionUser }> {
+    return openSession(res, await this.auth.passwordReset(parseReset(body)));
   }
 
   @Post('login')
   @HttpCode(200)
   @UseGuards(AuthThrottlerGuard)
   async login(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ user: SessionUser }> {
-    const { user, token } = await this.auth.login(parseLogin(body));
-    res.cookie(SESSION_COOKIE, token, { ...cookieOptions(), maxAge: WEEK_MS });
-    return { user };
+    return openSession(res, await this.auth.login(parseLogin(body)));
   }
 
   @Post('logout')

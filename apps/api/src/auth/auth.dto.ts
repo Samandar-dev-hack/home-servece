@@ -4,6 +4,7 @@ import { normalizePhone } from './phone';
 
 export const MAX_PASSWORD_BYTES = 72;
 const MIN_PASSWORD_CHARS = 8;
+const CODE_PATTERN = /^[0-9]{6}$/;
 const REGISTER_CODES: readonly string[] = ['PHONE_INVALID', 'NAME_INVALID', 'PASSWORD_SHORT', 'PASSWORD_LONG', 'ROLE_INVALID'];
 
 function fail(code: AuthErrorCode) {
@@ -51,9 +52,48 @@ export function parseRegister(body: unknown): RegisterInput {
 export type LoginInput = { phone: string | null; password: string | null };
 
 export function parseLogin(body: unknown): LoginInput {
-  const raw = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+  const raw = asObject(body);
   return {
     phone: typeof raw.phone === 'string' ? normalizePhone(raw.phone) : null,
     password: typeof raw.password === 'string' ? raw.password : null,
   };
+}
+
+function asObject(body: unknown): Record<string, unknown> {
+  return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+}
+
+function requirePhone(value: unknown): string {
+  const normalized = typeof value === 'string' ? normalizePhone(value) : null;
+  if (normalized === null) throw authError('PHONE_INVALID');
+  return normalized;
+}
+
+function requireCode(value: unknown): string {
+  if (typeof value !== 'string' || !CODE_PATTERN.test(value)) throw authError('CODE_INVALID');
+  return value;
+}
+
+function requirePassword(value: unknown): string {
+  const result = password.safeParse(value);
+  if (result.success) return result.data;
+  throw authError(result.error.issues[0]?.message === 'PASSWORD_LONG' ? 'PASSWORD_LONG' : 'PASSWORD_SHORT');
+}
+
+export type PhoneInput = { phone: string };
+export type CodeInput = { phone: string; code: string };
+export type ResetInput = { phone: string; code: string; password: string };
+
+export function parsePhone(body: unknown): PhoneInput {
+  return { phone: requirePhone(asObject(body).phone) };
+}
+
+export function parseCode(body: unknown): CodeInput {
+  const raw = asObject(body);
+  return { phone: requirePhone(raw.phone), code: requireCode(raw.code) };
+}
+
+export function parseReset(body: unknown): ResetInput {
+  const raw = asObject(body);
+  return { phone: requirePhone(raw.phone), code: requireCode(raw.code), password: requirePassword(raw.password) };
 }

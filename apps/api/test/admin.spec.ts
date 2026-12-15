@@ -4,6 +4,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.factory';
 import { ensureAdmin } from '../src/admin/ensure-admin';
 import { resetDb } from './helpers/db';
+import { FakeSms, registerUser } from './helpers/sms';
 
 const validCustomer = { phone: '+998901234567', password: 'parol12345', fullName: 'Ali Valiyev', role: 'CUSTOMER' };
 const validMaster = { phone: '+998901112233', password: 'parol12345', fullName: 'Jasur Karimov', role: 'MASTER' };
@@ -15,15 +16,17 @@ describe('admin', () => {
   let app: INestApplication;
   let server: ReturnType<INestApplication['getHttpServer']>;
   const prisma = new PrismaClient();
+  const sms = new FakeSms();
 
   beforeAll(async () => {
-    app = await createApp();
+    app = await createApp({ smsSender: sms });
     await app.init();
     server = app.getHttpServer();
   });
 
   beforeEach(async () => {
     await resetDb(prisma);
+    sms.reset();
   });
 
   afterAll(async () => {
@@ -36,7 +39,7 @@ describe('admin', () => {
     expect(anonymous.status).toBe(401);
     expect(anonymous.body).toMatchObject({ code: 'UNAUTHENTICATED' });
     const customer = request.agent(server);
-    await customer.post('/api/auth/register').send(validCustomer);
+    await registerUser(customer, sms, validCustomer);
     const res = await customer.get('/api/admin/overview');
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ code: 'FORBIDDEN', message: FORBIDDEN_MESSAGE });
@@ -44,16 +47,16 @@ describe('admin', () => {
 
   it('refuses a master', async () => {
     const master = request.agent(server);
-    await master.post('/api/auth/register').send(validMaster);
+    await registerUser(master, sms, validMaster);
     const res = await master.get('/api/admin/overview');
     expect(res.status).toBe(403);
     expect(res.body).toMatchObject({ code: 'FORBIDDEN', message: FORBIDDEN_MESSAGE });
   });
 
   it('counts customers, masters and pending masters for the admin', async () => {
-    await request(server).post('/api/auth/register').send(validCustomer);
-    await request(server).post('/api/auth/register').send(validMaster);
-    await request(server).post('/api/auth/register').send(secondMaster);
+    await registerUser(request(server), sms, validCustomer);
+    await registerUser(request(server), sms, validMaster);
+    await registerUser(request(server), sms, secondMaster);
     await prisma.masterProfile.updateMany({ where: { user: { phone: secondMaster.phone } }, data: { status: 'APPROVED' } });
     await ensureAdmin(prisma, admin);
     const agent = request.agent(server);
@@ -64,7 +67,7 @@ describe('admin', () => {
   });
 
   it('does not let registration create an admin', async () => {
-    const res = await request(server).post('/api/auth/register').send({ ...validCustomer, role: 'ADMIN' });
+    const res = await request(server).post('/api/auth/register/start').send({ ...validCustomer, role: 'ADMIN' });
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ code: 'ROLE_INVALID' });
     expect(await prisma.user.count({ where: { role: 'ADMIN' } })).toBe(0);
@@ -74,7 +77,7 @@ describe('admin', () => {
     expect(await ensureAdmin(prisma, admin)).toBe('created');
     expect(await ensureAdmin(prisma, admin)).toBe('exists');
     expect(await prisma.user.count({ where: { role: 'ADMIN' } })).toBe(1);
-    await request(server).post('/api/auth/register').send(validCustomer);
+    await registerUser(request(server), sms, validCustomer);
     await expect(ensureAdmin(prisma, { ...admin, phone: validCustomer.phone })).rejects.toThrow('Bu raqam boshqa hisobga tegishli');
     expect((await prisma.user.findUniqueOrThrow({ where: { phone: '+998901234567' } })).role).toBe('CUSTOMER');
   });
