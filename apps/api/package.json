@@ -5,7 +5,8 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "test": "jest --runInBand",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:admin": "tsc -p tsconfig.seed.json && node dist/seed/prisma/seed-admin.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

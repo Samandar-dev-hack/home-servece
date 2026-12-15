@@ -9,6 +9,7 @@ const ERRORS = {
   PHONE_TAKEN: { status: 409, message: "Bu raqam ro'yxatdan o'tgan" },
   BAD_CREDENTIALS: { status: 401, message: "Telefon yoki parol noto'g'ri" },
   UNAUTHENTICATED: { status: 401, message: 'Avval tizimga kiring' },
+  FORBIDDEN: { status: 403, message: "Bu sahifaga ruxsatingiz yo'q" },
   TOO_MANY_ATTEMPTS: { status: 429, message: "Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring" },
 } as const;
 
