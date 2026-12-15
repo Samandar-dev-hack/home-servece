@@ -3,12 +3,12 @@ import { dictionaries } from '../i18n';
 import { defaultLanguage, isLanguageCode, type LanguageCode } from '../i18n/languages';
 import { readSetting } from '../storage';
 
-const WIDE_QUERY = '(min-width: 768px) and (min-height: 700px)';
+const WIDE_QUERY = '(min-width: 768px)';
 const SCREEN_WIDTH = 390;
 const SCREEN_HEIGHT = 844;
 const BEZEL = 12;
-const MARGIN = 32;
-const CAPTION_SPACE = 40;
+const MARGIN = 24;
+const CAPTION_SPACE = 36;
 const BODY_WIDTH = SCREEN_WIDTH + BEZEL * 2;
 const BODY_HEIGHT = SCREEN_HEIGHT + BEZEL * 2;
 
@@ -42,12 +42,25 @@ function savedLanguage(): LanguageCode {
 
 function useSavedLanguage(): [LanguageCode, () => void] {
   const [language, setLanguage] = useState(savedLanguage);
-  const refresh = () => setLanguage(savedLanguage());
+  const refresh = () => {
+    setLanguage(savedLanguage());
+    applyTheme();
+  };
   useEffect(() => {
     window.addEventListener('storage', refresh);
     return () => window.removeEventListener('storage', refresh);
   }, []);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   return [language, refresh];
+}
+
+function applyTheme(): void {
+  const saved = readSetting('hs.theme');
+  if ((saved === 'light' || saved === 'dark') && document.documentElement.dataset.theme !== saved) {
+    document.documentElement.dataset.theme = saved;
+  }
 }
 
 function useScale(): number {
@@ -109,18 +122,21 @@ export function PhoneShell() {
         }}
       >
         <div
-          className="relative rounded-[48px] border border-line bg-ink shadow-2xl"
+          className="relative box-border rounded-[48px] shadow-2xl"
           style={{
             width: BODY_WIDTH,
             height: BODY_HEIGHT,
             padding: BEZEL,
+            backgroundColor: '#0A0F1C',
+            outline: '1px solid var(--color-line)',
             transform: `scale(${scale})`,
             transformOrigin: 'top left',
           }}
         >
           <div
             aria-hidden="true"
-            className="absolute left-1/2 top-[5px] h-[6px] w-20 -translate-x-1/2 rounded-full bg-surface/30"
+            className="absolute left-1/2 top-[4px] h-[6px] w-20 -translate-x-1/2 rounded-full"
+            style={{ backgroundColor: '#1F2937' }}
           />
           <iframe
             ref={setFrame}
@@ -128,15 +144,15 @@ export function PhoneShell() {
             src={src}
             width={SCREEN_WIDTH}
             height={SCREEN_HEIGHT}
-            onLoad={() => {
-              syncOuter(frame);
+            onLoad={(event) => {
+              syncOuter(event.currentTarget);
               refreshLanguage();
             }}
             className="block rounded-[36px] border-0 bg-surface"
           />
         </div>
       </div>
-      <p className="mt-4 text-sm text-muted">{caption}</p>
+      <p className="mt-3 text-[14px] leading-5 text-muted">{caption}</p>
     </div>
   );
 }

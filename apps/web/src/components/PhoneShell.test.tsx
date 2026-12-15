@@ -6,7 +6,7 @@ function stubViewport(wide: boolean) {
   vi.stubGlobal(
     'matchMedia',
     vi.fn((query: string) => ({
-      matches: wide && query === '(min-width: 768px) and (min-height: 700px)',
+      matches: wide && query === '(min-width: 768px)',
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -28,6 +28,7 @@ describe('phone frame on wide screens', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
   });
 
@@ -56,7 +57,6 @@ describe('phone frame on wide screens', () => {
     const { container } = renderGate();
     expect(screen.getByText('real app')).toBeInTheDocument();
     expect(container.querySelector('iframe')).toBeNull();
-    vi.restoreAllMocks();
   });
 
   it('writes the caption in the saved language and follows changes', () => {
@@ -69,5 +69,23 @@ describe('phone frame on wide screens', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: 'hs.lang', newValue: 'en' }));
     });
     expect(screen.getByTitle('Phone view')).toBeInTheDocument();
+  });
+
+  it('keeps the outer html lang in step with hs.lang', () => {
+    stubViewport(true);
+    localStorage.setItem('hs.lang', 'kk');
+    renderGate();
+    expect(document.documentElement.lang).toBe('kk');
+  });
+
+  it('applies hs.theme to the outer page when it changes', () => {
+    stubViewport(true);
+    document.documentElement.dataset.theme = 'light';
+    renderGate();
+    act(() => {
+      localStorage.setItem('hs.theme', 'dark');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'hs.theme', newValue: 'dark' }));
+    });
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });
