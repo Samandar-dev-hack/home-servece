@@ -56,6 +56,17 @@ Ikkita alohida oynada:
 
 Sayt `/api` so'rovlarini API ga o'zi yo'naltiradi.
 
+## Telefonda ochish
+
+1. Telefon va kompyuter bitta Wi-Fi'da bo'lsin (yoki kompyuter telefonning hotspotiga ulangan bo'lsin).
+2. `pnpm dev:web` o'rniga `pnpm dev:telefon` ni ishga tushiring: sayt tarmoqqa ochiq bo'ladi va terminalda
+   `Network: http://…:5190/` qatori chiqadi.
+3. Telefonda shu `Network` manzilini oching. API alohida sozlanmaydi: sayt so'rovlarni kompyuterdagi API ga o'zi
+   uzatadi.
+
+Windows birinchi marta «Node.js ga ruxsat berilsinmi?» deb so'rasa, faqat o'zingizning tarmog'ingiz uchun ruxsat
+bering. Tarmoq yoki kompyuter manzili o'zgarsa, terminaldagi yangi `Network` manzilini oching.
+
 ## Testlar
 
 - Hammasi: `pnpm test`

@@ -8,6 +8,7 @@
     "db:status": "node scripts/db.mjs status",
     "dev:api": "pnpm db:start && pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
+    "dev:telefon": "pnpm --filter web dev:telefon",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
   }
