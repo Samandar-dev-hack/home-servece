@@ -351,6 +351,12 @@ describe("the master's own orders", () => {
     expect(map).toHaveAttribute('rel', 'noopener noreferrer');
     const route = screen.getByRole('link', { name: "Yo'l ko'rsatish" });
     expect(route).toHaveAttribute('href', 'https://yandex.uz/maps/?rtext=~41.3385,69.2853&rtt=auto');
+    const taxiUrl =
+      'https://3.redirect.appmetrica.yandex.com/route?end-lat=41.3385&end-lon=69.2853&ref=homeservice&appmetrica_tracking_id=1178268795219780156';
+    expect(screen.getByRole('link', { name: "Yandex Go'da taksi" })).toHaveAttribute('href', taxiUrl);
+    const address = screen.getByRole('link', { name: /^Yandex Go'da shu manzilga taksi chaqirish: / });
+    expect(address).toHaveAttribute('href', taxiUrl);
+    expect(address).toHaveAttribute('target', '_blank');
     expect(route).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
@@ -360,6 +366,7 @@ describe("the master's own orders", () => {
     await screen.findByText('Ali Valiyev');
     expect(screen.queryByRole('link', { name: 'Yandex Xaritada ochish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: "Yo'l ko'rsatish" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /taksi/ })).not.toBeInTheDocument();
   });
 
   it('sets off with the chosen arrival time, then starts the work', async () => {

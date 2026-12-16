@@ -211,3 +211,26 @@ export function RouteIcon({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
+
+export function TaxiIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M9 4h6l1 3" />
+      <path d="M5 17V12l2-5h10l2 5v5" />
+      <path d="M3 12h18" />
+      <circle cx="7.5" cy="17" r="1.8" />
+      <circle cx="16.5" cy="17" r="1.8" />
+    </svg>
+  );
+}

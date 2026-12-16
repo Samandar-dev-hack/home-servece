@@ -18,6 +18,10 @@ export function yandexRouteLink(latitude: number, longitude: number): string {
   return `https://yandex.uz/maps/?rtext=~${latitude},${longitude}&rtt=auto`;
 }
 
+export function yandexTaxiLink(latitude: number, longitude: number): string {
+  return `https://3.redirect.appmetrica.yandex.com/route?end-lat=${latitude}&end-lon=${longitude}&ref=homeservice&appmetrica_tracking_id=1178268795219780156`;
+}
+
 export function digitsOnly(text: string, maxDigits = 9): string {
   return text
     .replace(/\D/g, '')

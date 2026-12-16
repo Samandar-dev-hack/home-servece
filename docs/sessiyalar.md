@@ -4,6 +4,8 @@
 
 ## 2026-12-17
 
+- Samandar: manzil bosilganda Yandex taksi. Usta buyurtma sahifasida manzil Yandex Go havolasi (borish joyi —
+  buyurtma nuqtasi), qo'shimcha «Yandex Go'da taksi» tugmasi. Kalit kerak emas.
 - Samandar: narxlar ko'rinishi yaxshi emas → Anthropic'ning canvas-design skill'i GitHub'dan `~/.claude/skills/` ga
   o'rnatildi, u bilan narx dizayni chizildi (`dizayn/narxlar/`) va saytga qo'yildi. Foydalanuvchi 6 ta rangdan birini
   tanlaydi (pastda, bosganda darhol o'zgaradi, eslab qoladi). Brauzerda tun rejimida «Zumrad» bilan sinaldi. Sayt

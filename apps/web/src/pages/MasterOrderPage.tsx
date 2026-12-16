@@ -8,14 +8,21 @@ import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, MasterScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, MapIcon, PhoneIcon, RouteIcon } from '../components/icons';
+import { CheckIcon, MapIcon, PhoneIcon, RouteIcon, TaxiIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
-import { digitsOnly, ETA_CHOICES, MAX_MATERIALS, yandexMapLink, yandexRouteLink } from '../master/format';
+import {
+  digitsOnly,
+  ETA_CHOICES,
+  MAX_MATERIALS,
+  yandexMapLink,
+  yandexRouteLink,
+  yandexTaxiLink,
+} from '../master/format';
 import { useForgetMasterOrder, useMasterOrder, useMasterOrderAction } from '../master/hooks';
 import type { FinishInput, MasterAction, MasterOrder } from '../master/types';
 import { districtName, formatDate, formatPhone, initialsOf } from '../orders/format';
@@ -348,7 +355,29 @@ export default function MasterOrderPage() {
         <dl className="m-0 flex flex-col gap-3">
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.address}</dt>
-            <dd className="m-0 text-base font-medium">{place}</dd>
+            <dd className="m-0 text-base font-medium">
+              {located ? (
+                <a
+                  href={yandexTaxiLink(data.latitude!, data.longitude!)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.master.order.taxiLabel(place)}
+                  className="press -mx-2 flex items-start gap-2 rounded-[12px] px-2 py-1.5 text-ink no-underline active:bg-brand-tint/60"
+                >
+                  <span className="mt-0.5 text-brand-ink">
+                    <TaxiIcon />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="underline decoration-brand-ink/40 decoration-dotted underline-offset-4">
+                      {place}
+                    </span>
+                    <span className="text-xs font-normal text-muted">{t.master.order.taxiHint}</span>
+                  </span>
+                </a>
+              ) : (
+                place
+              )}
+            </dd>
           </div>
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.time}</dt>
@@ -380,6 +409,15 @@ export default function MasterOrderPage() {
             >
               <RouteIcon />
               {t.master.order.route}
+            </a>
+            <a
+              href={yandexTaxiLink(data.latitude!, data.longitude!)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkButton}
+            >
+              <TaxiIcon />
+              {t.master.order.taxi}
             </a>
           </div>
         )}

@@ -61,7 +61,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/components/AddressFields.tsx` | Manzil shakli: «Joylashuvimni aniqlash» (tuman va ko'chani to'ldiradi), uy raqami, xonadon, mo'ljal |
 | `src/pages/OrderPage.tsx` | Buyurtma berish: muammo va rasm → manzil, vaqt, narx → «Buyurtma berish» |
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
-| `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, profil |
+| `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
 | `src/pages/AdminMastersPage.tsx`, `src/admin/` | `/admin/ustalar` — arizalarni tasdiqlash yoki rad etish |
 | `src/components/TabBar.tsx`, `CustomerScreen.tsx` | Mijoz sahifalarining pastki menyusi va umumiy ramkasi |
 | `public/manifest.webmanifest`, `public/icon-*.png` | Telefonga o'rnatish (belgi, nom, to'liq ekran) |
