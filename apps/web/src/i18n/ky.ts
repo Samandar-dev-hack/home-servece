@@ -7,11 +7,15 @@ export const ky: Dictionary = {
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Сырсөз',
     retry: 'Кайталоо',
+    showPassword: 'Сырсөздү көрсөтүү',
+    hidePassword: 'Сырсөздү жашыруу',
   },
   login: {
     title: 'Кирүү',
     submit: 'Кирүү',
     registerLink: 'Катталуу',
+    checking: 'Сырсөз текшерилүүдө…',
+    verified: 'Сырсөз туура!',
   },
   register: {
     title: 'Катталуу',
@@ -22,6 +26,8 @@ export const ky: Dictionary = {
     passwordHint: 'Кеминде 8 белги',
     submit: 'Катталуу',
     loginLink: 'Аккаунтум бар, кирүү',
+    creating: 'Аккаунт ачылууда…',
+    created: 'Аккаунт даяр!',
   },
   header: {
     logout: 'Чыгуу',

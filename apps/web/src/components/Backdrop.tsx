@@ -90,9 +90,16 @@ function place(item: Floating): CSSProperties {
   } as CSSProperties;
 }
 
-export function Backdrop({ withSpheres = false }: { withSpheres?: boolean }) {
+export function Backdrop({
+  withSpheres = false,
+  withDots = false,
+}: {
+  withSpheres?: boolean;
+  withDots?: boolean;
+}) {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-ground">
+      {withDots && <span className="dots" />}
       {blobs.map((blob) => (
         <span
           key={blob.top + blob.left}

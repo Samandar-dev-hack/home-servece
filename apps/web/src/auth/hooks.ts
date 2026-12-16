@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../api/client';
+import { pause } from '../motion';
 import type { Role, SessionUser } from './types';
 
 const ME_KEY = ['me'];
@@ -22,12 +23,23 @@ export function useMe() {
   });
 }
 
-export function useLogin() {
+export type SessionOptions = {
+  minMs?: number;
+  beforeSession?: (user: SessionUser) => Promise<void>;
+};
+
+async function atLeast<T>(work: Promise<T>, ms: number): Promise<T> {
+  const [result] = await Promise.all([work, pause(ms)]);
+  return result;
+}
+
+export function useLogin({ minMs = 0, beforeSession }: SessionOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: { phone: string; password: string }) =>
-      api<{ user: SessionUser }>('/auth/login', { method: 'POST', body: input }),
-    onSuccess: ({ user }) => {
+      atLeast(api<{ user: SessionUser }>('/auth/login', { method: 'POST', body: input }), minMs),
+    onSuccess: async ({ user }) => {
+      await beforeSession?.(user);
       queryClient.setQueryData(ME_KEY, user);
     },
   });
@@ -40,12 +52,13 @@ export type RegisterInput = {
   role: Extract<Role, 'CUSTOMER' | 'MASTER'>;
 };
 
-export function useRegister() {
+export function useRegister({ minMs = 0, beforeSession }: SessionOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: RegisterInput) =>
-      api<{ user: SessionUser }>('/auth/register', { method: 'POST', body: input }),
-    onSuccess: ({ user }) => {
+      atLeast(api<{ user: SessionUser }>('/auth/register', { method: 'POST', body: input }), minMs),
+    onSuccess: async ({ user }) => {
+      await beforeSession?.(user);
       queryClient.setQueryData(ME_KEY, user);
     },
   });

@@ -8,13 +8,21 @@ import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
+import { pause } from '../motion';
 
 export default function Login() {
   const t = useT();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
-  const login = useLogin();
+  const [verified, setVerified] = useState(false);
+  const login = useLogin({
+    minMs: 900,
+    beforeSession: async () => {
+      setVerified(true);
+      await pause(900);
+    },
+  });
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -29,9 +37,18 @@ export default function Login() {
   }
 
   const message = login.error ? errorText(login.error, t) : undefined;
+  const phase = verified ? 'done' : login.isPending ? 'checking' : 'idle';
+  const stillWrong =
+    login.isError && login.variables?.phone === phone && login.variables?.password === password;
 
   return (
-    <AuthLayout title={t.login.title}>
+    <AuthLayout
+      title={t.login.title}
+      phase={phase}
+      status={verified ? t.login.verified : t.login.checking}
+      mood={stillWrong ? 'sad' : undefined}
+      shake={login.isError ? login.submittedAt : 0}
+    >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field
           label={t.common.phone}
@@ -47,11 +64,18 @@ export default function Login() {
           name="password"
           type="password"
           autoComplete="current-password"
+          revealable
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
         <FormError message={message} />
-        <Button variant="primary" type="submit" disabled={login.isPending}>
+        <Button
+          variant="primary"
+          type="submit"
+          disabled={login.isPending}
+          busy={phase === 'checking'}
+          done={phase === 'done'}
+        >
           {t.login.submit}
         </Button>
       </form>

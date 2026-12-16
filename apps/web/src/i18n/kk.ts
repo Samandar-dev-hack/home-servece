@@ -7,11 +7,15 @@ export const kk: Dictionary = {
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Құпиясөз',
     retry: 'Қайталау',
+    showPassword: 'Құпиясөзді көрсету',
+    hidePassword: 'Құпиясөзді жасыру',
   },
   login: {
     title: 'Кіру',
     submit: 'Кіру',
     registerLink: 'Тіркелу',
+    checking: 'Құпиясөз тексерілуде…',
+    verified: 'Құпиясөз дұрыс!',
   },
   register: {
     title: 'Тіркелу',
@@ -22,6 +26,8 @@ export const kk: Dictionary = {
     passwordHint: 'Кемінде 8 таңба',
     submit: 'Тіркелу',
     loginLink: 'Аккаунтым бар, кіру',
+    creating: 'Тіркелгі ашылуда…',
+    created: 'Тіркелгі дайын!',
   },
   header: {
     logout: 'Шығу',

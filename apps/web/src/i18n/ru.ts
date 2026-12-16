@@ -7,11 +7,15 @@ export const ru: Dictionary = {
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Пароль',
     retry: 'Повторить',
+    showPassword: 'Показать пароль',
+    hidePassword: 'Скрыть пароль',
   },
   login: {
     title: 'Вход',
     submit: 'Войти',
     registerLink: 'Зарегистрироваться',
+    checking: 'Проверяем пароль…',
+    verified: 'Пароль верный!',
   },
   register: {
     title: 'Регистрация',
@@ -22,6 +26,8 @@ export const ru: Dictionary = {
     passwordHint: 'Не менее 8 символов',
     submit: 'Зарегистрироваться',
     loginLink: 'Уже есть аккаунт? Войти',
+    creating: 'Создаём аккаунт…',
+    created: 'Аккаунт готов!',
   },
   header: {
     logout: 'Выйти',

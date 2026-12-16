@@ -43,6 +43,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/components/PhoneShell.tsx` | Kompyuterda telefon ramkasi (sichqonchali ekran ≥ 600 px) |
 | `src/components/Splash.tsx`, `Backdrop.tsx`, `Confetti.tsx`, `src/motion.ts`, `src/app.css` | Ochilish ekrani, ko'k-sariq tuman va 3D sharlar, konfetti, `glass`/`rise`/`press` uslublari, narx sanash; «harakatni kamaytirish»da o'chadi |
 | `src/pages/Welcome.tsx`, `src/auth/welcome.ts` | `/salom` — kirish va ro'yxatdan o'tishdan keyin kutib olish |
+| `src/components/AuthLayout.tsx`, `Mascot.tsx`, `CheckOrbit.tsx`, `Field.tsx`, `Button.tsx` | Kirish kartasi: ko'zli yuzcha (matnga qaraydi, parolda ko'zini yumadi, xatoda xafa), parol tekshiruvi (aylanuvchi katakchalar → yashil ✓), suzuvchi maydon nomlari, parolni ko'rsatish, xatoda karta silkinadi |
 | `src/auth/` | `useMe`, `useLogin`, `useRegister`, `useLogout`, `RequireRole`, rol bo'yicha bosh sahifa |
 | `src/api/client.ts`, `src/api/errors.ts` | `api()` va xato kodini tanlangan tildagi matnga aylantirish |
 | `src/i18n/` | 6 til lug'ati (`uz` asosiy, `kk`, `ky`, `tg`, `ru`, `en`), til tugmasi |
@@ -68,6 +69,10 @@ To'liq: `docs/ishga-tushirish.md`.
   (sessiyada bir marta), oynasimon kirish kartasi va suzuvchi sharlar, parol kuchi chizig'i, `/salom` («Salom, Ali!»,
   konfetti, mijozga Elektrik/Santexnik), oynasimon kartalar, sahifa xiralashib ochiladi, narxlar sanab chiqadi.
   Reja `docs/rejalar/2026-12-16-kutib-olish-dizayn.md`.
+- **Kirish kartasi jonli** (yana ikki video, 2026-12-16): ko'zli yuzcha (logomiz), suzuvchi maydon nomlari,
+  parolni ko'rsatish tugmasi, nuqtali fon; «Kirish» bosilganda parol tekshiruvi animatsiyasi (kamida 0,9 s), to'g'ri
+  bo'lsa yashil ✓ va «Parol to'g'ri!», keyin `/salom`; xato bo'lsa karta silkinadi, yuzcha xafa. Ro'yxatdan o'tishda
+  ham shunday («Hisob ochilmoqda…»).
 - **Elektrik narxlari** (Samandar tasdiqladi, 2026-12-16; ish haqi, material alohida, usta kelishi narx ichida):
   rozetka/kalit 60 000, chiroq/qandil 100 000, avtomat 80 000, sim ta'miri 100 000, yangi liniya 150 000 dan,
   boshqa — usta ko'rib aytadi. Internetdagi Toshkent narxlaridan (DomService, Ustabor, Service-eco, OLX) olingan,

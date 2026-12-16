@@ -101,6 +101,35 @@ describe('Login', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('says the password is being checked while the request is running', async () => {
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    renderPage();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    await fillAndSubmit();
+    expect(screen.getByRole('status')).toHaveTextContent('Parol tekshirilmoqda…');
+  });
+
+  it('shows and hides the password with the eye button', async () => {
+    renderPage();
+    const password = screen.getByLabelText('Parol');
+    await user.type(password, 'sirli-parol');
+    await user.click(screen.getByRole('button', { name: "Parolni ko'rsatish" }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Parolni yashirish' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'Parolni yashirish' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
+  it('makes the mascot sad after a wrong password until the form changes', async () => {
+    fetchMock.mockResolvedValueOnce(json(401, { code: 'BAD_CREDENTIALS', message: 'x' }));
+    renderPage();
+    await fillAndSubmit();
+    await screen.findByRole('alert');
+    expect(document.querySelector('[data-mood]')).toHaveAttribute('data-mood', 'sad');
+    await user.type(screen.getByLabelText('Parol'), '1');
+    expect(document.querySelector('[data-mood]')).not.toHaveAttribute('data-mood', 'sad');
+  });
+
   it('says the internet is down when the request cannot be sent', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     renderPage();

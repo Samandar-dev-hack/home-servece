@@ -9,6 +9,7 @@ import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
 import { PasswordStrength } from '../components/PasswordStrength';
 import { useT } from '../i18n/LanguageProvider';
+import { pause } from '../motion';
 
 type RegisterRole = RegisterInput['role'];
 
@@ -19,7 +20,14 @@ export default function Register() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
-  const register = useRegister();
+  const [created, setCreated] = useState(false);
+  const register = useRegister({
+    minMs: 900,
+    beforeSession: async () => {
+      setCreated(true);
+      await pause(900);
+    },
+  });
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -34,6 +42,7 @@ export default function Register() {
   }
 
   const message = register.error ? errorText(register.error, t) : undefined;
+  const phase = created ? 'done' : register.isPending ? 'checking' : 'idle';
 
   const roles: { value: RegisterRole; label: string }[] = [
     { value: 'CUSTOMER', label: t.register.roleCustomer },
@@ -41,7 +50,12 @@ export default function Register() {
   ];
 
   return (
-    <AuthLayout title={t.register.title}>
+    <AuthLayout
+      title={t.register.title}
+      phase={phase}
+      status={created ? t.register.created : t.register.creating}
+      shake={register.isError ? register.submittedAt : 0}
+    >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0">
           <legend className="sr-only">{t.register.roleLegend}</legend>
@@ -84,13 +98,20 @@ export default function Register() {
           name="password"
           type="password"
           autoComplete="new-password"
+          revealable
           hint={t.register.passwordHint}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
         <PasswordStrength password={password} />
         <FormError message={message} />
-        <Button variant="primary" type="submit" disabled={register.isPending}>
+        <Button
+          variant="primary"
+          type="submit"
+          disabled={register.isPending}
+          busy={phase === 'checking'}
+          done={phase === 'done'}
+        >
           {t.register.submit}
         </Button>
       </form>

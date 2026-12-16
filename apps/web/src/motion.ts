@@ -30,3 +30,10 @@ export function useCountUp(target: number, duration = 700): number {
   }, [target, duration]);
   return value;
 }
+
+export function pause(ms: number): Promise<void> {
+  if (prefersReducedMotion()) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}

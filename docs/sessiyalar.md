@@ -4,6 +4,10 @@
 
 ## 2026-12-16
 
+- Yana ikki video (ko'zli kirish kartasi, OTP tekshiruv animatsiyasi) bizning dizaynga moslandi: ko'zli yuzcha,
+  suzuvchi maydon nomlari, parolni ko'rsatish, parol tekshiruvi animatsiyasi (aylanuvchi katakchalar → yashil ✓),
+  xatoda silkinish. Testlarda «harakatni kamaytirish» yoqilgan (`vitest.setup.ts`), shuning uchun kutishlar yo'q.
+  Sayt testlari: 120.
 - Samandar ikki video yubordi («Dashboard V22», «Glassy Login»): shu muhit bizning ko'k-sariq dizaynga moslab
   qilindi — ochilish ekrani, oynasimon kartalar, 3D sharlar, `/salom` kutib olish sahifasi, parol chizig'i, harakatlar.
   Brauzerda tun va kun rejimida tekshirildi. Topilgan xato tuzatildi: kirishdan keyin «kirish» sahifasining o'zi

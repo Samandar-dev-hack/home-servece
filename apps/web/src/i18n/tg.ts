@@ -7,11 +7,15 @@ export const tg: Dictionary = {
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Парол',
     retry: 'Аз нав кӯшиш кунед',
+    showPassword: 'Нишон додани парол',
+    hidePassword: 'Пинҳон кардани парол',
   },
   login: {
     title: 'Воридшавӣ',
     submit: 'Ворид шудан',
     registerLink: 'Сабти ном',
+    checking: 'Парол санҷида мешавад…',
+    verified: 'Парол дуруст аст!',
   },
   register: {
     title: 'Сабти ном',
@@ -22,6 +26,8 @@ export const tg: Dictionary = {
     passwordHint: 'Ақаллан 8 аломат',
     submit: 'Сабти ном',
     loginLink: 'Ҳисоб дорам, ворид шудан',
+    creating: 'Ҳисоб кушода мешавад…',
+    created: 'Ҳисоб тайёр аст!',
   },
   header: {
     logout: 'Баромадан',

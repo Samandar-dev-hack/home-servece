@@ -5,11 +5,15 @@ export const uz = {
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Parol',
     retry: 'Qayta urinish',
+    showPassword: "Parolni ko'rsatish",
+    hidePassword: 'Parolni yashirish',
   },
   login: {
     title: 'Kirish',
     submit: 'Kirish',
     registerLink: "Ro'yxatdan o'tish",
+    checking: 'Parol tekshirilmoqda…',
+    verified: "Parol to'g'ri!",
   },
   register: {
     title: "Ro'yxatdan o'tish",
@@ -20,6 +24,8 @@ export const uz = {
     passwordHint: 'Kamida 8 ta belgi',
     submit: "Ro'yxatdan o'tish",
     loginLink: 'Hisobim bor, kirish',
+    creating: 'Hisob ochilmoqda…',
+    created: 'Hisob tayyor!',
   },
   header: {
     logout: 'Chiqish',

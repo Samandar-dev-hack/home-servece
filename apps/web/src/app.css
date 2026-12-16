@@ -323,3 +323,93 @@ body {
 .pop {
   animation: pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
+:root {
+  --dot: rgb(26 86 255 / 0.16);
+}
+
+:root[data-theme='dark'] {
+  --dot: rgb(255 255 255 / 0.09);
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.6px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 15%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 15%, transparent 70%);
+}
+
+.mascot svg {
+  display: block;
+  filter: drop-shadow(0 14px 22px rgb(26 86 255 / 0.45));
+}
+
+.mascot-pupil {
+  transition:
+    cx 160ms ease-out,
+    cy 160ms ease-out;
+}
+
+.mascot-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.5s ease-in-out infinite;
+}
+
+.orbit {
+  animation: orbit 1.3s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+}
+
+.orbit-tile {
+  animation: tile-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility sheen {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 650ms ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled)::after {
+      transform: translateX(120%);
+    }
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
