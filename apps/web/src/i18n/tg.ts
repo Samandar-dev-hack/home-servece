@@ -88,6 +88,7 @@ export const tg: Dictionary = {
   },
   dates: {
     months: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    weekdays: ['Якшанбе', 'Душанбе', 'Сешанбе', 'Чоршанбе', 'Панҷшанбе', 'Ҷумъа', 'Шанбе'],
     dayMonth: (day: string, month: string) => `${day} ${month}`,
   },
   welcome: {
@@ -284,7 +285,6 @@ export const tg: Dictionary = {
       TODAY: 'Имрӯз',
       TOMORROW: 'Фардо',
     },
-    dayAfter: 'Пасфардо',
     window: 'Фосилаи вақт',
     urgentAsap: 'Дар даъвати фаврӣ усто ҳарчи зудтар меояд',
     summary: 'Нарх',

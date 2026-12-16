@@ -90,9 +90,19 @@ describe('visit label', () => {
   });
 
   it('writes the date for a later day in the chosen language', () => {
-    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), uz, now)).toBe('19-dek, 20:00–22:00');
-    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), ru, now)).toBe('19 дек, 20:00–22:00');
+    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), uz, now)).toBe('Shanba, 19-dek, 20:00–22:00');
+    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), ru, now)).toBe('Суббота, 19 дек, 20:00–22:00');
     expect(visitLabel(scheduled('2026-12-18T03:00:00.000Z'), en, now)).toBe('Tomorrow, 08:00–10:00');
+  });
+
+  it('names the weekday for every day after tomorrow, up to a week ahead', () => {
+    expect(visitLabel(scheduled('2026-12-23T05:00:00.000Z'), uz, now)).toBe(
+      'Chorshanba, 23-dek, 10:00–12:00',
+    );
+    expect(visitLabel(scheduled('2026-12-20T05:00:00.000Z'), en, now)).toBe('Sunday, Dec 20, 10:00–12:00');
+    expect(visitLabel(scheduled('2026-12-16T05:00:00.000Z'), uz, now)).toBe(
+      'Chorshanba, 16-dek, 10:00–12:00',
+    );
   });
 
   it('uses the Tashkent day when UTC is still on the day before', () => {

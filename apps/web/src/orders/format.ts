@@ -92,6 +92,11 @@ export function shortDate(day: string, t: Dictionary): string {
   return date ? dayMonth(date, t) : '';
 }
 
+export function weekdayOf(day: string, t: Dictionary): string {
+  const date = parse(`${day}T00:00:00.000Z`);
+  return date ? t.dates.weekdays[date.getUTCDay()] : '';
+}
+
 const hourText = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
 
 export function windowText(startHour: number): string {
@@ -121,11 +126,12 @@ export function visitLabel(
   }
   const clock = tashkentClock(start);
   const days = dayNumber(clock) - dayNumber(tashkentClock(now));
+  const date = clock.toISOString().slice(0, 10);
   const day =
     days === 0
       ? t.order.slots.TODAY
       : days === 1
         ? t.order.slots.TOMORROW
-        : shortDate(clock.toISOString().slice(0, 10), t);
+        : `${weekdayOf(date, t)}, ${shortDate(date, t)}`;
   return `${day}, ${windowText(clock.getUTCHours())}`;
 }

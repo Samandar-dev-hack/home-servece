@@ -18,7 +18,7 @@ const DAY_MS = 24 * HOUR_MS;
 const TASHKENT_OFFSET_MS = 5 * HOUR_MS;
 const VISIT_WINDOW_HOURS = 2;
 const VISIT_LAST_START_HOUR = 22;
-const VISIT_DAYS_AHEAD = 2;
+const VISIT_DAYS_AHEAD = 6;
 const VISIT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export type PlaceInput =

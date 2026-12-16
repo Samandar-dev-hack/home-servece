@@ -86,6 +86,7 @@ export const uz = {
   },
   dates: {
     months: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
+    weekdays: ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'],
     dayMonth: (day: string, month: string) => `${day}-${month}`,
   },
   welcome: {
@@ -282,7 +283,6 @@ export const uz = {
       TODAY: 'Bugun',
       TOMORROW: 'Ertaga',
     },
-    dayAfter: 'Indin',
     window: "Soat oralig'i",
     urgentAsap: 'Shoshilinch chaqiruvda usta imkon qadar tez keladi',
     summary: 'Narx',

@@ -104,7 +104,7 @@ describe('order page', () => {
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
   });
 
-  it('offers soonest, today and the next two days, then the two-hour windows of the chosen day', async () => {
+  it('offers soonest, today and the next six days with weekday names, then the two-hour windows of the chosen day', async () => {
     mockApi(fetchMock, { 'GET /addresses': { addresses: [savedAddress] } });
     renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
@@ -113,9 +113,18 @@ describe('order page', () => {
       within(days)
         .getAllByRole('radio')
         .map((radio) => radio.closest('label')!.textContent),
-    ).toEqual(['Tezroq', 'Bugun', 'Ertaga, 18-dek', 'Indin, 19-dek']);
+    ).toEqual([
+      'Tezroq',
+      'Bugun',
+      'Ertaga, Juma, 18-dek',
+      'Shanba, 19-dek',
+      'Yakshanba, 20-dek',
+      'Dushanba, 21-dek',
+      'Seshanba, 22-dek',
+      'Chorshanba, 23-dek',
+    ]);
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Ertaga, 18-dek' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Ertaga, Juma, 18-dek' })).not.toBeChecked();
     expect(screen.queryByRole('radiogroup', { name: "Soat oralig'i" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: 'Bugun' }));
@@ -128,7 +137,7 @@ describe('order page', () => {
     expect(within(windows()).getByRole('radio', { name: '22:00–24:00' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: '12:00–14:00' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: 'Indin, 19-dek' }));
+    await user.click(screen.getByRole('radio', { name: 'Shanba, 19-dek' }));
     expect(within(windows()).getAllByRole('radio')).toHaveLength(12);
     expect(within(windows()).getAllByRole('radio')[0]).toHaveAccessibleName('00:00–02:00');
 
@@ -146,7 +155,7 @@ describe('order page', () => {
     const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
     await screen.findByRole('radio', { name: /Bunyodkor/ });
-    await user.click(screen.getByRole('radio', { name: 'Ertaga, 18-dek' }));
+    await user.click(screen.getByRole('radio', { name: 'Ertaga, Juma, 18-dek' }));
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent('Vaqtni tanlang');
@@ -165,7 +174,7 @@ describe('order page', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Vaqtni tanlang');
     expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(0);
 
-    await user.click(screen.getByRole('radio', { name: 'Ertaga, 18-dek' }));
+    await user.click(screen.getByRole('radio', { name: 'Ertaga, Juma, 18-dek' }));
     await user.click(screen.getByRole('radio', { name: '08:00–10:00' }));
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/16'));
@@ -227,7 +236,7 @@ describe('order page', () => {
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Bugun' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /^Ertaga/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: /^Indin/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Shanba/ })).not.toBeInTheDocument();
     const summary = screen.getByRole('region', { name: 'Narx' }).textContent?.replace(/ /g, ' ');
     expect(summary).toContain("Ish haqi60 000 so'm");
     expect(summary).toContain("Shoshilinch ustama (+30%)+18 000 so'm");

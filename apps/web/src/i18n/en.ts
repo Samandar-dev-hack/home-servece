@@ -88,6 +88,7 @@ export const en: Dictionary = {
   },
   dates: {
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     dayMonth: (day: string, month: string) => `${month} ${day}`,
   },
   welcome: {
@@ -284,7 +285,6 @@ export const en: Dictionary = {
       TODAY: 'Today',
       TOMORROW: 'Tomorrow',
     },
-    dayAfter: 'Day after',
     window: 'Time window',
     urgentAsap: 'For an emergency call the technician comes as soon as possible',
     summary: 'Price',

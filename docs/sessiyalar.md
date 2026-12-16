@@ -4,6 +4,10 @@
 
 ## 2026-12-17
 
+- Samandar: hafta kunlari bo'lsa tushunarliroq — kun tanlash bir haftaga cho'zildi (Bugun, «Ertaga, Payshanba,
+  17-dek», keyin «Juma, 18-dek» … 6 kun oldinga), hamma joyda «Shanba, 19-dek, 20:00–22:00». Hafta kunlari 6 til
+  lug'atida, `Indin` olib tashlandi; serverda chegara 2 → 6 kun. Usta ekranlari brauzerda ham tekshirildi (ro'yxat,
+  tafsilot, olish, mening buyurtmalarim). Testlar: server 223, sayt 249.
 - Samandar: mijoz usta qachon kelishini tanlasin — 2 soatlik oraliq, istalgan soat. «Qachon kelsin?»: Tezroq /
   Bugun / Ertaga / Indin va 12 ta oraliq (bugunning o'tganlari yashirin). Server: `visitStart`, `SCHEDULED`,
   `VISIT_*` xatolari, migratsiya `20261217190000_visit_window`. Brauzerda «Ertaga, M12 17» chiqdi (Chrome'da

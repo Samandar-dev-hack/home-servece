@@ -47,10 +47,12 @@ describe('order visit window', () => {
     expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 22 } }), lateEvening)).toBeNull();
   });
 
-  it('accepts today, tomorrow and the day after, nothing else', () => {
+  it('accepts today and the next six days, nothing later or earlier', () => {
     expect(codeOf(body({ visit: { date: '2026-12-18', startHour: 6 } }))).toBeNull();
     expect(codeOf(body({ visit: { date: '2026-12-19', startHour: 6 } }))).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-20', startHour: 6 } }))).toBe('TIME_INVALID');
+    expect(codeOf(body({ visit: { date: '2026-12-20', startHour: 6 } }))).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-23', startHour: 22 } }))).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-24', startHour: 0 } }))).toBe('TIME_INVALID');
     expect(codeOf(body({ visit: { date: '2026-12-16', startHour: 22 } }))).toBe('TIME_INVALID');
     expect(codeOf(body({ visit: { date: '2027-12-17', startHour: 10 } }))).toBe('TIME_INVALID');
   });
@@ -63,13 +65,14 @@ describe('order visit window', () => {
     );
     expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 0 } }), afterMidnight)).toBeNull();
     expect(codeOf(body({ visit: { date: '2026-12-19', startHour: 22 } }), afterMidnight)).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-20', startHour: 0 } }), afterMidnight)).toBe('TIME_INVALID');
+    expect(codeOf(body({ visit: { date: '2026-12-23', startHour: 22 } }), afterMidnight)).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-24', startHour: 0 } }), afterMidnight)).toBe('TIME_INVALID');
   });
 
   it('crosses month and year ends', () => {
     const newYearsEve = new Date('2026-12-31T12:00:00+05:00');
-    expect(codeOf(body({ visit: { date: '2027-01-02', startHour: 12 } }), newYearsEve)).toBeNull();
-    expect(codeOf(body({ visit: { date: '2027-01-03', startHour: 12 } }), newYearsEve)).toBe('TIME_INVALID');
+    expect(codeOf(body({ visit: { date: '2027-01-06', startHour: 12 } }), newYearsEve)).toBeNull();
+    expect(codeOf(body({ visit: { date: '2027-01-07', startHour: 12 } }), newYearsEve)).toBe('TIME_INVALID');
   });
 
   it('refuses a start hour that is not an even hour from 0 to 22', () => {

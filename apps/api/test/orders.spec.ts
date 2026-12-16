@@ -222,7 +222,7 @@ describe('orders', () => {
       expect(later.visitStart).toBe('2026-12-19T17:00:00.000Z');
       for (const visit of [
         { date: '2026-12-17', startHour: 8 },
-        { date: '2026-12-20', startHour: 10 },
+        { date: '2026-12-24', startHour: 10 },
         { date: '2026-12-16', startHour: 22 },
       ]) {
         const res = await agent.post('/api/orders').send(orderBody({ timeSlot: 'SCHEDULED', visit }));

@@ -98,7 +98,7 @@ To'liq: `docs/ishga-tushirish.md`.
   bilan → olish → manzil, mijoz telefoni, Yandex Xarita va yo'l → yo'lga chiqdim / boshladim / tugatdim (izoh,
   material) → mijoz tasdiqlaydi. Reja `docs/rejalar/2026-12-17-bosqich-3-usta.md`. Smeta va «oldin/keyin» rasmlari
   hali yo'q.
-- **Kelish vaqti oralig'i** (2026-12-17): mijoz «Tezroq» yoki Bugun/Ertaga/Indin va 2 soatlik oraliqni tanlaydi
+- **Kelish vaqti oralig'i** (2026-12-17): mijoz «Tezroq» yoki bir haftalik kunlardan birini (Bugun, Ertaga, keyin «Shanba, 19-dek») va 2 soatlik oraliqni tanlaydi
   (istalgan soat). Serverda `visitStart` va `SCHEDULED` (migratsiya `20261217190000_visit_window`), o'tgan oraliq
   rad etiladi. Usta ekranlarida ham «Ertaga, 14:00–16:00». Oy nomlari endi 6 til lug'atida — Chrome'da o'zbekcha
   oy nomi yo'qligi sababli «M12 17» chiqayotgan edi.

@@ -88,6 +88,7 @@ export const kk: Dictionary = {
   },
   dates: {
     months: ['қаң', 'ақп', 'нау', 'сәу', 'мам', 'мау', 'шіл', 'там', 'қыр', 'қаз', 'қар', 'жел'],
+    weekdays: ['Жексенбі', 'Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма', 'Сенбі'],
     dayMonth: (day: string, month: string) => `${day} ${month}`,
   },
   welcome: {
@@ -284,7 +285,6 @@ export const kk: Dictionary = {
       TODAY: 'Бүгін',
       TOMORROW: 'Ертең',
     },
-    dayAfter: 'Бүрсігүні',
     window: 'Уақыт аралығы',
     urgentAsap: 'Шұғыл шақыруда шебер мүмкіндігінше тез келеді',
     summary: 'Баға',

@@ -513,7 +513,9 @@ describe('when the master should come', () => {
     const later = availableOrder({ timeSlot: 'SCHEDULED', visitStart: '2026-12-19T15:00:00.000Z' });
     master({ [AVAILABLE]: { orders: [later] } });
     renderAt('/usta');
-    expect(await screen.findByRole('link', { name: /Rozetka/ })).toHaveTextContent('19-dek, 20:00–22:00');
+    expect(await screen.findByRole('link', { name: /Rozetka/ })).toHaveTextContent(
+      'Shanba, 19-dek, 20:00–22:00',
+    );
     cleanup();
     master({
       [AVAILABLE]: {

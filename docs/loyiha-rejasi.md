@@ -46,7 +46,8 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 - Xizmatni tanlaydi, narxini ko'radi, manzil va vaqtni tanlaydi. Muammo tavsifi va rasm so'ralmaydi (Samandar qarori,
   2026-12-17). Manzil: tuman, ko'cha, uy raqami (xonadon va mo'ljal yo'q); aloqa telefoni avtomatik mijozning raqami,
   o'zgartirsa bo'ladi — usta shu raqamga qo'ng'iroq qiladi.
-- Vaqt: «Tezroq» yoki kun (Bugun, Ertaga, Indin) va 2 soatlik oraliq, kecha-kunduzning istalgan soati (00:00–02:00 …
+- Vaqt: «Tezroq» yoki kun — bir hafta oldinga: Bugun, Ertaga, keyin hafta kuni nomi bilan («Shanba, 19-dek»;
+  Samandar qarori, 2026-12-17) — va 2 soatlik oraliq, kecha-kunduzning istalgan soati (00:00–02:00 …
   22:00–24:00); bugunning o'tgan oraliqlari ko'rinmaydi. Shoshilinch buyurtma doim «Tezroq». Vaqt Toshkent soati
   bo'yicha (Samandar qarori, 2026-12-17). Usta yangi buyurtmalar ro'yxatida ham shu vaqtni ko'radi.
 - Buyurtma holatini kuzatadi, usta ismini ko'radi, ustaga qo'ng'iroq qiladi.

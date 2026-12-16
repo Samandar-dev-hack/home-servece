@@ -88,6 +88,7 @@ export const ru: Dictionary = {
   },
   dates: {
     months: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    weekdays: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
     dayMonth: (day: string, month: string) => `${day} ${month}`,
   },
   welcome: {
@@ -284,7 +285,6 @@ export const ru: Dictionary = {
       TODAY: 'Сегодня',
       TOMORROW: 'Завтра',
     },
-    dayAfter: 'Послезавтра',
     window: 'Интервал времени',
     urgentAsap: 'При срочном вызове мастер приедет как можно скорее',
     summary: 'Цена',

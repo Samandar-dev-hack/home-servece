@@ -339,7 +339,7 @@ describe('when the master comes', () => {
       'GET /orders/8': { order: orderDetail({ id: 8, timeSlot: 'TOMORROW' }) },
     });
     renderAt('/mijoz/buyurtmalar/9');
-    expect(await screen.findByText('19-dek, 20:00–22:00')).toBeInTheDocument();
+    expect(await screen.findByText('Shanba, 19-dek, 20:00–22:00')).toBeInTheDocument();
     cleanup();
     renderAt('/mijoz/buyurtmalar/8');
     expect(await screen.findByText('Ertaga')).toBeInTheDocument();

@@ -24,11 +24,21 @@ import { LoadError, Loading } from '../components/QueryState';
 import { useMe } from '../auth/hooks';
 import { Field } from '../components/Field';
 import { useT } from '../i18n/LanguageProvider';
-import { addressLine, formatPhone, shortDate, tashkentDay, visitWindows, windowText } from '../orders/format';
+import {
+  addressLine,
+  formatPhone,
+  shortDate,
+  tashkentDay,
+  visitWindows,
+  weekdayOf,
+  windowText,
+} from '../orders/format';
 import { newClientKey, useCreateOrder } from '../orders/hooks';
 import type { CreateOrderInput } from '../orders/types';
 
-type When = 'ASAP' | 0 | 1 | 2;
+type When = 'ASAP' | number;
+
+const LATER_DAYS = [2, 3, 4, 5, 6];
 
 const chipBase =
   'box-border flex min-h-11 cursor-pointer items-center justify-center font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2';
@@ -138,8 +148,16 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const dayOptions: { value: When; name: string; date: string }[] = [
     { value: 'ASAP', name: t.order.slots.ASAP, date: '' },
     { value: 0, name: t.order.slots.TODAY, date: '' },
-    { value: 1, name: t.order.slots.TOMORROW, date: shortDate(tashkentDay(now, 1), t) },
-    { value: 2, name: t.order.dayAfter, date: shortDate(tashkentDay(now, 2), t) },
+    {
+      value: 1,
+      name: t.order.slots.TOMORROW,
+      date: `${weekdayOf(tashkentDay(now, 1), t)}, ${shortDate(tashkentDay(now, 1), t)}`,
+    },
+    ...LATER_DAYS.map((offset) => ({
+      value: offset,
+      name: weekdayOf(tashkentDay(now, offset), t),
+      date: shortDate(tashkentDay(now, offset), t),
+    })),
   ];
   const shownDays = urgent ? dayOptions.slice(0, 1) : dayOptions;
   const serviceName = isServiceKey(service.key) ? t.categories.services[service.key] : service.key;
