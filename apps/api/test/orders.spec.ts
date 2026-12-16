@@ -8,6 +8,19 @@ import { customerA, customerB, masterA, signedIn } from './helpers/auth';
 
 type Agent = ReturnType<typeof request.agent>;
 
+const REAL_TIMERS = [
+  'nextTick',
+  'setImmediate',
+  'clearImmediate',
+  'setTimeout',
+  'clearTimeout',
+  'setInterval',
+  'clearInterval',
+  'queueMicrotask',
+  'hrtime',
+  'performance',
+] as const;
+
 const SUMMARY_KEYS = [
   'addressText',
   'baseAmount',
@@ -22,6 +35,7 @@ const SUMMARY_KEYS = [
   'timeSlot',
   'total',
   'urgent',
+  'visitStart',
 ];
 const DETAIL_KEYS = [
   ...SUMMARY_KEYS,
@@ -119,6 +133,7 @@ describe('orders', () => {
       status: 'NEW',
       urgent: false,
       timeSlot: 'TODAY',
+      visitStart: null,
       priceKind: 'FIXED',
       baseAmount: 60000,
       surcharge: 0,
@@ -184,6 +199,57 @@ describe('orders', () => {
     });
   });
 
+  it('stores a scheduled visit as a UTC instant and shows it in the list and the detail', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-17T10:30:00+05:00'), doNotFake: [...REAL_TIMERS] });
+    try {
+      const { agent } = await signedIn(server, customerA);
+      const order = await place(agent, {
+        timeSlot: 'SCHEDULED',
+        visit: { date: '2026-12-17', startHour: 10 },
+      });
+      expect(order).toMatchObject({
+        timeSlot: 'SCHEDULED',
+        visitStart: '2026-12-17T05:00:00.000Z',
+        urgent: false,
+        surcharge: 0,
+      });
+      const row = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(row).toMatchObject({ timeSlot: 'SCHEDULED', visitStart: new Date('2026-12-17T05:00:00.000Z') });
+      const later = await place(agent, {
+        timeSlot: 'SCHEDULED',
+        visit: { date: '2026-12-19', startHour: 22 },
+      });
+      expect(later.visitStart).toBe('2026-12-19T17:00:00.000Z');
+      for (const visit of [
+        { date: '2026-12-17', startHour: 8 },
+        { date: '2026-12-20', startHour: 10 },
+        { date: '2026-12-16', startHour: 22 },
+      ]) {
+        const res = await agent.post('/api/orders').send(orderBody({ timeSlot: 'SCHEDULED', visit }));
+        expect({ visit, status: res.status, code: res.body.code }).toEqual({
+          visit,
+          status: 400,
+          code: 'TIME_INVALID',
+        });
+      }
+      const list = await agent.get('/api/orders');
+      expect(list.body.orders.map((o: { visitStart: string | null }) => o.visitStart)).toEqual([
+        '2026-12-19T17:00:00.000Z',
+        '2026-12-17T05:00:00.000Z',
+      ]);
+      const detail = await agent.get(`/api/orders/${order.id}`);
+      expect(detail.body.order.visitStart).toBe('2026-12-17T05:00:00.000Z');
+      const urgent = await place(agent, {
+        urgent: true,
+        timeSlot: 'SCHEDULED',
+        visit: { date: '2026-12-18', startHour: 14 },
+      });
+      expect(urgent).toMatchObject({ timeSlot: 'ASAP', visitStart: null, surcharge: 18000 });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('builds the address text without empty parts', async () => {
     const { agent } = await signedIn(server, customerA);
     const order = await place(agent, {
@@ -225,15 +291,13 @@ describe('orders', () => {
     expect(fresh).toMatchObject({ latitude: 41.3111, longitude: 69.2797, addressText: 'Navoiy, 5' });
     const saved = (await agent.get('/api/addresses')).body.addresses[0];
     expect(saved).toMatchObject({ house: '5', latitude: 41.3111, longitude: 69.2797 });
-    const second = await agent
-      .post('/api/addresses')
-      .send({
-        districtId: otherDistrictId,
-        street: "Amir Temur shoh ko'chasi",
-        house: '1',
-        latitude: 41.3656,
-        longitude: 69.2875,
-      });
+    const second = await agent.post('/api/addresses').send({
+      districtId: otherDistrictId,
+      street: "Amir Temur shoh ko'chasi",
+      house: '1',
+      latitude: 41.3656,
+      longitude: 69.2875,
+    });
     const fromSaved = await place(agent, { address: undefined, addressId: second.body.address.id });
     expect(fromSaved).toMatchObject({ districtId: otherDistrictId, latitude: 41.3656, longitude: 69.2875 });
     const listed = (await agent.get('/api/orders')).body.orders[0];
@@ -337,6 +401,13 @@ describe('orders', () => {
       [{ description: 'x'.repeat(1001) }, 400, 'DESCRIPTION_LONG'],
       [{ timeSlot: 'LATER' }, 400, 'TIME_INVALID'],
       [{ timeSlot: undefined }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED' }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED', visit: 'tomorrow' }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED', visit: [] }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED', visit: { date: '2026-02-30', startHour: 10 } }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED', visit: { date: '2020-01-01', startHour: 10 } }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED', visit: { date: 20261218, startHour: '10' } }, 400, 'TIME_INVALID'],
+      [{ timeSlot: 'SCHEDULED', visit: { date: { y: 2026 }, startHour: [10] } }, 400, 'TIME_INVALID'],
       [{ urgent: 'yes' }, 400, 'BAD_REQUEST'],
       [{ clientKey: 'short' }, 400, 'BAD_REQUEST'],
       [{ clientKey: 'x'.repeat(65) }, 400, 'BAD_REQUEST'],

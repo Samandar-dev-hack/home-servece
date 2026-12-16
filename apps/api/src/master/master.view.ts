@@ -44,6 +44,7 @@ export type AvailableOrder = {
   category: ServiceCategory;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: string | null;
   priceKind: PriceKind;
   total: number;
   districtId: number;
@@ -60,6 +61,7 @@ export type MasterOrderSummary = {
   status: OrderStatus;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: string | null;
   total: number;
   districtId: number;
   createdAt: string;
@@ -109,6 +111,7 @@ export function toAvailable(order: AvailableRow, distanceKm: number | null): Ava
     category: order.category,
     urgent: order.urgent,
     timeSlot: order.timeSlot,
+    visitStart: order.visitStart ? order.visitStart.toISOString() : null,
     priceKind: order.priceKind,
     total: order.total,
     districtId: order.districtId,
@@ -127,6 +130,7 @@ export function toMasterSummary(order: OrderRow): MasterOrderSummary {
     status: order.status,
     urgent: order.urgent,
     timeSlot: order.timeSlot,
+    visitStart: order.visitStart ? order.visitStart.toISOString() : null,
     total: order.total,
     districtId: order.districtId,
     createdAt: order.createdAt.toISOString(),

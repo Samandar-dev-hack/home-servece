@@ -25,6 +25,7 @@ export type OrderSummary = {
   status: OrderStatus;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: string | null;
   priceKind: PriceKind;
   baseAmount: number;
   surcharge: number;
@@ -59,6 +60,7 @@ export function toSummary(order: OrderRow): OrderSummary {
     status: order.status,
     urgent: order.urgent,
     timeSlot: order.timeSlot,
+    visitStart: order.visitStart ? order.visitStart.toISOString() : null,
     priceKind: order.priceKind,
     baseAmount: order.baseAmount,
     surcharge: order.surcharge,

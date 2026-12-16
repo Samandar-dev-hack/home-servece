@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Header, HttpCode, Param, Post, Req, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Param,
+  Post,
+  Req,
+  Res,
+  StreamableFile,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -22,7 +34,7 @@ export class OrdersController {
 
   @Post()
   async create(@CurrentUser() user: SessionUser, @Body() body: unknown, @Res() res: Response): Promise<void> {
-    const { created, order } = await this.orders.create(user.id, parseOrder(body));
+    const { created, order } = await this.orders.create(user.id, parseOrder(body, new Date()));
     res.status(created ? 201 : 200).json({ order });
   }
 

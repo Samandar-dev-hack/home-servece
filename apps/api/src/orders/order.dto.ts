@@ -12,7 +12,14 @@ const CLIENT_KEY_MIN = 8;
 const CLIENT_KEY_MAX = 64;
 const REASON_MIN = 3;
 const REASON_MAX = 300;
-const TIME_SLOTS: readonly TimeSlot[] = ['ASAP', 'TODAY', 'TOMORROW'];
+const TIME_SLOTS: readonly TimeSlot[] = ['ASAP', 'TODAY', 'TOMORROW', 'SCHEDULED'];
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+const TASHKENT_OFFSET_MS = 5 * HOUR_MS;
+const VISIT_WINDOW_HOURS = 2;
+const VISIT_LAST_START_HOUR = 22;
+const VISIT_DAYS_AHEAD = 2;
+const VISIT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export type PlaceInput =
   { kind: 'saved'; addressId: number } | { kind: 'new'; address: AddressInput; save: boolean };
@@ -22,6 +29,7 @@ export type OrderInput = {
   description: string;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: Date | null;
   clientKey: string;
   phone: string | null;
   place: PlaceInput;
@@ -29,6 +37,38 @@ export type OrderInput = {
 
 function isTimeSlot(value: unknown): value is TimeSlot {
   return typeof value === 'string' && (TIME_SLOTS as readonly string[]).includes(value);
+}
+
+function parseVisitDay(value: unknown): number | null {
+  const match = typeof value === 'string' ? VISIT_DATE.exec(value) : null;
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const midnight = Date.UTC(year, month - 1, day);
+  const check = new Date(midnight);
+  const real =
+    check.getUTCFullYear() === year && check.getUTCMonth() === month - 1 && check.getUTCDate() === day;
+  return real ? midnight : null;
+}
+
+function isWindowStart(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= VISIT_LAST_START_HOUR &&
+    value % VISIT_WINDOW_HOURS === 0
+  );
+}
+
+function parseVisitStart(value: unknown, now: Date): Date {
+  const { date, startHour } = asRecord(value);
+  const day = parseVisitDay(date);
+  if (day === null || !isWindowStart(startHour)) throw orderError('TIME_INVALID');
+  const today = Math.floor((now.getTime() + TASHKENT_OFFSET_MS) / DAY_MS) * DAY_MS;
+  if (day < today || day > today + VISIT_DAYS_AHEAD * DAY_MS) throw orderError('TIME_INVALID');
+  const start = day + startHour * HOUR_MS - TASHKENT_OFFSET_MS;
+  if (start + VISIT_WINDOW_HOURS * HOUR_MS <= now.getTime()) throw orderError('TIME_INVALID');
+  return new Date(start);
 }
 
 function parseDescription(value: unknown): string {
@@ -60,7 +100,7 @@ function parsePlace(raw: Record<string, unknown>): PlaceInput {
   return { kind: 'new', address: parseAddress(raw.address), save };
 }
 
-export function parseOrder(body: unknown): OrderInput {
+export function parseOrder(body: unknown, now: Date): OrderInput {
   const raw = asRecord(body);
   const serviceKey = raw.serviceKey;
   if (!isText(serviceKey) || serviceKey === '' || serviceKey.length > SERVICE_KEY_MAX) {
@@ -71,12 +111,13 @@ export function parseOrder(body: unknown): OrderInput {
   if (typeof urgent !== 'boolean') throw httpError('BAD_REQUEST');
   const timeSlot = urgent ? 'ASAP' : raw.timeSlot;
   if (!isTimeSlot(timeSlot)) throw orderError('TIME_INVALID');
+  const visitStart = timeSlot === 'SCHEDULED' ? parseVisitStart(raw.visit, now) : null;
   const clientKey = raw.clientKey;
   if (!isText(clientKey) || clientKey.length < CLIENT_KEY_MIN || clientKey.length > CLIENT_KEY_MAX) {
     throw httpError('BAD_REQUEST');
   }
   const phone = parsePhone(raw.phone);
-  return { serviceKey, description, urgent, timeSlot, clientKey, phone, place: parsePlace(raw) };
+  return { serviceKey, description, urgent, timeSlot, visitStart, clientKey, phone, place: parsePlace(raw) };
 }
 
 export function parseCancelReason(body: unknown): string {

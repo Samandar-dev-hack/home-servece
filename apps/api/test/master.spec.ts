@@ -29,6 +29,7 @@ const AVAILABLE_KEYS = [
   'timeSlot',
   'total',
   'urgent',
+  'visitStart',
 ].sort();
 const SUMMARY_KEYS = [
   'category',
@@ -40,6 +41,7 @@ const SUMMARY_KEYS = [
   'timeSlot',
   'total',
   'urgent',
+  'visitStart',
 ];
 const ORDER_KEYS = [
   ...SUMMARY_KEYS,
@@ -409,6 +411,7 @@ describe('master', () => {
         category: 'elektr',
         urgent: false,
         timeSlot: 'TODAY',
+        visitStart: null,
         priceKind: 'FIXED',
         total: 60000,
         districtId: chilonzor,
@@ -456,6 +459,26 @@ describe('master', () => {
       ]);
     });
 
+    it('shows the chosen visit window in the available list, on take and in own orders', async () => {
+      const customer = await signedIn(server, customerA);
+      const master = await approvedMaster(masterA);
+      const orderId = await place(customer.agent);
+      const visitStart = new Date('2026-12-18T09:00:00.000Z');
+      await prisma.order.update({ where: { id: orderId }, data: { timeSlot: 'SCHEDULED', visitStart } });
+      const available = await master.agent.get('/api/master/orders/available');
+      expect(available.body.orders[0]).toMatchObject({
+        id: orderId,
+        timeSlot: 'SCHEDULED',
+        visitStart: visitStart.toISOString(),
+      });
+      const taken = await master.agent.post(`/api/master/orders/${orderId}/take`);
+      expect(taken.body.order).toMatchObject({ timeSlot: 'SCHEDULED', visitStart: visitStart.toISOString() });
+      const own = await master.agent.get('/api/master/orders');
+      expect(own.body.orders[0]).toMatchObject({ id: orderId, visitStart: visitStart.toISOString() });
+      const detail = await master.agent.get(`/api/master/orders/${orderId}`);
+      expect(detail.body.order.visitStart).toBe(visitStart.toISOString());
+    });
+
     it('needs both coordinates or none', async () => {
       const master = await approvedMaster(masterA);
       for (const query of [
@@ -489,6 +512,7 @@ describe('master', () => {
         status: 'ACCEPTED',
         urgent: false,
         timeSlot: 'TODAY',
+        visitStart: null,
         total: 60000,
         districtId: chilonzor,
         createdAt: expect.any(String),

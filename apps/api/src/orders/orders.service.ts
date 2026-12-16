@@ -52,6 +52,7 @@ export class OrdersService {
             description: input.description,
             urgent: input.urgent,
             timeSlot: input.timeSlot,
+            visitStart: input.visitStart,
             priceKind: service.priceKind,
             ...price,
             districtId: place.districtId,

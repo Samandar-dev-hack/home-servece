@@ -84,6 +84,7 @@ enum TimeSlot {
   ASAP
   TODAY
   TOMORROW
+  SCHEDULED
 }
 
 enum OrderStatus {
@@ -145,6 +146,7 @@ model Order {
   description     String
   urgent          Boolean
   timeSlot        TimeSlot
+  visitStart      DateTime?
   priceKind       PriceKind
   baseAmount      Int
   surcharge       Int
