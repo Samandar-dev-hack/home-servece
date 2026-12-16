@@ -22,16 +22,24 @@ export type Address = {
   id: number;
   districtId: number;
   street: string;
+  house: string;
   apartment: string | null;
   landmark: string | null;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type NewAddress = {
   districtId: number;
   street: string;
+  house: string;
   apartment?: string;
   landmark?: string;
+  latitude?: number;
+  longitude?: number;
 };
+
+export type ReversePlace = { districtId: number | null; street: string | null };
 
 export type OrderSummary = {
   id: number;
@@ -58,6 +66,8 @@ export type OrderDetail = OrderSummary & {
   etaSetAt: string | null;
   cancelReason: string | null;
   canCancel: boolean;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type CreateOrderInput = {

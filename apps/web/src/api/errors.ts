@@ -22,6 +22,7 @@ export const errorCodes = [
   'DESCRIPTION_LONG',
   'DISTRICT_INVALID',
   'ADDRESS_INVALID',
+  'HOUSE_REQUIRED',
   'ADDRESS_LIMIT',
   'TIME_INVALID',
   'ORDER_CANNOT_CANCEL',
@@ -29,6 +30,7 @@ export const errorCodes = [
   'PHOTO_INVALID',
   'PHOTO_LIMIT',
   'PHOTO_LOCKED',
+  'GEO_UNAVAILABLE',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

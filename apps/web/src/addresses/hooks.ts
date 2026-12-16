@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
-import type { Address, NewAddress } from '../orders/types';
+import type { Address, NewAddress, ReversePlace } from '../orders/types';
 
 export const ADDRESS_LIMIT = 10;
 
@@ -34,4 +34,9 @@ export function useDeleteAddress() {
       return queryClient.invalidateQueries({ queryKey: ADDRESSES_KEY });
     },
   });
+}
+
+export function reversePlace(latitude: number, longitude: number): Promise<ReversePlace> {
+  const query = new URLSearchParams({ lat: String(latitude), lon: String(longitude) });
+  return api<ReversePlace>(`/geo/reverse?${query}`);
 }

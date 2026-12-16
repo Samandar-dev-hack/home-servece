@@ -67,13 +67,19 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     etaSetAt: null,
     cancelReason: null,
     canCancel: true,
+    latitude: null,
+    longitude: null,
     ...overrides,
   };
 }
 
-export type Handler =(init: RequestInit | undefined) => Response | Promise<Response>;
+export type Handler = (init: RequestInit | undefined) => Response | Promise<Response>;
 
-export function mockApi(fetchMock: Mock, handlers: Record<string, Handler | unknown>, me: SessionUser = customer) {
+export function mockApi(
+  fetchMock: Mock,
+  handlers: Record<string, Handler | unknown>,
+  me: SessionUser = customer,
+) {
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET';
     const path = url.replace(/^\/api/, '');
@@ -96,7 +102,10 @@ export function mockApi(fetchMock: Mock, handlers: Record<string, Handler | unkn
 
 export function calls(fetchMock: Mock, method: string, path: string): RequestInit[] {
   return fetchMock.mock.calls
-    .filter(([url, init]) => url === `/api${path}` && ((init as RequestInit | undefined)?.method ?? 'GET') === method)
+    .filter(
+      ([url, init]) =>
+        url === `/api${path}` && ((init as RequestInit | undefined)?.method ?? 'GET') === method,
+    )
     .map(([, init]) => init as RequestInit);
 }
 
@@ -118,4 +127,30 @@ export function stubFetch(): Mock {
   const fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+export type PositionCallback = (position: {
+  coords: { latitude: number; longitude: number; accuracy: number };
+}) => void;
+
+export type PositionErrorCallback = (error: { code: number; message: string }) => void;
+
+export function stubGeolocation(): Mock {
+  const getCurrentPosition = vi.fn();
+  Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  return getCurrentPosition;
+}
+
+export function unstubGeolocation(): void {
+  Reflect.deleteProperty(window, 'isSecureContext');
+  Reflect.deleteProperty(navigator, 'geolocation');
+}
+
+export function positionAt(latitude: number, longitude: number) {
+  return (success: PositionCallback) => success({ coords: { latitude, longitude, accuracy: 12 } });
+}
+
+export function positionFails(code: number) {
+  return (_success: PositionCallback, failure: PositionErrorCallback) => failure({ code, message: 'no' });
 }

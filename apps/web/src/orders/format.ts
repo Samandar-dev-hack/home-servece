@@ -39,10 +39,17 @@ export function addressLine(address: Address, districts: District[] | undefined,
   return [
     districtName(address.districtId, districts, t),
     address.street,
+    address.house,
     address.apartment ? t.order.apartmentShort(address.apartment) : '',
+    address.landmark ?? '',
   ]
+    .map((part) => part.trim())
     .filter(Boolean)
     .join(', ');
+}
+
+export function mapLink(latitude: number, longitude: number): string {
+  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`;
 }
 
 export function initialsOf(fullName: string): string {

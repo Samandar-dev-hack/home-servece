@@ -140,6 +140,21 @@ describe('order status page', () => {
     expect(screen.getByText('Rozetka uchqun chiqaryapti')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '1-rasm' })).toHaveAttribute('src', '/api/orders/9/photos/1');
     expect(screen.getByRole('img', { name: '2-rasm' })).toHaveAttribute('src', '/api/orders/9/photos/2');
+    expect(screen.queryByRole('link', { name: /Xaritada ochish/ })).not.toBeInTheDocument();
+  });
+
+  it('opens the place on the map when the order has a location', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': { order: orderDetail({ latitude: 41.3385, longitude: 69.2853 }) },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    const link = await screen.findByRole('link', { name: /Xaritada ochish/ });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://www.openstreetmap.org/?mlat=41.3385&mlon=69.2853#map=18/41.3385/69.2853',
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('cancels with a reason from the dialog', async () => {

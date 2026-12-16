@@ -8,12 +8,12 @@ import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, CloseIcon, PhoneIcon, TruckIcon, WarningIcon } from '../components/icons';
+import { CheckIcon, CloseIcon, MapIcon, PhoneIcon, TruckIcon, WarningIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
 import { useT } from '../i18n/LanguageProvider';
-import { districtName, formatDate, formatTime, initialsOf } from '../orders/format';
+import { districtName, formatDate, formatTime, initialsOf, mapLink } from '../orders/format';
 import { useCancelOrder, useOrder } from '../orders/hooks';
 import type { OrderDetail, OrderStatus } from '../orders/types';
 
@@ -449,7 +449,20 @@ export default function OrderStatusPage() {
         <dl className="m-0 flex flex-col gap-3">
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.address}</dt>
-            <dd className="m-0 text-base">{place}</dd>
+            <dd className="m-0 flex flex-col items-start gap-1 text-base">
+              {place}
+              {data.latitude !== null && data.longitude !== null && (
+                <a
+                  href={mapLink(data.latitude, data.longitude)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-brand-ink underline underline-offset-4"
+                >
+                  <MapIcon />
+                  {t.orders.openMap}
+                </a>
+              )}
+            </dd>
           </div>
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.time}</dt>
