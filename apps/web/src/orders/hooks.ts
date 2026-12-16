@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, apiUpload } from '../api/client';
+import { api } from '../api/client';
 import type { CreateOrderInput, OrderDetail, OrderSummary } from './types';
 
 export const ORDER_REFRESH_MS = 20_000;
@@ -21,24 +21,12 @@ export function useOrder(id: number) {
   });
 }
 
-export type CreateOrderResult = { order: OrderDetail; photosFailed: boolean };
-
 export function useCreateOrder() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ input, photos }: { input: CreateOrderInput; photos: File[] }) => {
-      const { order } = await api<{ order: OrderDetail }>('/orders', { method: 'POST', body: input });
-      let photosFailed = false;
-      for (const photo of photos) {
-        try {
-          await apiUpload(`/orders/${order.id}/photos`, photo);
-        } catch {
-          photosFailed = true;
-        }
-      }
-      return { order, photosFailed } satisfies CreateOrderResult;
-    },
-    onSuccess: async ({ order }, { input }) => {
+    mutationFn: async (input: CreateOrderInput) =>
+      (await api<{ order: OrderDetail }>('/orders', { method: 'POST', body: input })).order,
+    onSuccess: async (order, input) => {
       queryClient.removeQueries({ queryKey: ['orders', order.id] });
       await queryClient.invalidateQueries({ queryKey: ['orders'], exact: true });
       if (input.address?.save) {

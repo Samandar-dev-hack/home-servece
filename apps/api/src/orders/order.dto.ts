@@ -4,7 +4,6 @@ import { httpError } from '../common/http-errors';
 import { asRecord, isDbId, isPresent, isText } from '../common/parse';
 import { orderError } from './order.errors';
 
-export const DESCRIPTION_MIN = 10;
 const DESCRIPTION_MAX = 1000;
 const SERVICE_KEY_MAX = 64;
 const CLIENT_KEY_MIN = 8;
@@ -13,7 +12,8 @@ const REASON_MIN = 3;
 const REASON_MAX = 300;
 const TIME_SLOTS: readonly TimeSlot[] = ['ASAP', 'TODAY', 'TOMORROW'];
 
-export type PlaceInput = { kind: 'saved'; addressId: number } | { kind: 'new'; address: AddressInput; save: boolean };
+export type PlaceInput =
+  { kind: 'saved'; addressId: number } | { kind: 'new'; address: AddressInput; save: boolean };
 
 export type OrderInput = {
   serviceKey: string;
@@ -30,7 +30,7 @@ function isTimeSlot(value: unknown): value is TimeSlot {
 
 function parseDescription(value: unknown): string {
   if (value === undefined || value === null) return '';
-  if (!isText(value)) throw orderError('DESCRIPTION_REQUIRED');
+  if (!isText(value)) throw httpError('BAD_REQUEST');
   const trimmed = value.trim();
   if (trimmed.length > DESCRIPTION_MAX) throw orderError('DESCRIPTION_LONG');
   return trimmed;

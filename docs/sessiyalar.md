@@ -4,6 +4,9 @@
 
 ## 2026-12-17
 
+- Samandar: mijozdan muammo tavsifi va rasm kerak emas. Buyurtma 2 qadam (xizmat → manzil, vaqt, narx); serverda
+  tavsif ixtiyoriy, `DESCRIPTION_REQUIRED` olib tashlandi. Rasm API qoldi (keyin usta hisobotiga). Testlar: server 208,
+  sayt 231.
 - Samandar: «barcha skill'lardan foydalan». Uchta tekshiruv skill bilan: `security-review` (jiddiy zaiflik yo'q, 4 ta
   kichik — tuzatildi `da372ed`), `ponytail-audit` (kech rasmlar, geokoder navbati, indeks — `106c915`),
   `frontend-standard` (12 band: tun rejimi kontrasti, gradient matni, input chegaralari, fokus halqasi, xatoni maydonga

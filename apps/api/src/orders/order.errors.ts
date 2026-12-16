@@ -2,7 +2,6 @@ import { HttpException } from '@nestjs/common';
 
 const ERRORS = {
   SERVICE_INVALID: { status: 400, message: "Xizmat topilmadi. Ro'yxatdan qayta tanlang" },
-  DESCRIPTION_REQUIRED: { status: 400, message: 'Muammoni kamida 10 ta belgi bilan yozing' },
   DESCRIPTION_LONG: { status: 400, message: "Tavsif juda uzun: ko'pi bilan 1000 belgi" },
   DISTRICT_INVALID: { status: 400, message: 'Tumanni tanlang' },
   ADDRESS_INVALID: { status: 400, message: "Manzilni to'liq yozing: ko'cha va uy" },

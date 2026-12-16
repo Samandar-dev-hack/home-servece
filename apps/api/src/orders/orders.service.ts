@@ -4,9 +4,16 @@ import { AddressInput, addressText } from '../addresses/address.dto';
 import { AddressesService } from '../addresses/addresses.service';
 import { masterError } from '../master/master.errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { DESCRIPTION_MIN, OrderInput, PlaceInput, parseCancelReason } from './order.dto';
+import { OrderInput, PlaceInput, parseCancelReason } from './order.dto';
 import { orderError } from './order.errors';
-import { CANCELLABLE, ORDER_DETAIL_INCLUDE, OrderDetail, OrderSummary, toDetail, toSummary } from './order.view';
+import {
+  CANCELLABLE,
+  ORDER_DETAIL_INCLUDE,
+  OrderDetail,
+  OrderSummary,
+  toDetail,
+  toSummary,
+} from './order.view';
 import { priceOrder } from './pricing';
 
 type ResolvedPlace = {
@@ -31,9 +38,6 @@ export class OrdersService {
     if (existing) return { created: false, order: existing };
     const service = await this.prisma.service.findFirst({ where: { key: input.serviceKey, active: true } });
     if (!service) throw orderError('SERVICE_INVALID');
-    if (service.priceKind === 'ON_SITE' && input.description.length < DESCRIPTION_MIN) {
-      throw orderError('DESCRIPTION_REQUIRED');
-    }
     const place = await this.resolvePlace(customerId, input.place);
     const price = priceOrder(service.priceKind, service.amount, input.urgent);
     try {
@@ -79,7 +83,10 @@ export class OrdersService {
   }
 
   async detail(customerId: number, id: number): Promise<OrderDetail> {
-    const order = await this.prisma.order.findFirst({ where: { id, customerId }, include: ORDER_DETAIL_INCLUDE });
+    const order = await this.prisma.order.findFirst({
+      where: { id, customerId },
+      include: ORDER_DETAIL_INCLUDE,
+    });
     if (!order) throw new NotFoundException();
     return toDetail(order);
   }
@@ -95,7 +102,9 @@ export class OrdersService {
         data: { status: 'CANCELLED', cancelReason },
       });
       if (count === 0) throw orderError('ORDER_CANNOT_CANCEL');
-      await tx.orderEvent.create({ data: { orderId: id, status: 'CANCELLED', actorId: customerId, note: cancelReason } });
+      await tx.orderEvent.create({
+        data: { orderId: id, status: 'CANCELLED', actorId: customerId, note: cancelReason },
+      });
     });
     return this.detail(customerId, id);
   }
@@ -124,7 +133,9 @@ export class OrdersService {
 
   private async resolvePlace(customerId: number, place: PlaceInput): Promise<ResolvedPlace> {
     if (place.kind === 'saved') {
-      const saved = await this.prisma.address.findFirst({ where: { id: place.addressId, userId: customerId } });
+      const saved = await this.prisma.address.findFirst({
+        where: { id: place.addressId, userId: customerId },
+      });
       if (!saved) throw orderError('ADDRESS_INVALID');
       return {
         districtId: saved.districtId,

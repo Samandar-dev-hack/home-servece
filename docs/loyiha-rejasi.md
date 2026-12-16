@@ -43,7 +43,8 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 
 **Mijoz**
 - Ro'yxatdan o'tadi va kiradi.
-- Xizmatni tanlaydi, narxini ko'radi, muammoni yozadi, rasm va manzil qo'shadi.
+- Xizmatni tanlaydi, narxini ko'radi, manzil va vaqtni tanlaydi. Muammo tavsifi va rasm so'ralmaydi (Samandar qarori,
+  2026-12-17).
 - Buyurtma holatini kuzatadi, usta ismini ko'radi, ustaga qo'ng'iroq qiladi.
 - Ish tugaganini tasdiqlaydi, baho va izoh qoldiradi.
 - 30 kun ichida shu ish bo'yicha kafolat chaqiruvini bepul beradi (muddat — Samandar qarori, 2026-12-16).

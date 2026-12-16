@@ -77,7 +77,6 @@ export type OrderDetail = OrderSummary & {
 
 export type CreateOrderInput = {
   serviceKey: string;
-  description: string;
   urgent: boolean;
   timeSlot: TimeSlot;
   clientKey: string;

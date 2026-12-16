@@ -228,7 +228,7 @@ function ConfirmWork({ orderId, onDone }: { orderId: number; onDone: () => void 
   );
 }
 
-type ArrivalState = { created?: boolean; photosFailed?: boolean } | null;
+type ArrivalState = { created?: boolean } | null;
 
 export default function OrderStatusPage() {
   const t = useT();
@@ -302,7 +302,6 @@ export default function OrderStatusPage() {
             <CheckIcon size={18} />
             {t.orders.created}
           </p>
-          {arrival.photosFailed && <p className="m-0 text-sm text-ink">{t.orders.photosFailed}</p>}
         </div>
       )}
 
