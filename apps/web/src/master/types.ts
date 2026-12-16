@@ -1,0 +1,73 @@
+import type { MasterStatus } from '../auth/types';
+import type { CategorySlug } from '../catalog/categories';
+import type { PriceKind } from '../catalog/pricing';
+import type { OrderStatus, TimeSlot } from '../orders/types';
+
+export type MasterProfile = {
+  status: MasterStatus;
+  categories: CategorySlug[];
+  districtIds: number[];
+  about: string;
+  documents: Array<{ id: number }>;
+  appliedAt: string | null;
+};
+
+export type MasterProfileInput = {
+  categories: CategorySlug[];
+  districtIds: number[];
+  about: string;
+};
+
+export type AvailableOrder = {
+  id: number;
+  serviceKey: string;
+  category: CategorySlug;
+  urgent: boolean;
+  timeSlot: TimeSlot;
+  priceKind: PriceKind;
+  total: number;
+  districtId: number;
+  description: string;
+  photos: Array<{ id: number }>;
+  distanceKm: number | null;
+  createdAt: string;
+};
+
+export type MasterOrderSummary = {
+  id: number;
+  serviceKey: string;
+  category: CategorySlug;
+  status: OrderStatus;
+  urgent: boolean;
+  timeSlot: TimeSlot;
+  total: number;
+  districtId: number;
+  createdAt: string;
+};
+
+export type MasterOrder = MasterOrderSummary & {
+  priceKind: PriceKind;
+  baseAmount: number;
+  surcharge: number;
+  description: string;
+  addressText: string;
+  latitude: number | null;
+  longitude: number | null;
+  customer: { fullName: string; phone: string };
+  photos: Array<{ id: number }>;
+  events: Array<{ status: OrderStatus; createdAt: string }>;
+  etaMinutes: number | null;
+  etaSetAt: string | null;
+  materialsAmount: number | null;
+  masterNote: string | null;
+};
+
+export type Position = { latitude: number; longitude: number };
+
+export type FinishInput = { note?: string; materialsAmount?: number };
+
+export type MasterAction =
+  | { action: 'on-the-way'; body: { etaMinutes: number } }
+  | { action: 'start' }
+  | { action: 'finish'; body: FinishInput }
+  | { action: 'release'; body: { reason: string } };

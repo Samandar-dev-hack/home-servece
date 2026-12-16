@@ -21,6 +21,18 @@ function mockMe(me: SessionUser | null) {
     if (url === '/api/auth/me') {
       return me ? json(200, { user: me }) : json(401, { code: 'UNAUTHORIZED', message: 'Kirish kerak' });
     }
+    if (url === '/api/master/profile' && me?.role === 'MASTER') {
+      return json(200, {
+        profile: {
+          status: me.masterStatus,
+          categories: ['elektr'],
+          districtIds: [],
+          about: '',
+          documents: [{ id: 1 }],
+          appliedAt: '2026-12-16T08:00:00.000Z',
+        },
+      });
+    }
     return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
   });
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import authErrorsSource from '../../../api/src/auth/auth.errors.ts?raw';
 import httpErrorsSource from '../../../api/src/common/http-errors.ts?raw';
 import errorFilterSource from '../../../api/src/error.filter.ts?raw';
+import masterErrorsSource from '../../../api/src/master/master.errors.ts?raw';
 import orderErrorsSource from '../../../api/src/orders/order.errors.ts?raw';
 import { en } from '../i18n/en';
 import { ru } from '../i18n/ru';
@@ -13,7 +14,13 @@ function serverMessages(): Record<string, string> {
   const messages: Record<string, string> = {};
   const errorTable = /(\w+): \{ status: \d+, message: ("[^"]*"|'[^']*') \}/g;
   const constant = /\{ code: '(\w+)', message: ('[^']*'|"[^"]*") \}/g;
-  for (const source of [authErrorsSource, httpErrorsSource, errorFilterSource, orderErrorsSource]) {
+  for (const source of [
+    authErrorsSource,
+    httpErrorsSource,
+    errorFilterSource,
+    orderErrorsSource,
+    masterErrorsSource,
+  ]) {
     for (const pattern of [errorTable, constant]) {
       for (const match of source.matchAll(pattern)) {
         messages[match[1]] = match[2].slice(1, -1);

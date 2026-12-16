@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import type { SessionUser } from '../auth/types';
-import { calls, catalog, json, mockApi, renderAt, stubFetch } from '../testing';
+import { calls, catalog, json, masterProfile, mockApi, renderAt, stubFetch } from '../testing';
 
 let fetchMock: Mock;
 
@@ -116,7 +116,9 @@ describe('customer categories', () => {
     let fail = true;
     mockApi(fetchMock, {
       'GET /catalog': () =>
-        fail ? json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' }) : json(200, { services: catalog }),
+        fail
+          ? json(500, { code: 'INTERNAL', message: 'Serverda xato yuz berdi' })
+          : json(200, { services: catalog }),
     });
     renderAt('/mijoz/xizmat/santexnika');
     expect(await screen.findByRole('alert')).toHaveTextContent('Serverda xato yuz berdi');
@@ -132,9 +134,13 @@ describe('customer categories', () => {
   });
 
   it('sends a master who opens a category page to /usta', async () => {
-    mockApi(fetchMock, {}, master);
+    mockApi(
+      fetchMock,
+      { 'GET /master/profile': { profile: masterProfile() }, 'GET /master/orders/available': { orders: [] } },
+      master,
+    );
     const router = renderAt('/mijoz/xizmat/elektr');
-    expect(await screen.findByText(/Siz tasdiqlangansiz/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Yangi buyurtmalar', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/usta');
   });
 });

@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
@@ -11,10 +10,12 @@ import { FormError } from '../components/FormError';
 import { CheckIcon, CloseIcon, MapIcon, PhoneIcon, TruckIcon, WarningIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
+import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
+import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate, formatTime, initialsOf, mapLink } from '../orders/format';
-import { useCancelOrder, useOrder } from '../orders/hooks';
+import { useCancelOrder, useConfirmOrder, useOrder } from '../orders/hooks';
 import type { OrderDetail, OrderStatus } from '../orders/types';
 
 const flow: OrderStatus[] = [
@@ -26,9 +27,6 @@ const flow: OrderStatus[] = [
   'DONE_BY_MASTER',
   'CONFIRMED',
 ];
-
-const MIN_REASON = 3;
-const MAX_REASON = 300;
 
 type Step = { status: OrderStatus; state: 'done' | 'now' | 'next' | 'cancelled'; time: string };
 
@@ -185,14 +183,6 @@ function MasterCard({ order }: { order: OrderDetail }) {
   );
 }
 
-function focusables(root: HTMLElement): HTMLElement[] {
-  return Array.from(
-    root.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), textarea:not([disabled]), a[href], input:not([disabled])',
-    ),
-  );
-}
-
 function CancelDialog({
   orderId,
   onClose,
@@ -203,125 +193,37 @@ function CancelDialog({
   onDone: () => void;
 }) {
   const t = useT();
-  const ids = useId();
   const cancel = useCancelOrder(orderId);
-  const [reason, setReason] = useState('');
-  const [tooShort, setTooShort] = useState(false);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  return (
+    <ReasonDialog
+      title={t.orders.cancelTitle}
+      label={t.orders.cancelReason}
+      confirmLabel={t.orders.cancelConfirm}
+      closeLabel={t.orders.cancelClose}
+      requiredText={t.errors.CANCEL_REASON_REQUIRED}
+      pending={cancel.isPending}
+      error={cancel.error}
+      onSubmit={(reason) => cancel.mutate(reason, { onSuccess: onDone })}
+      onClose={onClose}
+    />
+  );
+}
 
-  useEffect(() => {
-    reasonRef.current?.focus();
-  }, []);
-
-  const close = () => {
-    if (!cancel.isPending) {
-      onClose();
-    }
-  };
-
-  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      close();
-      return;
-    }
-    if (event.key !== 'Tab' || !dialogRef.current) {
-      return;
-    }
-    const items = focusables(dialogRef.current);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first?.focus();
-    }
-  };
-
-  const submit = () => {
-    if (cancel.isPending) {
-      return;
-    }
-    const text = reason.trim();
-    if (text.length < MIN_REASON) {
-      setTooShort(true);
-      reasonRef.current?.focus();
-      return;
-    }
-    setTooShort(false);
-    cancel.mutate(text, { onSuccess: onDone });
-  };
-
-  const message = tooShort
-    ? t.errors.CANCEL_REASON_REQUIRED
-    : cancel.error
-      ? errorText(cancel.error, t)
-      : undefined;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-[#0b1b3f]/45 p-3 font-sans text-ink"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          close();
-        }
-      }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${ids}-title`}
-        onKeyDown={onKeyDown}
-        className="rise box-border flex w-full max-w-[420px] flex-col gap-4 rounded-[26px] border border-line bg-surface p-5 shadow-2xl"
+function ConfirmWork({ orderId, onDone }: { orderId: number; onDone: () => void }) {
+  const t = useT();
+  const confirm = useConfirmOrder(orderId);
+  return (
+    <div className="flex flex-col gap-2">
+      <FormError message={confirm.error ? errorText(confirm.error, t) : undefined} />
+      <Button
+        variant="primary"
+        busy={confirm.isPending}
+        disabled={confirm.isPending}
+        onClick={() => confirm.mutate(undefined, { onSuccess: onDone })}
       >
-        <h2 id={`${ids}-title`} className="m-0 font-display text-xl leading-snug font-semibold">
-          {t.orders.cancelTitle}
-        </h2>
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={`${ids}-reason`}
-            className="text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase"
-          >
-            {t.orders.cancelReason}
-          </label>
-          <textarea
-            ref={reasonRef}
-            id={`${ids}-reason`}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            rows={3}
-            maxLength={MAX_REASON}
-            aria-invalid={tooShort || undefined}
-            className="box-border w-full resize-none rounded-[14px] border border-line bg-surface px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
-          />
-        </div>
-        <FormError message={message} />
-        <div className="grid grid-cols-2 gap-3">
-          <Button variant="outline" onClick={close} disabled={cancel.isPending}>
-            {t.orders.cancelClose}
-          </Button>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={cancel.isPending}
-            className="press box-border flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-0 bg-[#dc2626] px-4 text-base font-semibold text-white disabled:opacity-70"
-          >
-            {cancel.isPending && (
-              <span
-                aria-hidden="true"
-                className="size-[18px] shrink-0 animate-spin rounded-full border-[2.5px] border-current border-t-transparent"
-              />
-            )}
-            {t.orders.cancelConfirm}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+        {t.orders.confirm}
+      </Button>
+    </div>
   );
 }
 
@@ -336,6 +238,7 @@ export default function OrderStatusPage() {
   const location = useLocation();
   const arrival = location.state as ArrivalState;
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const back = <BackLink to="/mijoz/buyurtmalar">{t.orders.title}</BackLink>;
@@ -437,6 +340,25 @@ export default function OrderStatusPage() {
           {t.orders.cancelledReason(data.cancelReason)}
         </p>
       )}
+
+      <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+      {data.canConfirm && (
+        <ConfirmWork
+          orderId={data.id}
+          onDone={() => {
+            setConfirmed(true);
+            headingRef.current?.focus();
+          }}
+        />
+      )}
+      <div role="status">
+        {confirmed && (
+          <p className="pop m-0 flex items-center gap-2 rounded-[18px] bg-ok/12 p-3.5 text-base font-semibold text-ok">
+            <CheckIcon size={18} />
+            {t.orders.confirmedThanks}
+          </p>
+        )}
+      </div>
 
       <Timeline order={data} />
       <MasterCard order={data} />

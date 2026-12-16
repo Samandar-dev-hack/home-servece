@@ -1,11 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../api/client';
+import { Link } from 'react-router';
+import { useAdminOverview } from '../admin/hooks';
 import { errorText } from '../api/errors';
 import { AppHeader } from '../components/AppHeader';
 import { Button } from '../components/Button';
+import { Chevron } from '../components/icons';
 import { useT } from '../i18n/LanguageProvider';
-
-type Overview = { customers: number; masters: number; pendingMasters: number };
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -18,11 +17,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 export default function AdminHome() {
   const t = useT();
-  const overview = useQuery({
-    queryKey: ['admin-overview'],
-    retry: false,
-    queryFn: () => api<Overview>('/admin/overview'),
-  });
+  const overview = useAdminOverview();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 bg-ground px-5 py-5 font-sans text-ink">
@@ -47,6 +42,20 @@ export default function AdminHome() {
           <Stat label={t.admin.pendingMasters} value={overview.data.pendingMasters} />
         </div>
       )}
+      <Link
+        to="/admin/ustalar"
+        className="press box-border flex min-h-16 items-center gap-3 rounded-[18px] bg-gradient-to-br from-[#2f66ff] to-[#1240d6] px-4 py-3 text-on-brand no-underline shadow-[0_18px_34px_-16px_rgb(26_86_255/0.9)]"
+      >
+        <span className="min-w-0 flex-1 font-display text-lg leading-snug font-semibold">
+          {t.admin.mastersLink}
+        </span>
+        {overview.data && overview.data.pendingMasters > 0 && (
+          <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-accent px-2.5 text-base font-bold text-on-accent tabular-nums">
+            {overview.data.pendingMasters}
+          </span>
+        )}
+        <Chevron />
+      </Link>
     </main>
   );
 }

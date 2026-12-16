@@ -8,6 +8,8 @@ type Tab = {
   icon: ReactNode;
 };
 
+type TabItem = { to: string; label: string; icon: ReactNode; active: boolean };
+
 const iconProps = {
   viewBox: '0 0 24 24',
   width: 24,
@@ -63,36 +65,85 @@ function activeTab(pathname: string): Tab['key'] {
   return 'home';
 }
 
+function masterTab(pathname: string): Tab['key'] {
+  if (pathname.startsWith('/usta/buyurtmalar')) {
+    return 'orders';
+  }
+  if (pathname.startsWith('/usta/profil')) {
+    return 'profile';
+  }
+  return 'home';
+}
+
+function TabNav({ label, items }: { label: string; items: TabItem[] }) {
+  return (
+    <nav
+      aria-label={label}
+      className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))] font-sans"
+    >
+      <ul className="glass m-0 mx-auto box-border flex max-w-[420px] list-none gap-1 rounded-[24px] p-1.5">
+        {items.map((item) => (
+          <li key={item.to} className="flex-1">
+            <Link
+              to={item.to}
+              aria-current={item.active ? 'page' : undefined}
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-center text-xs leading-tight font-semibold no-underline transition-colors duration-300 ${
+                item.active
+                  ? 'bg-brand text-on-brand shadow-[0_10px_22px_-12px_rgb(26_86_255/0.9)]'
+                  : 'text-muted'
+              }`}
+            >
+              {item.icon}
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function TabBar() {
   const t = useT();
   const { pathname } = useLocation();
   const current = activeTab(pathname);
   return (
-    <nav
-      aria-label={t.nav.label}
-      className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))] font-sans"
-    >
-      <ul className="glass m-0 mx-auto box-border flex max-w-[420px] list-none gap-1 rounded-[24px] p-1.5">
-        {tabs.map((tab) => {
-          const active = tab.key === current;
-          return (
-            <li key={tab.key} className="flex-1">
-              <Link
-                to={tab.to}
-                aria-current={active ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-semibold no-underline transition-colors duration-300 ${
-                  active
-                    ? 'bg-brand text-on-brand shadow-[0_10px_22px_-12px_rgb(26_86_255/0.9)]'
-                    : 'text-muted'
-                }`}
-              >
-                {tab.icon}
-                {t.nav[tab.key]}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <TabNav
+      label={t.nav.label}
+      items={tabs.map((tab) => ({
+        to: tab.to,
+        label: t.nav[tab.key],
+        icon: tab.icon,
+        active: tab.key === current,
+      }))}
+    />
+  );
+}
+
+const masterPaths: Record<Tab['key'], string> = {
+  home: '/usta',
+  orders: '/usta/buyurtmalar',
+  profile: '/usta/profil',
+};
+
+export function MasterTabBar() {
+  const t = useT();
+  const { pathname } = useLocation();
+  const current = masterTab(pathname);
+  const labels: Record<Tab['key'], string> = {
+    home: t.master.nav.available,
+    orders: t.master.nav.orders,
+    profile: t.master.nav.profile,
+  };
+  return (
+    <TabNav
+      label={t.master.nav.label}
+      items={tabs.map((tab) => ({
+        to: masterPaths[tab.key],
+        label: labels[tab.key],
+        icon: tab.icon,
+        active: tab.key === current,
+      }))}
+    />
   );
 }

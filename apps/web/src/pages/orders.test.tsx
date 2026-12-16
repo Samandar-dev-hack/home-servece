@@ -239,3 +239,67 @@ describe('order status page', () => {
     );
   });
 });
+
+describe('confirming the finished work', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('shows the materials and the note of the master and confirms the work', async () => {
+    const done = orderDetail({
+      status: 'DONE_BY_MASTER',
+      events: events('NEW', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER'),
+      master: { fullName: 'Jasur Karimov', phone: '+998901112233' },
+      canCancel: false,
+      canConfirm: true,
+      materialsAmount: 25000,
+      masterNote: 'Rozetka almashtirildi',
+    });
+    mockApi(fetchMock, {
+      'GET /orders/9': { order: done },
+      'POST /orders/9/confirm': () =>
+        json(200, {
+          order: {
+            ...done,
+            status: 'CONFIRMED',
+            canConfirm: false,
+            events: [...done.events, { status: 'CONFIRMED', createdAt: '2026-12-16T11:00:00.000Z' }],
+          },
+        }),
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    expect((await screen.findByText(/Material: /)).textContent?.replace(/ /g, ' ')).toBe(
+      "Material: 25 000 so'm",
+    );
+    expect(screen.getByText('Rozetka almashtirildi')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ish bajarildi — tasdiqlayman' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Ish bajarildi — tasdiqlayman' })).not.toBeInTheDocument(),
+    );
+    expect(calls(fetchMock, 'POST', '/orders/9/confirm')).toHaveLength(1);
+    expect(screen.getByText('Rahmat! Ish tasdiqlandi')).toBeInTheDocument();
+  });
+
+  it('has no confirm button before the master finishes', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': { order: orderDetail({ status: 'IN_PROGRESS', canCancel: false }) },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
+    expect(screen.queryByRole('button', { name: 'Ish bajarildi — tasdiqlayman' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Material: /)).not.toBeInTheDocument();
+  });
+
+  it('shows the error when confirming fails', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': {
+        order: orderDetail({ status: 'DONE_BY_MASTER', canCancel: false, canConfirm: true }),
+      },
+      'POST /orders/9/confirm': () =>
+        json(409, { code: 'ORDER_WRONG_STATUS', message: "Buyurtma holati o'zgargan. Sahifani yangilang" }),
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    await user.click(await screen.findByRole('button', { name: 'Ish bajarildi — tasdiqlayman' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Buyurtma holati o'zgargan");
+  });
+});

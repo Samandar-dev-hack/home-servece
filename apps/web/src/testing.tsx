@@ -3,7 +3,9 @@ import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi, type Mock } from 'vitest';
 import type { SessionUser } from './auth/types';
+import type { AdminMaster } from './admin/hooks';
 import type { CatalogService, District } from './catalog/hooks';
+import type { AvailableOrder, MasterOrder, MasterProfile } from './master/types';
 import type { OrderDetail } from './orders/types';
 import { appRoutes } from './routes';
 
@@ -19,6 +21,22 @@ export const customer: SessionUser = {
   phone: '+998901234567',
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
+  masterStatus: null,
+};
+
+export const masterUser: SessionUser = {
+  id: 2,
+  phone: '+998901112233',
+  fullName: 'Jasur Karimov',
+  role: 'MASTER',
+  masterStatus: 'APPROVED',
+};
+
+export const adminUser: SessionUser = {
+  id: 9,
+  phone: '+998900000000',
+  fullName: 'Admin',
+  role: 'ADMIN',
   masterStatus: null,
 };
 
@@ -67,8 +85,88 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     etaSetAt: null,
     cancelReason: null,
     canCancel: true,
+    canConfirm: false,
+    materialsAmount: null,
+    masterNote: null,
     latitude: null,
     longitude: null,
+    ...overrides,
+  };
+}
+
+export function masterProfile(overrides: Partial<MasterProfile> = {}): MasterProfile {
+  return {
+    status: 'APPROVED',
+    categories: ['elektr'],
+    districtIds: [2],
+    about: '10 yillik tajriba',
+    documents: [{ id: 1 }],
+    appliedAt: '2026-12-16T08:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function availableOrder(overrides: Partial<AvailableOrder> = {}): AvailableOrder {
+  return {
+    id: 9,
+    serviceKey: 'elektrSocket',
+    category: 'elektr',
+    urgent: false,
+    timeSlot: 'TODAY',
+    priceKind: 'FIXED',
+    total: 60000,
+    districtId: 2,
+    description: 'Rozetka uchqun chiqaryapti',
+    photos: [],
+    distanceKm: 3.2,
+    createdAt: '2026-12-16T09:05:00.000Z',
+    ...overrides,
+  };
+}
+
+export function masterOrder(overrides: Partial<MasterOrder> = {}): MasterOrder {
+  return {
+    id: 9,
+    serviceKey: 'elektrSocket',
+    category: 'elektr',
+    status: 'ACCEPTED',
+    urgent: false,
+    timeSlot: 'TODAY',
+    total: 60000,
+    districtId: 2,
+    createdAt: '2026-12-16T09:05:00.000Z',
+    priceKind: 'FIXED',
+    baseAmount: 60000,
+    surcharge: 0,
+    description: 'Rozetka uchqun chiqaryapti',
+    addressText: 'Bunyodkor 12, 5-xonadon',
+    latitude: 41.3385,
+    longitude: 69.2853,
+    customer: { fullName: 'Ali Valiyev', phone: '+998901234567' },
+    photos: [],
+    events: [
+      { status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z' },
+      { status: 'ACCEPTED', createdAt: '2026-12-16T09:10:00.000Z' },
+    ],
+    etaMinutes: null,
+    etaSetAt: null,
+    materialsAmount: null,
+    masterNote: null,
+    ...overrides,
+  };
+}
+
+export function adminMaster(overrides: Partial<AdminMaster> = {}): AdminMaster {
+  return {
+    userId: 2,
+    fullName: 'Jasur Karimov',
+    phone: '+998901112233',
+    status: 'PENDING',
+    categories: ['elektr', 'santexnika'],
+    districtIds: [2, 12],
+    about: '10 yillik tajriba',
+    documents: [{ id: 5 }, { id: 6 }],
+    appliedAt: '2026-12-16T08:00:00.000Z',
     ...overrides,
   };
 }

@@ -2,7 +2,32 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
-import { TabBar } from './TabBar';
+import { MasterTabBar, TabBar } from './TabBar';
+
+export function Screen({
+  children,
+  bar,
+  headerLogout = true,
+}: {
+  children: ReactNode;
+  bar?: ReactNode;
+  headerLogout?: boolean;
+}) {
+  return (
+    <>
+      <Backdrop />
+      <main
+        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-5 font-sans text-ink ${
+          bar ? 'pb-32' : 'pb-8'
+        }`}
+      >
+        <AppHeader withLogout={headerLogout} />
+        {children}
+      </main>
+      {bar}
+    </>
+  );
+}
 
 export function CustomerScreen({
   children,
@@ -14,18 +39,23 @@ export function CustomerScreen({
   headerLogout?: boolean;
 }) {
   return (
-    <>
-      <Backdrop />
-      <main
-        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-5 font-sans text-ink ${
-          tabs ? 'pb-32' : 'pb-8'
-        }`}
-      >
-        <AppHeader withLogout={headerLogout} />
-        {children}
-      </main>
-      {tabs && <TabBar />}
-    </>
+    <Screen bar={tabs ? <TabBar /> : undefined} headerLogout={headerLogout}>
+      {children}
+    </Screen>
+  );
+}
+
+export function MasterScreen({
+  children,
+  headerLogout = true,
+}: {
+  children: ReactNode;
+  headerLogout?: boolean;
+}) {
+  return (
+    <Screen bar={<MasterTabBar />} headerLogout={headerLogout}>
+      {children}
+    </Screen>
   );
 }
 

@@ -1,11 +1,18 @@
 import { Outlet, type RouteObject } from 'react-router';
 import { AppProviders } from './AppProviders';
 import { HomeRedirect, RedirectIfLoggedIn, RequireRole, RequireSession } from './auth/RequireRole';
+import { MasterLocationProvider } from './master/location';
 import AdminHome from './pages/AdminHome';
+import AdminMastersPage from './pages/AdminMastersPage';
 import CategoryPage from './pages/CategoryPage';
 import CustomerHome from './pages/CustomerHome';
 import Login from './pages/Login';
-import MasterHome from './pages/MasterHome';
+import MasterApplicationPage from './pages/MasterApplicationPage';
+import MasterAvailableOrderPage from './pages/MasterAvailableOrderPage';
+import MasterHome, { RequireApproved } from './pages/MasterHome';
+import MasterOrderPage from './pages/MasterOrderPage';
+import MasterOrdersPage from './pages/MasterOrdersPage';
+import MasterProfilePage from './pages/MasterProfilePage';
 import NotFound from './pages/NotFound';
 import OrderPage from './pages/OrderPage';
 import OrdersPage from './pages/OrdersPage';
@@ -108,15 +115,40 @@ export const appRoutes: RouteObject[] = [
         path: '/usta',
         element: (
           <RequireRole role="MASTER">
-            <MasterHome />
+            <MasterLocationProvider>
+              <Outlet />
+            </MasterLocationProvider>
           </RequireRole>
         ),
+        children: [
+          { index: true, element: <MasterHome /> },
+          { path: 'ariza', element: <MasterApplicationPage /> },
+          {
+            path: 'yangi/:id',
+            element: (
+              <RequireApproved>
+                <MasterAvailableOrderPage />
+              </RequireApproved>
+            ),
+          },
+          { path: 'buyurtmalar', element: <MasterOrdersPage /> },
+          { path: 'buyurtmalar/:id', element: <MasterOrderPage /> },
+          { path: 'profil', element: <MasterProfilePage /> },
+        ],
       },
       {
         path: '/admin',
         element: (
           <RequireRole role="ADMIN">
             <AdminHome />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/ustalar',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminMastersPage />
           </RequireRole>
         ),
       },

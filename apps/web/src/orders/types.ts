@@ -68,6 +68,9 @@ export type OrderDetail = OrderSummary & {
   etaSetAt: string | null;
   cancelReason: string | null;
   canCancel: boolean;
+  canConfirm: boolean;
+  materialsAmount: number | null;
+  masterNote: string | null;
   latitude: number | null;
   longitude: number | null;
 };

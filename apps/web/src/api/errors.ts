@@ -31,6 +31,16 @@ export const errorCodes = [
   'PHOTO_LIMIT',
   'PHOTO_LOCKED',
   'GEO_UNAVAILABLE',
+  'MASTER_NOT_APPROVED',
+  'ORDER_TAKEN',
+  'MASTER_BUSY',
+  'ORDER_WRONG_STATUS',
+  'CATEGORY_INVALID',
+  'DISTRICTS_INVALID',
+  'ETA_INVALID',
+  'RELEASE_REASON_REQUIRED',
+  'DOCUMENT_LIMIT',
+  'MATERIALS_INVALID',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];
