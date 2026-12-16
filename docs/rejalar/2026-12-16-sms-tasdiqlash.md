@@ -1,5 +1,7 @@
 # Telefon raqamni SMS kod bilan tasdiqlash — ish rejasi
 
+> **Amal qilmaydi (2026-12-16):** Samandar qarori bilan SMS o'rniga email kod — `2026-12-16-email-kirish.md`.
+
 > Samandar tasdiqladi; SMS xizmati — **Eskiz.uz** (Samandar qarori). Eskiz hisobi va kaliti Samandar tomonidan ochiladi;
 > ungacha kod faqat kompyuterdagi server oynasida ko'rinadi (sinov uchun).
 > **Holat: tayyor (2026-12-16, `d24f99c`).** Tekshiruvdan keyin qo'shilgan: ro'yxatdan o'tish uni boshlagan

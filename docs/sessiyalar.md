@@ -6,7 +6,9 @@
 
 - SMS kod bilan tasdiqlash qurildi (server + sayt, tekshirildi, brauzerda sinaldi) — `b646063`, `d24f99c`.
 - Kirish kartasi ekran o'rtasiga tushirildi — `83631a0`.
-- Samandar qarori: SMS o'rniga email bilan kirish — reja `ab52310`; server qismi yozilmoqda.
+- Samandar qarori: SMS o'rniga email bilan kirish — reja `ab52310`; server `1584111`, `fc63621`; sayt `a81bb1e`.
+  Ikkalasi tekshirildi, brauzerda ro'yxatdan o'tish sinaldi. Lokal bazadagi eski hisoblar o'chdi, demo hisoblar email
+  bilan qayta yaratildi. Testlar: server 186, sayt 147.
 - Kompyuter qayta yonganda git'dagi `refs/remotes/origin/main` buzilgan edi — o'chirib, qayta `fetch` qilindi.
 - Loyiha holati fayli (`docs/holat.md`) va shu jurnal boshlandi: keyingi sessiyalar kodni boshidan o'qimasdan shu
   fayldan boshlaydi.

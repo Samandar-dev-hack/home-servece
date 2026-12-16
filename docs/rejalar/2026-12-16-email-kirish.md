@@ -3,6 +3,7 @@
 > Sana: 2026-12-16. **Samandar qarori:** SMS kod olib tashlanadi; ro'yxatdan o'tish email kod bilan tasdiqlanadi,
 > kirish telefon o'rniga **email va parol** bilan bo'ladi. Claude tavsiyasi (telefon + SMS) ko'rib chiqilib,
 > rad etildi. Oldingi reja: `2026-12-16-sms-tasdiqlash.md` (endi amal qilmaydi; tarix uchun qoladi).
+> **Holat: tayyor (2026-12-16; server `1584111`, `fc63621`, sayt `a81bb1e`).** Ishga tushirishdan oldingi ishlar — `docs/holat.md`.
 
 ## Qarorlar
 
