@@ -62,6 +62,12 @@ export const uz = {
       santexnikaOther: 'Boshqa muammo',
     },
   },
+  welcome: {
+    hello: (name: string) => `Salom, ${name}!`,
+    staff: 'Xush kelibsiz! Hammasi tayyor.',
+    continue: 'Davom etish',
+    home: 'Bosh sahifa',
+  },
   master: {
     pending: 'Hujjatlaringiz tekshirilmoqda. Admin tasdiqlagach, buyurtma ola boshlaysiz.',
     approved: "Siz tasdiqlangansiz. Buyurtmalar shu yerda ko'rinadi.",

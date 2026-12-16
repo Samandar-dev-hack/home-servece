@@ -7,6 +7,7 @@ import { useT } from '../i18n/LanguageProvider';
 import { useMe } from './hooks';
 import { homePathFor } from './home-path';
 import type { Role } from './types';
+import { welcomePending } from './welcome';
 
 type Me = ReturnType<typeof useMe>;
 
@@ -48,6 +49,20 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
   return <>{children}</>;
 }
 
+export function RequireSession({ children }: { children: ReactNode }) {
+  const me = useMe();
+  if (me.isPending) {
+    return <Loading />;
+  }
+  if (me.isError && !me.data) {
+    return <SessionError me={me} />;
+  }
+  if (!me.data) {
+    return <Navigate to="/kirish" replace />;
+  }
+  return <>{children}</>;
+}
+
 export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
   const me = useMe();
   if (me.isPending) {
@@ -57,7 +72,7 @@ export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
     return <SessionError me={me} />;
   }
   if (me.data) {
-    return <Navigate to={homePathFor(me.data.role)} replace />;
+    return <Navigate to={welcomePending() ? '/salom' : homePathFor(me.data.role)} replace />;
   }
   return <>{children}</>;
 }

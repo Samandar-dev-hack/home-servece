@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,9 +17,7 @@ function json(status: number, body: unknown) {
 
 function mockMe(me: SessionUser) {
   fetchMock.mockImplementation(async (url: string) =>
-    url === '/api/auth/me'
-      ? json(200, { user: me })
-      : json(404, { code: 'NOT_FOUND', message: 'Topilmadi' }),
+    url === '/api/auth/me' ? json(200, { user: me }) : json(404, { code: 'NOT_FOUND', message: 'Topilmadi' }),
   );
 }
 
@@ -82,8 +80,11 @@ describe('customer categories', () => {
     renderAt('/mijoz');
     await user.click(await screen.findByRole('link', { name: /Santexnik/ }));
     expect(await screen.findByRole('heading', { name: 'Santexnik', level: 1 })).toBeInTheDocument();
-    const buttons = within(screen.getByRole('list')).getAllByRole('button');
-    expect(buttons.map((b) => b.textContent?.replace(/ /g, ' '))).toEqual(plumbingServices);
+    const texts = () =>
+      within(screen.getByRole('list'))
+        .getAllByRole('button')
+        .map((b) => b.textContent?.replace(/ /g, ' '));
+    await waitFor(() => expect(texts()).toEqual(plumbingServices));
     expect(screen.getByRole('link', { name: 'Orqaga' })).toHaveAttribute('href', '/mijoz');
   });
 
@@ -100,15 +101,20 @@ describe('customer categories', () => {
     mockMe(customer);
     renderAt('/mijoz/xizmat/elektr');
     expect(await screen.findByRole('heading', { name: 'Elektrik', level: 1 })).toBeInTheDocument();
-    const buttons = within(screen.getByRole('list')).getAllByRole('button');
-    expect(buttons.map((b) => b.textContent?.replace(/ /g, ' '))).toEqual([
-      "Rozetka yoki kalit almashtirish60 000 so'm",
-      "Chiroq yoki qandil o'rnatish100 000 so'm",
-      "Avtomatni tekshirish va almashtirish80 000 so'm",
-      "Sim ta'miri, qisqa tutashuv100 000 so'm",
-      "Yangi liniya tortish150 000 so'mdan",
-      "Boshqa muammoUsta ko'rib aytadi",
-    ]);
+    const texts = () =>
+      within(screen.getByRole('list'))
+        .getAllByRole('button')
+        .map((b) => b.textContent?.replace(/ /g, ' '));
+    await waitFor(() =>
+      expect(texts()).toEqual([
+        "Rozetka yoki kalit almashtirish60 000 so'm",
+        "Chiroq yoki qandil o'rnatish100 000 so'm",
+        "Avtomatni tekshirish va almashtirish80 000 so'm",
+        "Sim ta'miri, qisqa tutashuv100 000 so'm",
+        "Yangi liniya tortish150 000 so'mdan",
+        "Boshqa muammoUsta ko'rib aytadi",
+      ]),
+    );
     expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
   });
 

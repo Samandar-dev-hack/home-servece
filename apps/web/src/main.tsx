@@ -6,6 +6,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './app.css';
 import { PhoneFrameGate } from './components/PhoneShell';
+import { Splash } from './components/Splash';
 import { appRoutes } from './routes';
 
 const queryClient = new QueryClient();
@@ -15,6 +16,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <Splash />
     </QueryClientProvider>
   );
 }

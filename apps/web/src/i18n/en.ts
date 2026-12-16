@@ -64,6 +64,12 @@ export const en: Dictionary = {
       santexnikaOther: 'Something else',
     },
   },
+  welcome: {
+    hello: (name: string) => `Hi, ${name}!`,
+    staff: 'Welcome! Everything is ready.',
+    continue: 'Continue',
+    home: 'Home',
+  },
   master: {
     pending: 'Your documents are being checked. Once an admin approves you, you can start taking orders.',
     approved: "You're approved. Orders will appear here.",

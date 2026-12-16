@@ -1,6 +1,6 @@
 import { Outlet, type RouteObject } from 'react-router';
 import { AppProviders } from './AppProviders';
-import { HomeRedirect, RedirectIfLoggedIn, RequireRole } from './auth/RequireRole';
+import { HomeRedirect, RedirectIfLoggedIn, RequireRole, RequireSession } from './auth/RequireRole';
 import AdminHome from './pages/AdminHome';
 import CategoryPage from './pages/CategoryPage';
 import CustomerHome from './pages/CustomerHome';
@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import MasterHome from './pages/MasterHome';
 import NotFound from './pages/NotFound';
 import Register from './pages/Register';
+import Welcome from './pages/Welcome';
 
 export const appRoutes: RouteObject[] = [
   {
@@ -32,6 +33,14 @@ export const appRoutes: RouteObject[] = [
           <RedirectIfLoggedIn>
             <Register />
           </RedirectIfLoggedIn>
+        ),
+      },
+      {
+        path: '/salom',
+        element: (
+          <RequireSession>
+            <Welcome />
+          </RequireSession>
         ),
       },
       {

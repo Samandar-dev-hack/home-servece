@@ -2,11 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { errorText } from '../api/errors';
 import { useRegister, type RegisterInput } from '../auth/hooks';
-import { homePathFor } from '../auth/home-path';
+import { clearWelcome, markWelcome } from '../auth/welcome';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
+import { PasswordStrength } from '../components/PasswordStrength';
 import { useT } from '../i18n/LanguageProvider';
 
 type RegisterRole = RegisterInput['role'];
@@ -25,9 +26,10 @@ export default function Register() {
     if (register.isPending) {
       return;
     }
+    markWelcome();
     register.mutate(
       { phone, password, fullName, role },
-      { onSuccess: ({ user }) => navigate(homePathFor(user.role), { replace: true }) },
+      { onSuccess: () => navigate('/salom', { replace: true }), onError: clearWelcome },
     );
   }
 
@@ -46,7 +48,7 @@ export default function Register() {
           {roles.map((item) => (
             <label
               key={item.value}
-              className="box-border flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-[14px] border border-line bg-surface px-3 py-2 text-sm leading-tight font-semibold has-[:checked]:border-brand-ink has-[:checked]:bg-ground"
+              className="box-border flex min-h-12 min-w-0 cursor-pointer items-center gap-2 press rounded-[14px] border border-line bg-surface/75 px-3 py-2 text-sm leading-tight font-semibold has-[:checked]:border-brand-ink has-[:checked]:bg-ground"
             >
               <input
                 type="radio"
@@ -86,6 +88,7 @@ export default function Register() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+        <PasswordStrength password={password} />
         <FormError message={message} />
         <Button variant="primary" type="submit" disabled={register.isPending}>
           {t.register.submit}

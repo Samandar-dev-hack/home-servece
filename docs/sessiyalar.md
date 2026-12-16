@@ -4,6 +4,10 @@
 
 ## 2026-12-16
 
+- Samandar ikki video yubordi («Dashboard V22», «Glassy Login»): shu muhit bizning ko'k-sariq dizaynga moslab
+  qilindi — ochilish ekrani, oynasimon kartalar, 3D sharlar, `/salom` kutib olish sahifasi, parol chizig'i, harakatlar.
+  Brauzerda tun va kun rejimida tekshirildi. Topilgan xato tuzatildi: kirishdan keyin «kirish» sahifasining o'zi
+  bosh sahifaga burib yuborardi. Sayt testlari: 117.
 - Toshkent elektrik narxlari internetdan yig'ildi; Samandar taklifni tasdiqladi. Bo'lim sahifasida har xizmat yonida
   narx va «Material alohida» izohi (6 tilda). Keyin santexnik narxlari ham yig'ilib tasdiqlandi va qo'yildi.
   Sayt testlari: 112.

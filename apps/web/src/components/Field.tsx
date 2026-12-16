@@ -20,7 +20,7 @@ export function Field({ label, hint, describedBy, ...input }: Props) {
       <input
         id={id}
         aria-describedby={description || undefined}
-        className="box-border h-12 w-full rounded-[14px] border border-line bg-surface px-4 text-base text-ink outline-none placeholder:text-muted focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+        className="box-border h-12 w-full rounded-[14px] border border-line bg-surface/75 px-4 transition-shadow text-base text-ink outline-none placeholder:text-muted focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
         {...input}
       />
       {hint ? (

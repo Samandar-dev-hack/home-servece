@@ -23,7 +23,7 @@ function renderPage() {
         <MemoryRouter initialEntries={['/kirish']}>
           <Routes>
             <Route path="/kirish" element={<Login />} />
-            <Route path="/" element={<p>Bosh sahifa</p>} />
+            <Route path="/salom" element={<p>Salom sahifasi</p>} />
           </Routes>
         </MemoryRouter>
       </AppProviders>
@@ -47,9 +47,7 @@ describe('Login', () => {
   });
 
   it('sends the typed phone and password and shows the dictionary text on failure', async () => {
-    fetchMock.mockResolvedValueOnce(
-      json(401, { code: 'BAD_CREDENTIALS', message: 'Boshqa server matni' }),
-    );
+    fetchMock.mockResolvedValueOnce(json(401, { code: 'BAD_CREDENTIALS', message: 'Boshqa server matni' }));
     renderPage();
     await fillAndSubmit();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -77,7 +75,7 @@ describe('Login', () => {
     );
     const { queryClient } = renderPage();
     await fillAndSubmit();
-    expect(await screen.findByText('Bosh sahifa')).toBeInTheDocument();
+    expect(await screen.findByText('Salom sahifasi')).toBeInTheDocument();
     expect(queryClient.getQueryData(['me'])).toMatchObject({ phone: '+998901234567' });
   });
 
@@ -107,9 +105,7 @@ describe('Login', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     renderPage();
     await fillAndSubmit();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Internet yo'q. Ulanib, qayta urinib ko'ring",
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent("Internet yo'q. Ulanib, qayta urinib ko'ring");
   });
 
   it('links to the registration page and nowhere else', () => {

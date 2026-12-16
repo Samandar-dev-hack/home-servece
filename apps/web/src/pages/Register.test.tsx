@@ -26,8 +26,7 @@ function renderPage() {
         <MemoryRouter initialEntries={['/royxatdan-otish']}>
           <Routes>
             <Route path="/royxatdan-otish" element={<Register />} />
-            <Route path="/mijoz" element={<p>Mijoz sahifasi</p>} />
-            <Route path="/usta" element={<p>Usta sahifasi</p>} />
+            <Route path="/salom" element={<p>Salom sahifasi</p>} />
           </Routes>
         </MemoryRouter>
       </AppProviders>
@@ -62,7 +61,7 @@ describe('Register', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('opens the account in one step and lands a customer on the customer home', async () => {
+  it('opens the account in one step and greets the customer on the welcome page', async () => {
     fetchMock.mockResolvedValueOnce(createdUser('CUSTOMER'));
     const { queryClient } = renderPage();
     expect(screen.getByLabelText('Men mijozman')).toBeChecked();
@@ -81,7 +80,7 @@ describe('Register', () => {
         }),
       }),
     );
-    expect(await screen.findByText('Mijoz sahifasi')).toBeInTheDocument();
+    expect(await screen.findByText('Salom sahifasi')).toBeInTheDocument();
     expect(queryClient.getQueryData(['me'])).toMatchObject({
       role: 'CUSTOMER',
       fullName: 'Ali Valiyev',
@@ -89,7 +88,7 @@ describe('Register', () => {
     });
   });
 
-  it('sends role MASTER when "Men ustaman" is chosen and lands on the master home', async () => {
+  it('sends role MASTER when "Men ustaman" is chosen and greets the master too', async () => {
     fetchMock.mockResolvedValueOnce(createdUser('MASTER'));
     renderPage();
     await user.click(screen.getByLabelText('Men ustaman'));
@@ -97,13 +96,11 @@ describe('Register', () => {
     await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(body.role).toBe('MASTER');
-    expect(await screen.findByText('Usta sahifasi')).toBeInTheDocument();
+    expect(await screen.findByText('Salom sahifasi')).toBeInTheDocument();
   });
 
   it('shows that the phone is taken and keeps what was typed', async () => {
-    fetchMock.mockResolvedValueOnce(
-      json(409, { code: 'PHONE_TAKEN', message: 'Boshqa server matni' }),
-    );
+    fetchMock.mockResolvedValueOnce(json(409, { code: 'PHONE_TAKEN', message: 'Boshqa server matni' }));
     renderPage();
     await fillForm();
     await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
@@ -164,9 +161,6 @@ describe('Register', () => {
 
   it('links back to the login page', () => {
     renderPage();
-    expect(screen.getByRole('link', { name: 'Hisobim bor, kirish' })).toHaveAttribute(
-      'href',
-      '/kirish',
-    );
+    expect(screen.getByRole('link', { name: 'Hisobim bor, kirish' })).toHaveAttribute('href', '/kirish');
   });
 });

@@ -206,6 +206,7 @@ describe('role routing', () => {
     await user.type(screen.getByLabelText('Telefon raqam'), '90 000 00 00');
     await user.type(screen.getByLabelText('Parol'), 'parol-12345');
     await user.click(screen.getByRole('button', { name: 'Kirish' }));
+    await user.click(await screen.findByRole('link', { name: 'Davom etish' }));
     expect(await screen.findByText('Yuklanmoqda…')).toBeInTheDocument();
     expect(screen.queryByText('37')).not.toBeInTheDocument();
   });

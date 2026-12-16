@@ -6,7 +6,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const styles = {
-  primary: 'border-0 bg-accent text-on-accent',
+  primary: 'border-0 bg-accent text-on-accent shadow-[0_10px_24px_-12px_rgb(199_154_0/0.8)]',
   outline: 'border-[1.5px] border-brand-ink bg-surface text-brand-ink',
 };
 
@@ -19,7 +19,7 @@ export function Button({ variant, surface = 'ground', className = '', type = 'bu
   return (
     <button
       type={type}
-      className={`box-border flex h-12 w-full items-center justify-center rounded-[14px] px-5 text-base font-semibold disabled:cursor-not-allowed ${disabledStyles[surface]} ${styles[variant]} ${className}`}
+      className={`press box-border flex h-12 w-full items-center justify-center rounded-[14px] px-5 text-base font-semibold disabled:cursor-not-allowed ${disabledStyles[surface]} ${styles[variant]} ${className}`}
       {...rest}
     />
   );

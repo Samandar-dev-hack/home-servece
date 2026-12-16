@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { errorText } from '../api/errors';
 import { useLogin } from '../auth/hooks';
+import { clearWelcome, markWelcome } from '../auth/welcome';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
@@ -20,7 +21,11 @@ export default function Login() {
     if (login.isPending) {
       return;
     }
-    login.mutate({ phone, password }, { onSuccess: () => navigate('/') });
+    markWelcome();
+    login.mutate(
+      { phone, password },
+      { onSuccess: () => navigate('/salom', { replace: true }), onError: clearWelcome },
+    );
   }
 
   const message = login.error ? errorText(login.error, t) : undefined;
