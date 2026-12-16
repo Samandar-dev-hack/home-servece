@@ -10,6 +10,7 @@ import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import { useMasterProfile } from '../master/hooks';
 import { formatPhone, initialsOf } from '../orders/format';
+import { AccentPicker } from '../components/AccentPicker';
 
 const statusTones = {
   PENDING: 'bg-brand-tint text-brand-ink',
@@ -33,7 +34,7 @@ export default function MasterProfilePage() {
 
       {user && (
         <section className="glass rise box-border flex items-center gap-3.5 rounded-[22px] p-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4f7dff] to-[#0a2a8c] font-display text-xl font-bold text-white">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_70%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-xl font-bold text-white">
             {initialsOf(user.fullName)}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -75,6 +76,7 @@ export default function MasterProfilePage() {
         </section>
       )}
 
+      <AccentPicker />
       <FormError message={logout.error ? errorText(logout.error, t) : undefined} />
       <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
         {t.header.logout}

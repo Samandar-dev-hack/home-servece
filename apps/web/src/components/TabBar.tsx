@@ -89,7 +89,7 @@ function TabNav({ label, items }: { label: string; items: TabItem[] }) {
               aria-current={item.active ? 'page' : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-center text-xs leading-tight font-semibold no-underline transition-colors duration-300 ${
                 item.active
-                  ? 'bg-brand text-on-brand shadow-[0_10px_22px_-12px_rgb(26_86_255/0.9)]'
+                  ? 'bg-brand text-on-brand shadow-[0_10px_22px_-12px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]'
                   : 'text-muted'
               }`}
             >

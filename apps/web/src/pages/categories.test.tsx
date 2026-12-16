@@ -22,13 +22,18 @@ const plumbingServices = [
   "Unitaz va rakovina150 000 so'mdan",
   "Suv isitgich o'rnatish yoki ta'mirlash250 000 so'mdan",
   "Tiqilib qolgan quvur100 000 so'm",
-  "Boshqa muammoUsta ko'rib aytadi",
+  "Boshqa muammoKo'rik 50 000 so'm",
 ];
 
 function serviceTexts() {
   return within(screen.getByRole('list', { name: /^(Elektrik|Santexnik)$/ }))
     .getAllByRole('link')
-    .map((link) => link.textContent?.replace(/ /g, ' '));
+    .map((link) =>
+      `${link.querySelector('[data-name]')?.textContent ?? ''}${link.querySelector('[data-price]')?.textContent ?? ''}`.replace(
+        / /g,
+        ' ',
+      ),
+    );
 }
 
 describe('customer categories', () => {
@@ -80,7 +85,7 @@ describe('customer categories', () => {
         "Avtomatni tekshirish va almashtirish80 000 so'm",
         "Sim ta'miri, qisqa tutashuv100 000 so'm",
         "Yangi liniya tortish150 000 so'mdan",
-        "Boshqa muammoUsta ko'rib aytadi",
+        "Boshqa muammoKo'rik 50 000 so'm",
       ]),
     );
     expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
@@ -105,7 +110,7 @@ describe('customer categories', () => {
         "Avtomatni tekshirish va almashtirish104 000 so'm",
         "Sim ta'miri, qisqa tutashuv130 000 so'm",
         "Yangi liniya tortish195 000 so'mdan",
-        "Boshqa muammoUsta ko'rib aytadi",
+        "Boshqa muammoKo'rik 65 000 so'm",
       ]),
     );
     await user.click(screen.getByRole('link', { name: /^Rozetka/ }));

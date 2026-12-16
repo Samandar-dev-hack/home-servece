@@ -27,7 +27,7 @@ function PendingView({ profile }: { profile: MasterProfile }) {
   return (
     <MasterScreen>
       <Title>{t.master.pendingTitle}</Title>
-      <section className="rise box-border flex items-start gap-3 rounded-[22px] bg-gradient-to-br from-[#2f66ff] to-[#1240d6] p-4 text-on-brand shadow-[0_18px_34px_-16px_rgb(26_86_255/0.9)]">
+      <section className="rise box-border flex items-start gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
         <span
           aria-hidden="true"
           className="mt-1.5 size-3 shrink-0 rounded-full bg-accent motion-safe:animate-pulse"

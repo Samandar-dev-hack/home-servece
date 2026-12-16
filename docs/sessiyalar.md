@@ -4,6 +4,10 @@
 
 ## 2026-12-17
 
+- Samandar: narxlar ko'rinishi yaxshi emas → Anthropic'ning canvas-design skill'i GitHub'dan `~/.claude/skills/` ga
+  o'rnatildi, u bilan narx dizayni chizildi (`dizayn/narxlar/`) va saytga qo'yildi. Foydalanuvchi 6 ta rangdan birini
+  tanlaydi (pastda, bosganda darhol o'zgaradi, eslab qoladi). Brauzerda tun rejimida «Zumrad» bilan sinaldi. Sayt
+  testlari: 215.
 - **3-bosqich — usta ekranlari tayyor** (reja `1fc0600`): server (usta arizasi, buyurtma olish, holatlar, admin
   tasdig'i, mijoz tasdig'i) va sayt (usta ekranlari, `/admin/ustalar`). Voz kechishda usta manzilni qayta olmasligi
   uchun javob 204. API orqali to'liq jarayon sinaldi (ariza → tasdiq → shoshilinch buyurtma 78 000 → 3,9 km → olish →

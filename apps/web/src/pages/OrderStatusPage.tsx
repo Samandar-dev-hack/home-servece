@@ -136,7 +136,7 @@ function EtaCard({ minutes, setAt }: { minutes: number; setAt: string | null }) 
     <section
       role="status"
       aria-label={t.orders.etaLabel}
-      className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[#2f66ff] to-[#1240d6] p-4 text-on-brand shadow-[0_18px_34px_-16px_rgb(26_86_255/0.9)]"
+      className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]"
     >
       <p className="m-0 text-sm text-on-brand/85">{t.orders.etaLabel}</p>
       <p className="m-0 font-display text-[28px] leading-none font-bold tracking-tight">
@@ -303,7 +303,7 @@ export default function OrderStatusPage() {
         </div>
       )}
 
-      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[#2f66ff] to-[#1240d6] p-5 text-on-brand shadow-[0_18px_34px_-16px_rgb(26_86_255/0.9)]">
+      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
         <div className="flex items-center gap-3">
           <span
             className={`flex size-11 shrink-0 items-center justify-center rounded-[13px] ${

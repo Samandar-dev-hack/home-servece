@@ -54,7 +54,8 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/auth/` | `useMe`, `useLogin`, `useRegister`, `useLogout`, `RequireRole`, rol bo'yicha bosh sahifa |
 | `src/api/client.ts`, `src/api/errors.ts` | `api()` va xato kodini tanlangan tildagi matnga aylantirish |
 | `src/i18n/` | 6 til lug'ati (`uz` asosiy, `kk`, `ky`, `tg`, `ru`, `en`), til tugmasi |
-| `src/theme/` | Tun/kun ko'rinishi |
+| `src/theme/` | Tun/kun ko'rinishi va 6 ta ilova rangi (`data-accent`: ko'k, zumrad, binafsha, olovrang, pushti, firuza; `hs.accent`) |
+| `src/components/AccentPicker.tsx` | Rang tanlagich — bosh sahifa, bo'lim sahifasi va profillarning pastida |
 | `src/catalog/` | `categories.ts` (bo'limlar tuzilmasi), `hooks.ts` (`useCatalog`, `useDistricts`), `pricing.ts` (ko'rik 50 000, shoshilinch +30%) |
 | `src/orders/`, `src/addresses/` | Buyurtma va manzil hooklari, turlar, sana/narx formati |
 | `src/components/AddressFields.tsx` | Manzil shakli: «Joylashuvimni aniqlash» (tuman va ko'chani to'ldiradi), uy raqami, xonadon, mo'ljal |
@@ -88,6 +89,9 @@ To'liq: `docs/ishga-tushirish.md`.
   parolni ko'rsatish tugmasi, nuqtali fon; «Kirish» bosilganda parol tekshiruvi animatsiyasi (kamida 0,9 s), to'g'ri
   bo'lsa yashil ✓ va «Parol to'g'ri!», keyin `/salom`; xato bo'lsa karta silkinadi, yuzcha xafa. Ro'yxatdan o'tishda
   ham shunday («Hisob ochilmoqda…»).
+- **Narx yorliqlari va ilova rangi** (Samandar so'rovi, 2026-12-17): narxlar canvas-design skill bilan chizilgan dizayn
+  bo'yicha (`dizayn/narxlar/`) — aniq narx to'liq rangli, «…dan» och rangli va sariq «DAN» belgisi, ko'rik sariq;
+  foydalanuvchi 6 ta rangdan birini tanlaydi, butun ilova shu rangga o'tadi (logo ko'kligicha qoladi).
 - **3-bosqich — usta ekranlari** (2026-12-17; usta o'zi tanlaydi): ariza → admin tasdig'i → yangi buyurtmalar masofa
   bilan → olish → manzil, mijoz telefoni, Yandex Xarita va yo'l → yo'lga chiqdim / boshladim / tugatdim (izoh,
   material) → mijoz tasdiqlaydi. Reja `docs/rejalar/2026-12-17-bosqich-3-usta.md`. Smeta va «oldin/keyin» rasmlari

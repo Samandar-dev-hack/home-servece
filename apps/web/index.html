@@ -22,6 +22,10 @@
             : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
+        var savedAccent = localStorage.getItem('hs.accent');
+        if (/^(kok|zumrad|binafsha|olovrang|pushti|firuza)$/.test(savedAccent || '')) {
+          document.documentElement.dataset.accent = savedAccent;
+        }
       } catch (error) {
         document.documentElement.dataset.theme = 'light';
       }

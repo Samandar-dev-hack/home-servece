@@ -6,6 +6,7 @@ import { CustomerScreen } from '../components/CustomerScreen';
 import { CheckIcon, Chevron, WarningIcon } from '../components/icons';
 import { useT } from '../i18n/LanguageProvider';
 import { prefersReducedMotion } from '../motion';
+import { AccentPicker } from '../components/AccentPicker';
 
 function useTakingTurns(count: number, ms: number): number {
   const [lit, setLit] = useState(-1);
@@ -30,7 +31,9 @@ export default function CustomerHome() {
     <CustomerScreen>
       <div className="flex flex-col gap-1">
         <p className="m-0 text-sm leading-snug text-muted">{t.customer.greeting(me.data?.fullName ?? '')}</p>
-        <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">{t.customer.title}</h1>
+        <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
+          {t.customer.title}
+        </h1>
       </div>
       <ul aria-label={t.home.trustLabel} className="m-0 -mt-1 flex list-none flex-wrap gap-2 p-0">
         {trust.map((text, index) => (
@@ -86,6 +89,7 @@ export default function CustomerHome() {
           ))}
         </ol>
       </section>
+      <AccentPicker />
     </CustomerScreen>
   );
 }

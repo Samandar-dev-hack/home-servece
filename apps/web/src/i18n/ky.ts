@@ -44,6 +44,12 @@ export const ky: Dictionary = {
       fixed: (amount: string) => `${amount} сум`,
       from: (amount: string) => `${amount} сумдан баштап`,
       onSite: 'Уста көрүп айтат',
+      unit: 'сум',
+      unitFrom: 'сумдан',
+      fromTag: 'БАШТАП',
+      inspection: 'Карап чыгуу',
+      legendFixed: 'Так баа',
+      legendFrom: 'Эң төмөн баа',
     },
     priceNote: 'Баа — устанын эмгек акысы. Материал өзүнчө төлөнөт.',
     titles: {
@@ -67,6 +73,17 @@ export const ky: Dictionary = {
       santexnikaHeater: 'Суу ысыткычты орнотуу же оңдоо',
       santexnikaClog: 'Түтүк бүтөлүп калды',
       santexnikaOther: 'Башка көйгөй',
+    },
+  },
+  accent: {
+    title: 'Колдонмо түсү',
+    names: {
+      kok: 'Көк',
+      zumrad: 'Зумрад',
+      binafsha: 'Кызгылт көк',
+      olovrang: 'Кызгылт сары',
+      pushti: 'Кызгылт',
+      firuza: 'Бирюза',
     },
   },
   welcome: {

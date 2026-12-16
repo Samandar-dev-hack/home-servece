@@ -44,6 +44,12 @@ export const ru: Dictionary = {
       fixed: (amount: string) => `${amount} сум`,
       from: (amount: string) => `от ${amount} сум`,
       onSite: 'Мастер скажет после осмотра',
+      unit: 'сум',
+      unitFrom: 'сум',
+      fromTag: 'ОТ',
+      inspection: 'Осмотр',
+      legendFixed: 'Точная цена',
+      legendFrom: 'Минимальная цена',
     },
     priceNote: 'Цена — оплата работы мастера. Материалы оплачиваются отдельно.',
     titles: {
@@ -67,6 +73,17 @@ export const ru: Dictionary = {
       santexnikaHeater: 'Установка или ремонт водонагревателя',
       santexnikaClog: 'Засор в трубе',
       santexnikaOther: 'Другая проблема',
+    },
+  },
+  accent: {
+    title: 'Цвет приложения',
+    names: {
+      kok: 'Синий',
+      zumrad: 'Изумрудный',
+      binafsha: 'Фиолетовый',
+      olovrang: 'Оранжевый',
+      pushti: 'Розовый',
+      firuza: 'Бирюзовый',
     },
   },
   welcome: {

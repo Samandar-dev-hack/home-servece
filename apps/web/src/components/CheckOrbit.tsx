@@ -32,7 +32,7 @@ export function CheckOrbit({ done }: { done: boolean }) {
         {tiles.map((place, index) => (
           <span
             key={place}
-            className={`orbit-tile absolute box-border flex size-[30px] items-center justify-center rounded-[10px] border-[1.5px] border-accent bg-surface shadow-[0_8px_18px_-8px_rgb(26_86_255/0.6)] ${place}`}
+            className={`orbit-tile absolute box-border flex size-[30px] items-center justify-center rounded-[10px] border-[1.5px] border-accent bg-surface shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--color-brand)_60%,transparent)] ${place}`}
             style={{ animationDelay: `${index * 120}ms` }}
           >
             <span className="size-2.5 rounded-full bg-brand" />

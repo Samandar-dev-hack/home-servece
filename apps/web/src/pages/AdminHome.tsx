@@ -44,7 +44,7 @@ export default function AdminHome() {
       )}
       <Link
         to="/admin/ustalar"
-        className="press box-border flex min-h-16 items-center gap-3 rounded-[18px] bg-gradient-to-br from-[#2f66ff] to-[#1240d6] px-4 py-3 text-on-brand no-underline shadow-[0_18px_34px_-16px_rgb(26_86_255/0.9)]"
+        className="press box-border flex min-h-16 items-center gap-3 rounded-[18px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] px-4 py-3 text-on-brand no-underline shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]"
       >
         <span className="min-w-0 flex-1 font-display text-lg leading-snug font-semibold">
           {t.admin.mastersLink}

@@ -44,6 +44,12 @@ export const tg: Dictionary = {
       fixed: (amount: string) => `${amount} сӯм`,
       from: (amount: string) => `аз ${amount} сӯм`,
       onSite: 'Усто дида мегӯяд',
+      unit: 'сӯм',
+      unitFrom: 'сӯм',
+      fromTag: 'АЗ',
+      inspection: 'Муоина',
+      legendFixed: 'Нархи аниқ',
+      legendFrom: 'Нархи ҳадди ақал',
     },
     priceNote: 'Нарх — музди кори усто. Мавод алоҳида пардохт мешавад.',
     titles: {
@@ -67,6 +73,17 @@ export const tg: Dictionary = {
       santexnikaHeater: 'Насб ё таъмири обгармкунак',
       santexnikaClog: 'Қубур банд шудааст',
       santexnikaOther: 'Мушкилоти дигар',
+    },
+  },
+  accent: {
+    title: 'Ранги барнома',
+    names: {
+      kok: 'Кабуд',
+      zumrad: 'Зумуррад',
+      binafsha: 'Бунафш',
+      olovrang: 'Норанҷӣ',
+      pushti: 'Гулобӣ',
+      firuza: 'Фирӯза',
     },
   },
   welcome: {

@@ -44,6 +44,12 @@ export const en: Dictionary = {
       fixed: (amount: string) => `${amount} UZS`,
       from: (amount: string) => `from ${amount} UZS`,
       onSite: 'The technician quotes on site',
+      unit: 'UZS',
+      unitFrom: 'UZS',
+      fromTag: 'FROM',
+      inspection: 'Inspection',
+      legendFixed: 'Fixed price',
+      legendFrom: 'Starting price',
     },
     priceNote: "Price is the technician's labour. Materials are paid separately.",
     titles: {
@@ -67,6 +73,17 @@ export const en: Dictionary = {
       santexnikaHeater: 'Install or repair a water heater',
       santexnikaClog: 'Blocked pipe',
       santexnikaOther: 'Something else',
+    },
+  },
+  accent: {
+    title: 'App colour',
+    names: {
+      kok: 'Blue',
+      zumrad: 'Emerald',
+      binafsha: 'Violet',
+      olovrang: 'Orange',
+      pushti: 'Rose',
+      firuza: 'Teal',
     },
   },
   welcome: {

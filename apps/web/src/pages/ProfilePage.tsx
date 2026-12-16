@@ -18,6 +18,7 @@ import { CheckIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import { addressLine, formatPhone, initialsOf } from '../orders/format';
+import { AccentPicker } from '../components/AccentPicker';
 
 export default function ProfilePage() {
   const t = useT();
@@ -55,11 +56,13 @@ export default function ProfilePage() {
 
   return (
     <CustomerScreen headerLogout={false}>
-      <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">{t.profile.title}</h1>
+      <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
+        {t.profile.title}
+      </h1>
 
       {user && (
         <section className="glass rise box-border flex items-center gap-3.5 rounded-[22px] p-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4f7dff] to-[#0a2a8c] font-display text-xl font-bold text-white">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_70%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-xl font-bold text-white">
             {initialsOf(user.fullName)}
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
@@ -114,7 +117,11 @@ export default function ProfilePage() {
         {saved.length >= ADDRESS_LIMIT ? (
           <p className="m-0 text-base text-muted">{t.errors.ADDRESS_LIMIT}</p>
         ) : (
-          <form noValidate onSubmit={submit} className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
+          <form
+            noValidate
+            onSubmit={submit}
+            className="glass box-border flex flex-col gap-3 rounded-[22px] p-4"
+          >
             <AddressFields
               value={draft}
               onChange={(value) => {
@@ -143,6 +150,7 @@ export default function ProfilePage() {
         )}
       </section>
 
+      <AccentPicker />
       <FormError message={logout.error ? errorText(logout.error, t) : undefined} />
       <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
         {t.header.logout}

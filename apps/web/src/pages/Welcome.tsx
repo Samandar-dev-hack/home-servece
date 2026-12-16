@@ -65,7 +65,7 @@ export default function Welcome() {
           <section className="glass rise relative box-border flex flex-col items-center gap-5 rounded-[28px] px-5 pt-8 pb-6 text-center">
             <Confetti />
             <div className="pop relative">
-              <span className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-[#4f7dff] to-[#0a2a8c] font-display text-[28px] font-bold text-white shadow-[0_14px_30px_-10px_rgb(26_86_255/0.7)]">
+              <span className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_70%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-[28px] font-bold text-white shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--color-brand)_70%,transparent)]">
                 {initialsOf(user.fullName)}
               </span>
               <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-ok text-white ring-4 ring-surface">
@@ -102,7 +102,7 @@ export default function Welcome() {
                       style={{ '--i': index + 2 } as CSSProperties}
                       className={`press rise box-border flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-[20px] p-3 font-display text-base font-semibold no-underline ${
                         category.slug === 'elektr'
-                          ? 'bg-brand text-on-brand shadow-[0_14px_28px_-14px_rgb(26_86_255/0.9)]'
+                          ? 'bg-brand text-on-brand shadow-[0_14px_28px_-14px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]'
                           : 'glass text-ink'
                       }`}
                     >

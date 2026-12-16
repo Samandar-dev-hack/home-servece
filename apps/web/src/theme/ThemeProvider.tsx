@@ -3,11 +3,27 @@ import { readSetting, writeSetting } from '../storage';
 
 export type Theme = 'light' | 'dark';
 
+export const accents = ['kok', 'zumrad', 'binafsha', 'olovrang', 'pushti', 'firuza'] as const;
+
+export type Accent = (typeof accents)[number];
+
 const STORAGE_KEY = 'hs.theme';
+const ACCENT_KEY = 'hs.accent';
+
+export function isAccent(value: unknown): value is Accent {
+  return typeof value === 'string' && (accents as readonly string[]).includes(value);
+}
+
+function initialAccent(): Accent {
+  const saved = readSetting(ACCENT_KEY);
+  return isAccent(saved) ? saved : 'kok';
+}
 
 type ThemeState = {
   theme: Theme;
   toggleTheme: () => void;
+  accent: Accent;
+  setAccent: (accent: Accent) => void;
 };
 
 const ThemeContext = createContext<ThemeState | null>(null);
@@ -18,17 +34,21 @@ function initialTheme(): Theme {
     return saved;
   }
   const phonePrefersDark =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   return phonePrefersDark ? 'dark' : 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [accent, setAccentState] = useState<Accent>(initialAccent);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+  }, [accent]);
 
   const value = useMemo<ThemeState>(
     () => ({
@@ -38,8 +58,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         writeSetting(STORAGE_KEY, next);
         setTheme(next);
       },
+      accent,
+      setAccent: (next: Accent) => {
+        writeSetting(ACCENT_KEY, next);
+        setAccentState(next);
+      },
     }),
-    [theme],
+    [theme, accent],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

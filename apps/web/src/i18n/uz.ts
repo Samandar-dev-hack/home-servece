@@ -42,6 +42,12 @@ export const uz = {
       fixed: (amount: string) => `${amount} so'm`,
       from: (amount: string) => `${amount} so'mdan`,
       onSite: "Usta ko'rib aytadi",
+      unit: "so'm",
+      unitFrom: "so'mdan",
+      fromTag: 'DAN',
+      inspection: "Ko'rik",
+      legendFixed: 'Aniq narx',
+      legendFrom: 'Eng kam narx',
     },
     priceNote: "Narx — ustaning ish haqi. Material alohida to'lanadi.",
     titles: {
@@ -65,6 +71,17 @@ export const uz = {
       santexnikaHeater: "Suv isitgich o'rnatish yoki ta'mirlash",
       santexnikaClog: 'Tiqilib qolgan quvur',
       santexnikaOther: 'Boshqa muammo',
+    },
+  },
+  accent: {
+    title: 'Ilova rangi',
+    names: {
+      kok: "Ko'k",
+      zumrad: 'Zumrad',
+      binafsha: 'Binafsha',
+      olovrang: 'Olovrang',
+      pushti: 'Pushti',
+      firuza: 'Firuza',
     },
   },
   welcome: {

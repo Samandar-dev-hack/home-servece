@@ -453,7 +453,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
                         setChoice(option.value);
                         setProblem(null);
                       }}
-                      className="size-5 shrink-0 accent-[#1a56ff]"
+                      className="size-5 shrink-0 accent-brand"
                     />
                     <span className="min-w-0 text-base">{option.text}</span>
                   </label>
@@ -479,7 +479,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
                     type="checkbox"
                     checked={saveAddress}
                     onChange={(event) => setSaveAddress(event.target.checked)}
-                    className="size-5 shrink-0 accent-[#1a56ff]"
+                    className="size-5 shrink-0 accent-brand"
                   />
                   {t.order.saveAddress}
                 </label>

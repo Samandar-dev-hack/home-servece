@@ -44,6 +44,12 @@ export const kk: Dictionary = {
       fixed: (amount: string) => `${amount} сум`,
       from: (amount: string) => `${amount} сумнан бастап`,
       onSite: 'Шебер көріп айтады',
+      unit: 'сум',
+      unitFrom: 'сумнан',
+      fromTag: 'БАСТАП',
+      inspection: 'Тексеру',
+      legendFixed: 'Нақты баға',
+      legendFrom: 'Ең төмен баға',
     },
     priceNote: 'Баға — шебердің еңбекақысы. Материал бөлек төленеді.',
     titles: {
@@ -67,6 +73,17 @@ export const kk: Dictionary = {
       santexnikaHeater: 'Су жылытқышты орнату немесе жөндеу',
       santexnikaClog: 'Құбыр бітеліп қалды',
       santexnikaOther: 'Басқа мәселе',
+    },
+  },
+  accent: {
+    title: 'Қолданба түсі',
+    names: {
+      kok: 'Көк',
+      zumrad: 'Зүмірет',
+      binafsha: 'Күлгін',
+      olovrang: 'Сарғылт',
+      pushti: 'Қызғылт',
+      firuza: 'Көгілдір',
     },
   },
   welcome: {
