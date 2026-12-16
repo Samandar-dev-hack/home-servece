@@ -38,6 +38,7 @@ const user = userEvent.setup();
 
 const customer: SessionUser = {
   id: 1,
+  email: 'ali@misol.uz',
   phone: '+998901234567',
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
@@ -95,7 +96,7 @@ describe('language switcher', () => {
     await user.click(screen.getByRole('button', { name: 'Русский' }));
     expect(screen.getByRole('heading', { name: 'Вход' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Войти' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Номер телефона')).toBeInTheDocument();
+    expect(screen.getByLabelText('Электронная почта')).toHaveAttribute('type', 'email');
     expect(screen.queryByText('Kirish')).not.toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(trigger).toHaveAccessibleName('Язык: Русский');
@@ -184,7 +185,7 @@ describe('language switcher', () => {
     renderAt('/kirish');
     await openSwitcher();
     await user.click(screen.getByRole('button', { name: 'Русский' }));
-    await user.type(screen.getByLabelText('Номер телефона'), '90 123 45 67');
+    await user.type(screen.getByLabelText('Электронная почта'), 'ali@misol.uz');
     await user.type(screen.getByLabelText('Пароль'), 'xato-parol');
     await user.click(screen.getByRole('button', { name: 'Войти' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(

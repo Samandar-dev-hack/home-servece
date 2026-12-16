@@ -13,8 +13,8 @@ import { useT } from '../i18n/LanguageProvider';
 
 export default function ResetPassword() {
   const t = useT();
-  const [phone, setPhone] = useState('');
-  const [step, setStep] = useState<'phone' | 'code'>('phone');
+  const [email, setEmail] = useState('');
+  const [step, setStep] = useState<'email' | 'code'>('email');
   const [returned, setReturned] = useState(false);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +35,7 @@ export default function ResetPassword() {
     setError(null);
     setResent(false);
     start.mutate(
-      { phone },
+      { email },
       {
         onSuccess: ({ resendIn }) => {
           countdown.start(resendIn);
@@ -60,7 +60,7 @@ export default function ResetPassword() {
     setError(null);
     setResent(false);
     start.mutate(
-      { phone },
+      { email },
       {
         onSuccess: ({ resendIn }) => {
           countdown.start(resendIn);
@@ -86,7 +86,7 @@ export default function ResetPassword() {
     setError(null);
     setResent(false);
     reset.mutate(
-      { phone, code, password },
+      { email, code, password },
       {
         onSuccess: ({ user }) => navigate(homePathFor(user.role), { replace: true }),
         onError: (failure) => {
@@ -100,19 +100,19 @@ export default function ResetPassword() {
     );
   }
 
-  function changeNumber() {
+  function changeEmail() {
     setError(null);
     setResent(false);
     setCode('');
     setReturned(true);
-    setStep('phone');
+    setStep('email');
   }
 
   if (step === 'code') {
     return (
       <AuthLayout title={t.reset.title}>
         <CodeStep
-          phone={phone}
+          email={email}
           code={code}
           onCodeChange={setCode}
           inputRef={codeInput}
@@ -124,7 +124,7 @@ export default function ResetPassword() {
           resending={start.isPending}
           onSubmit={save}
           onResend={resend}
-          onChangeNumber={changeNumber}
+          onChangeEmail={changeEmail}
         >
           <Field
             label={t.reset.newPassword}
@@ -144,14 +144,16 @@ export default function ResetPassword() {
     <AuthLayout title={t.reset.title}>
       <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">
         <Field
-          label={t.common.phone}
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder={t.common.phonePlaceholder}
+          label={t.common.email}
+          name="email"
+          type="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={t.common.emailPlaceholder}
           autoFocus={returned}
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
         />
         <FormError message={error ? errorText(error, t) : undefined} />
         <Button variant="primary" type="submit" disabled={start.isPending || wait.secondsLeft > 0}>

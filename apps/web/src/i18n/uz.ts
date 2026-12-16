@@ -1,6 +1,8 @@
 export const uz = {
   common: {
     appName: 'Home Service',
+    email: 'Email',
+    emailPlaceholder: 'ism@gmail.com',
     phone: 'Telefon raqam',
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Parol',
@@ -18,20 +20,21 @@ export const uz = {
     roleCustomer: 'Men mijozman',
     roleMaster: 'Men ustaman',
     fullName: 'Ism va familiya',
+    phoneHint: "Usta siz bilan shu raqam orqali bog'lanadi",
     passwordHint: 'Kamida 8 ta belgi',
     loginLink: 'Hisobim bor, kirish',
   },
   code: {
     title: 'Kodni kiriting',
-    sentTo: (phone: string) => `${phone} raqamiga SMS yuborildi`,
-    label: 'SMS kod',
+    sentTo: (email: string) => `${email} manziliga kod yuborildi`,
+    label: 'Email kod',
     send: 'Kod yuborish',
     sendIn: (time: string) => `Kod yuborish — ${time}`,
     submit: 'Tasdiqlash',
     resend: 'Qayta yuborish',
     resendIn: (time: string) => `Qayta yuborish — ${time}`,
     resent: 'Yangi kod yuborildi',
-    changeNumber: "Raqamni o'zgartirish",
+    changeEmail: "Emailni o'zgartirish",
   },
   reset: {
     title: 'Parolni tiklash',

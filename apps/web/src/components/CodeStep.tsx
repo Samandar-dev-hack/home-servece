@@ -22,7 +22,7 @@ function onlyDigits(value: string): string {
 }
 
 type Props = {
-  phone: string;
+  email: string;
   code: string;
   onCodeChange: (code: string) => void;
   inputRef: Ref<HTMLInputElement>;
@@ -34,12 +34,12 @@ type Props = {
   resending: boolean;
   onSubmit: () => void;
   onResend: () => void;
-  onChangeNumber: () => void;
+  onChangeEmail: () => void;
   children?: ReactNode;
 };
 
 export function CodeStep({
-  phone,
+  email,
   code,
   onCodeChange,
   inputRef,
@@ -51,7 +51,7 @@ export function CodeStep({
   resending,
   onSubmit,
   onResend,
-  onChangeNumber,
+  onChangeEmail,
   children,
 }: Props) {
   const t = useT();
@@ -76,8 +76,8 @@ export function CodeStep({
 
   return (
     <>
-      <p id={sentToId} className="m-0 text-base text-muted">
-        {t.code.sentTo(phone.trim().replace(/\s+/g, ' '))}
+      <p id={sentToId} className="m-0 text-base break-words text-muted">
+        {t.code.sentTo(email.trim())}
       </p>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field
@@ -110,10 +110,10 @@ export function CodeStep({
       </div>
       <button
         type="button"
-        onClick={onChangeNumber}
+        onClick={onChangeEmail}
         className="flex min-h-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-base font-semibold text-brand-ink"
       >
-        {t.code.changeNumber}
+        {t.code.changeEmail}
       </button>
     </>
   );

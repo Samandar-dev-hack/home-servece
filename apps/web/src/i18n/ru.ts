@@ -3,6 +3,8 @@ import type { Dictionary } from './index';
 export const ru: Dictionary = {
   common: {
     appName: 'Home Service',
+    email: 'Электронная почта',
+    emailPlaceholder: 'name@gmail.com',
     phone: 'Номер телефона',
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Пароль',
@@ -20,20 +22,21 @@ export const ru: Dictionary = {
     roleCustomer: 'Я клиент',
     roleMaster: 'Я мастер',
     fullName: 'Имя и фамилия',
+    phoneHint: 'Мастер свяжется с вами по этому номеру',
     passwordHint: 'Не менее 8 символов',
     loginLink: 'Уже есть аккаунт? Войти',
   },
   code: {
     title: 'Введите код',
-    sentTo: (phone: string) => `SMS отправлено на номер ${phone}`,
-    label: 'Код из SMS',
+    sentTo: (email: string) => `Код отправлен на ${email}`,
+    label: 'Код из письма',
     send: 'Получить код',
     sendIn: (time: string) => `Получить код — ${time}`,
     submit: 'Подтвердить',
     resend: 'Отправить снова',
     resendIn: (time: string) => `Отправить снова — ${time}`,
     resent: 'Новый код отправлен',
-    changeNumber: 'Изменить номер',
+    changeEmail: 'Изменить email',
   },
   reset: {
     title: 'Восстановление пароля',

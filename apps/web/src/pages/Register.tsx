@@ -16,13 +16,15 @@ type RegisterRole = RegisterInput['role'];
 function detailsKey(input: RegisterInput): string {
   const digits = input.phone.replace(/\D/g, '');
   const phone = digits.length === 12 && digits.startsWith('998') ? digits.slice(3) : digits;
-  return JSON.stringify([phone, input.password, input.fullName, input.role]);
+  const email = input.email.trim().toLowerCase();
+  return JSON.stringify([email, phone, input.password, input.fullName, input.role]);
 }
 
 export default function Register() {
   const t = useT();
   const [role, setRole] = useState<RegisterRole>('CUSTOMER');
   const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [step, setStep] = useState<'details' | 'code'>('details');
@@ -43,7 +45,7 @@ export default function Register() {
     if (start.isPending || wait.secondsLeft > 0) {
       return;
     }
-    const details = { phone, password, fullName, role };
+    const details = { email, phone, password, fullName, role };
     const key = detailsKey(details);
     setError(null);
     setResent(false);
@@ -75,7 +77,7 @@ export default function Register() {
     setError(null);
     setResent(false);
     start.mutate(
-      { phone, password, fullName, role },
+      { email, phone, password, fullName, role },
       {
         onSuccess: ({ resendIn }) => {
           countdown.start(resendIn);
@@ -101,7 +103,7 @@ export default function Register() {
     setError(null);
     setResent(false);
     verify.mutate(
-      { phone, code },
+      { email, code },
       {
         onSuccess: ({ user }) => navigate(homePathFor(user.role), { replace: true }),
         onError: (failure) => {
@@ -115,7 +117,7 @@ export default function Register() {
     );
   }
 
-  function changeNumber() {
+  function changeEmail() {
     setError(null);
     setResent(false);
     setCode('');
@@ -127,7 +129,7 @@ export default function Register() {
     return (
       <AuthLayout title={t.code.title}>
         <CodeStep
-          phone={phone}
+          email={email}
           code={code}
           onCodeChange={setCode}
           inputRef={codeInput}
@@ -139,7 +141,7 @@ export default function Register() {
           resending={start.isPending}
           onSubmit={confirm}
           onResend={resend}
-          onChangeNumber={changeNumber}
+          onChangeEmail={changeEmail}
         />
       </AuthLayout>
     );
@@ -183,12 +185,24 @@ export default function Register() {
           onChange={(event) => setFullName(event.target.value)}
         />
         <Field
+          label={t.common.email}
+          name="email"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={t.common.emailPlaceholder}
+          autoFocus={returned}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Field
           label={t.common.phone}
           name="phone"
           type="tel"
           autoComplete="tel"
           placeholder={t.common.phonePlaceholder}
-          autoFocus={returned}
+          hint={t.register.phoneHint}
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
         />

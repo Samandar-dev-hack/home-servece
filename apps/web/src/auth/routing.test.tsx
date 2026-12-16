@@ -49,6 +49,7 @@ const user = userEvent.setup();
 
 const customer: SessionUser = {
   id: 1,
+  email: 'ali@misol.uz',
   phone: '+998901234567',
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
@@ -85,6 +86,7 @@ describe('role routing', () => {
   it('shows the pending notice to a master who is not approved yet', async () => {
     mockMe({
       id: 2,
+      email: 'usta@misol.uz',
       phone: '+998901112233',
       fullName: 'Usta',
       role: 'MASTER',
@@ -131,7 +133,14 @@ describe('role routing', () => {
     fetchMock.mockImplementation(async (url: string) =>
       url === '/api/auth/me'
         ? json(200, {
-            user: { id: 9, phone: '+998900000000', fullName: 'Admin', role: 'ADMIN', masterStatus: null },
+            user: {
+              id: 9,
+              email: 'admin@misol.uz',
+              phone: '+998900000000',
+              fullName: 'Admin',
+              role: 'ADMIN',
+              masterStatus: null,
+            },
           })
         : json(200, { customers: 3, masters: 2, pendingMasters: 1 }),
     );
@@ -147,7 +156,14 @@ describe('role routing', () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url === '/api/auth/me') {
         return json(200, {
-          user: { id: 9, phone: '+998900000000', fullName: 'Admin', role: 'ADMIN', masterStatus: null },
+          user: {
+            id: 9,
+            email: 'admin@misol.uz',
+            phone: '+998900000000',
+            fullName: 'Admin',
+            role: 'ADMIN',
+            masterStatus: null,
+          },
         });
       }
       overviewCalls += 1;
@@ -165,6 +181,7 @@ describe('role routing', () => {
   it('does not show the previous admin counts to the next user after logout', async () => {
     const admin = (id: number): SessionUser => ({
       id,
+      email: 'admin@misol.uz',
       phone: '+998900000000',
       fullName: 'Admin',
       role: 'ADMIN',
@@ -196,7 +213,7 @@ describe('role routing', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Chiqish' }));
     await screen.findByRole('heading', { name: 'Kirish' });
-    await user.type(screen.getByLabelText('Telefon raqam'), '90 000 00 00');
+    await user.type(screen.getByLabelText('Email'), 'admin@misol.uz');
     await user.type(screen.getByLabelText('Parol'), 'parol-12345');
     await user.click(screen.getByRole('button', { name: 'Kirish' }));
     expect(await screen.findByText('Yuklanmoqda…')).toBeInTheDocument();

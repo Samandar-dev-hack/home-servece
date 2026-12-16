@@ -30,7 +30,7 @@ function renderPage(page: ReactElement) {
 const user = userEvent.setup();
 
 async function fillAndSubmit() {
-  await user.type(screen.getByLabelText('Telefon raqam'), '90 123 45 67');
+  await user.type(screen.getByLabelText('Email'), 'ali@misol.uz');
   await user.type(screen.getByLabelText('Parol'), 'xato-parol');
   await user.click(screen.getByRole('button', { name: 'Kirish' }));
 }
@@ -41,20 +41,33 @@ describe('Login', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('sends the typed phone and password and shows the server message on failure', async () => {
-    fetchMock.mockResolvedValueOnce(json(401, { message: "Telefon yoki parol noto'g'ri" }));
+  it('sends the typed email and password and shows the dictionary text on failure', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json(401, { code: 'BAD_CREDENTIALS', message: 'Boshqa server matni' }),
+    );
     renderPage(<Login />);
-    await user.type(screen.getByLabelText('Telefon raqam'), '90 123 45 67');
+    await user.type(screen.getByLabelText('Email'), 'ali@misol.uz');
     await user.type(screen.getByLabelText('Parol'), 'xato-parol');
     await user.click(screen.getByRole('button', { name: 'Kirish' }));
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/auth/login',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ phone: '90 123 45 67', password: 'xato-parol' }),
+        body: JSON.stringify({ email: 'ali@misol.uz', password: 'xato-parol' }),
       }),
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent("Telefon yoki parol noto'g'ri");
+    expect(await screen.findByRole('alert')).toHaveTextContent("Email yoki parol noto'g'ri");
+    expect(screen.queryByText('Boshqa server matni')).not.toBeInTheDocument();
+  });
+
+  it('asks for an email, not a phone number', () => {
+    renderPage(<Login />);
+    const email = screen.getByLabelText('Email');
+    expect(email).toHaveAttribute('type', 'email');
+    expect(email).toHaveAttribute('autocomplete', 'username');
+    expect(email).toHaveAttribute('placeholder', 'ism@gmail.com');
+    expect(screen.getByLabelText('Parol')).toHaveAttribute('autocomplete', 'current-password');
+    expect(screen.queryByLabelText('Telefon raqam')).not.toBeInTheDocument();
   });
 
   it('keeps the button disabled while the request is running', async () => {

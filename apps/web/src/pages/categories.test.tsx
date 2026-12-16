@@ -37,6 +37,7 @@ const user = userEvent.setup();
 
 const customer: SessionUser = {
   id: 1,
+  email: 'ali@misol.uz',
   phone: '+998901234567',
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
@@ -45,6 +46,7 @@ const customer: SessionUser = {
 
 const master: SessionUser = {
   id: 2,
+  email: 'usta@misol.uz',
   phone: '+998901112233',
   fullName: 'Usta',
   role: 'MASTER',

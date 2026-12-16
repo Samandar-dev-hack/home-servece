@@ -40,6 +40,7 @@ let user = userEvent.setup();
 
 async function fillForm(t: Dictionary = uz) {
   await user.type(screen.getByLabelText(t.register.fullName), 'Ali Valiyev');
+  await user.type(screen.getByLabelText(t.common.email), 'ali@misol.uz');
   await user.type(screen.getByLabelText(t.common.phone), '90 123 45 67');
   await user.type(screen.getByLabelText(t.common.password), 'sirli-parol-1');
 }
@@ -58,6 +59,7 @@ function createdUser(role: 'CUSTOMER' | 'MASTER') {
   return json(201, {
     user: {
       id: 1,
+      email: 'ali@misol.uz',
       phone: '+998901234567',
       fullName: 'Ali Valiyev',
       role,
@@ -67,6 +69,7 @@ function createdUser(role: 'CUSTOMER' | 'MASTER') {
 }
 
 const stepOneBody = {
+  email: 'ali@misol.uz',
   phone: '90 123 45 67',
   password: 'sirli-parol-1',
   fullName: 'Ali Valiyev',
@@ -95,8 +98,9 @@ describe('Register', () => {
       expect.objectContaining({ method: 'POST', body: JSON.stringify(stepOneBody) }),
     );
     expect(screen.getByRole('heading', { name: 'Kodni kiriting' })).toBeInTheDocument();
-    expect(screen.getByText('90 123 45 67 raqamiga SMS yuborildi')).toBeInTheDocument();
-    expect(codeField).toHaveAccessibleDescription(/^90\s123\s45\s67 raqamiga SMS yuborildi$/);
+    expect(screen.getByText('ali@misol.uz manziliga kod yuborildi')).toBeInTheDocument();
+    expect(codeField).toHaveAccessibleDescription('ali@misol.uz manziliga kod yuborildi');
+    expect(document.body).not.toHaveTextContent(/sms/i);
     expect(codeField).toHaveFocus();
     expect(codeField).toHaveAttribute('inputmode', 'numeric');
     expect(codeField).toHaveAttribute('autocomplete', 'one-time-code');
@@ -108,7 +112,7 @@ describe('Register', () => {
       '/api/auth/register/verify',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ phone: '90 123 45 67', code: '123456' }),
+        body: JSON.stringify({ email: 'ali@misol.uz', code: '123456' }),
       }),
     );
     expect(await screen.findByText('Mijoz sahifasi')).toBeInTheDocument();
@@ -135,7 +139,7 @@ describe('Register', () => {
     await fillForm();
     await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Bu email ro'yxatdan o'tgan");
-    expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Email kod')).not.toBeInTheDocument();
   });
 
   it('shows how long to wait on the first step when the server says it is too early', async () => {
@@ -149,7 +153,7 @@ describe('Register', () => {
     await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Yangi kodni biroz keyin so'rang");
     expect(screen.getByRole('button', { name: 'Kod yuborish — 0:42' })).toBeDisabled();
-    expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Email kod')).not.toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(42_000);
     });
@@ -160,9 +164,9 @@ describe('Register', () => {
     fetchMock.mockResolvedValueOnce(codeSent());
     renderPage();
     await sendCode();
-    await user.click(screen.getByRole('button', { name: "Raqamni o'zgartirish" }));
+    await user.click(screen.getByRole('button', { name: "Emailni o'zgartirish" }));
     await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
-    expect(await screen.findByLabelText('SMS kod')).toHaveFocus();
+    expect(await screen.findByLabelText('Email kod')).toHaveFocus();
     expect(screen.getByRole('button', { name: /^Qayta yuborish — / })).toBeDisabled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -175,7 +179,7 @@ describe('Register', () => {
       );
     renderPage();
     await sendCode();
-    await user.click(screen.getByRole('button', { name: "Raqamni o'zgartirish" }));
+    await user.click(screen.getByRole('button', { name: "Emailni o'zgartirish" }));
     await user.type(screen.getByLabelText('Parol'), '-yangi');
     await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -228,17 +232,58 @@ describe('Register', () => {
     expect(screen.getByRole('button', { name: 'Tasdiqlash' })).toBeEnabled();
   });
 
-  it('goes back with "Raqamni o\'zgartirish" and keeps what was typed', async () => {
+  it('goes back with "Emailni o\'zgartirish", keeps what was typed and focuses the email', async () => {
     fetchMock.mockResolvedValueOnce(codeSent());
     renderPage();
     await user.click(screen.getByLabelText('Men ustaman'));
     await sendCode();
-    await user.click(screen.getByRole('button', { name: "Raqamni o'zgartirish" }));
+    await user.click(screen.getByRole('button', { name: "Emailni o'zgartirish" }));
     expect(screen.getByRole('heading', { name: "Ro'yxatdan o'tish" })).toBeInTheDocument();
     expect(screen.getByLabelText('Men ustaman')).toBeChecked();
     expect(screen.getByLabelText('Ism va familiya')).toHaveValue('Ali Valiyev');
+    expect(screen.getByLabelText('Email')).toHaveValue('ali@misol.uz');
+    expect(screen.getByLabelText('Email')).toHaveFocus();
     expect(screen.getByLabelText('Telefon raqam')).toHaveValue('90 123 45 67');
     expect(screen.getByLabelText('Parol')).toHaveValue('sirli-parol-1');
+  });
+
+  it('asks the server again when the email was changed during the countdown', async () => {
+    fetchMock.mockResolvedValueOnce(codeSent()).mockResolvedValueOnce(codeSent());
+    renderPage();
+    await sendCode();
+    await user.click(screen.getByRole('button', { name: "Emailni o'zgartirish" }));
+    await user.clear(screen.getByLabelText('Email'));
+    await user.type(screen.getByLabelText('Email'), 'vali@misol.uz');
+    await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body as string).email).toBe('vali@misol.uz');
+    expect(await screen.findByText('vali@misol.uz manziliga kod yuborildi')).toBeInTheDocument();
+  });
+
+  it('treats the same email typed with capitals and spaces as unchanged during the countdown', async () => {
+    fetchMock.mockResolvedValueOnce(codeSent());
+    renderPage();
+    await sendCode();
+    await user.click(screen.getByRole('button', { name: "Emailni o'zgartirish" }));
+    await user.clear(screen.getByLabelText('Email'));
+    await user.type(screen.getByLabelText('Email'), ' Ali@Misol.UZ ');
+    await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
+    expect(await screen.findByLabelText('Email kod')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for an email and then a contact phone, with the phone explained', () => {
+    renderPage();
+    const email = screen.getByLabelText('Email');
+    expect(email).toHaveAttribute('type', 'email');
+    expect(email).toHaveAttribute('autocomplete', 'email');
+    expect(email).toHaveAttribute('placeholder', 'ism@gmail.com');
+    const phone = screen.getByLabelText('Telefon raqam');
+    expect(phone).toHaveAttribute('type', 'tel');
+    expect(phone).toHaveAttribute('autocomplete', 'tel');
+    expect(phone).toHaveAccessibleDescription("Usta siz bilan shu raqam orqali bog'lanadi");
+    const names = screen.getAllByRole('textbox').map((field) => field.getAttribute('name'));
+    expect(names).toEqual(['fullName', 'email', 'phone']);
   });
 
   it('shows a wrong-code error in the chosen language and keeps the code', async () => {

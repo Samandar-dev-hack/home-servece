@@ -49,13 +49,28 @@ describe('Dictionary', () => {
   });
 
   it.each(languages.map((language) => language.code))(
-    '%s keeps the phone in the code line and the time on the resend button',
+    '%s keeps the email in the code line and the time on the resend button',
     (code) => {
-      expect(dictionaries[code].code.sentTo('+998 90 123 45 67')).toContain('+998 90 123 45 67');
+      expect(dictionaries[code].code.sentTo('ali@misol.uz')).toContain('ali@misol.uz');
       expect(dictionaries[code].code.resendIn('0:59')).toContain('0:59');
       expect(dictionaries[code].code.sendIn('0:42')).toContain('0:42');
     },
   );
+
+  it.each(languages.map((language) => language.code))('%s never mentions SMS', (code) => {
+    for (const [path, value] of leaves(dictionaries[code])) {
+      expect(value, path).not.toMatch(/sms/i);
+    }
+  });
+
+  it('uses the Uzbek texts from the email sign-in plan', () => {
+    expect(uz.common.email).toBe('Email');
+    expect(uz.register.phoneHint).toBe("Usta siz bilan shu raqam orqali bog'lanadi");
+    expect(uz.code.sentTo('ali@misol.uz')).toBe('ali@misol.uz manziliga kod yuborildi');
+    expect(uz.code.label).toBe('Email kod');
+    expect(uz.code.changeEmail).toBe("Emailni o'zgartirish");
+    expect(uz.code.send).toBe('Kod yuborish');
+  });
 
   it.each(languages.map((language) => language.code))(
     '%s shows the same password hint on the reset page as on registration',
@@ -65,10 +80,12 @@ describe('Dictionary', () => {
   );
 
   it.each(languages.map((language) => language.code))(
-    '%s keeps the app name and the phone sample untranslated',
+    '%s keeps the app name and the phone sample untranslated and shows an email sample',
     (code) => {
       expect(dictionaries[code].common.appName).toBe('Home Service');
       expect(dictionaries[code].common.phonePlaceholder).toBe(uz.common.phonePlaceholder);
+      expect(dictionaries[code].common.emailPlaceholder).toMatch(/^\S+@gmail\.com$/);
+      expect(dictionaries[code].errors.EMAIL_INVALID).toContain(dictionaries[code].common.emailPlaceholder);
     },
   );
 });

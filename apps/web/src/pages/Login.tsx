@@ -10,7 +10,7 @@ import { useT } from '../i18n/LanguageProvider';
 
 export default function Login() {
   const t = useT();
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
   const login = useLogin();
@@ -20,7 +20,7 @@ export default function Login() {
     if (login.isPending) {
       return;
     }
-    login.mutate({ phone, password }, { onSuccess: () => navigate('/') });
+    login.mutate({ email, password }, { onSuccess: () => navigate('/') });
   }
 
   const message = login.error ? errorText(login.error, t) : undefined;
@@ -29,13 +29,15 @@ export default function Login() {
     <AuthLayout title={t.login.title}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field
-          label={t.common.phone}
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder={t.common.phonePlaceholder}
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
+          label={t.common.email}
+          name="email"
+          type="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={t.common.emailPlaceholder}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
         />
         <Field
           label={t.common.password}

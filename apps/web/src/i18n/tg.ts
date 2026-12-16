@@ -3,6 +3,8 @@ import type { Dictionary } from './index';
 export const tg: Dictionary = {
   common: {
     appName: 'Home Service',
+    email: 'Email',
+    emailPlaceholder: 'name@gmail.com',
     phone: 'Рақами телефон',
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Парол',
@@ -20,20 +22,21 @@ export const tg: Dictionary = {
     roleCustomer: 'Ман мизоҷ ҳастам',
     roleMaster: 'Ман усто ҳастам',
     fullName: 'Ном ва насаб',
+    phoneHint: 'Усто бо шумо тавассути ҳамин рақам тамос мегирад',
     passwordHint: 'Ақаллан 8 аломат',
     loginLink: 'Ҳисоб дорам, ворид шудан',
   },
   code: {
     title: 'Кодро ворид кунед',
-    sentTo: (phone: string) => `Ба рақами ${phone} SMS фиристода шуд`,
-    label: 'Коди SMS',
+    sentTo: (email: string) => `Код ба суроғаи ${email} фиристода шуд`,
+    label: 'Коди email',
     send: 'Фиристодани код',
     sendIn: (time: string) => `Фиристодани код — ${time}`,
     submit: 'Тасдиқ кардан',
     resend: 'Аз нав фиристодан',
     resendIn: (time: string) => `Аз нав фиристодан — ${time}`,
     resent: 'Коди нав фиристода шуд',
-    changeNumber: 'Иваз кардани рақам',
+    changeEmail: 'Иваз кардани email',
   },
   reset: {
     title: 'Барқарорсозии парол',

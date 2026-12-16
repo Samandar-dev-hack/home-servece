@@ -25,7 +25,7 @@ export function useMe() {
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { phone: string; password: string }) =>
+    mutationFn: (input: { email: string; password: string }) =>
       api<{ user: SessionUser }>('/auth/login', { method: 'POST', body: input }),
     onSuccess: ({ user }) => {
       queryClient.setQueryData(ME_KEY, user);
@@ -36,6 +36,7 @@ export function useLogin() {
 export type CodeSent = { expiresIn: number; resendIn: number };
 
 export type RegisterInput = {
+  email: string;
   phone: string;
   password: string;
   fullName: string;
@@ -52,7 +53,7 @@ export function useRegisterStart() {
 export function useRegisterVerify() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { phone: string; code: string }) =>
+    mutationFn: (input: { email: string; code: string }) =>
       api<{ user: SessionUser }>('/auth/register/verify', { method: 'POST', body: input }),
     onSuccess: ({ user }) => {
       queryClient.setQueryData(ME_KEY, user);
@@ -62,7 +63,7 @@ export function useRegisterVerify() {
 
 export function usePasswordStart() {
   return useMutation({
-    mutationFn: (input: { phone: string }) =>
+    mutationFn: (input: { email: string }) =>
       api<CodeSent>('/auth/password/start', { method: 'POST', body: input }),
   });
 }
@@ -70,7 +71,7 @@ export function usePasswordStart() {
 export function usePasswordReset() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { phone: string; code: string; password: string }) =>
+    mutationFn: (input: { email: string; code: string; password: string }) =>
       api<{ user: SessionUser }>('/auth/password/reset', { method: 'POST', body: input }),
     onSuccess: ({ user }) => {
       queryClient.setQueryData(ME_KEY, user);

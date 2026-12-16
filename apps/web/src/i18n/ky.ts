@@ -3,6 +3,8 @@ import type { Dictionary } from './index';
 export const ky: Dictionary = {
   common: {
     appName: 'Home Service',
+    email: 'Email',
+    emailPlaceholder: 'name@gmail.com',
     phone: 'Телефон номери',
     phonePlaceholder: '+998 90 123 45 67',
     password: 'Сырсөз',
@@ -20,20 +22,21 @@ export const ky: Dictionary = {
     roleCustomer: 'Мен кардармын',
     roleMaster: 'Мен устамын',
     fullName: 'Аты-жөнү',
+    phoneHint: 'Уста сиз менен ушул номер аркылуу байланышат',
     passwordHint: 'Кеминде 8 белги',
     loginLink: 'Аккаунтум бар, кирүү',
   },
   code: {
     title: 'Кодду киргизиңиз',
-    sentTo: (phone: string) => `${phone} номерине SMS жөнөтүлдү`,
-    label: 'SMS код',
+    sentTo: (email: string) => `${email} дарегине код жөнөтүлдү`,
+    label: 'Email код',
     send: 'Код жөнөтүү',
     sendIn: (time: string) => `Код жөнөтүү — ${time}`,
     submit: 'Ырастоо',
     resend: 'Кайра жөнөтүү',
     resendIn: (time: string) => `Кайра жөнөтүү — ${time}`,
     resent: 'Жаңы код жөнөтүлдү',
-    changeNumber: 'Номерди өзгөртүү',
+    changeEmail: 'Email дарегин өзгөртүү',
   },
   reset: {
     title: 'Сырсөздү калыбына келтирүү',
