@@ -26,6 +26,7 @@ const SUMMARY_KEYS = [
 const DETAIL_KEYS = [
   ...SUMMARY_KEYS,
   'canCancel',
+  'canConfirm',
   'cancelReason',
   'description',
   'etaMinutes',
@@ -34,6 +35,8 @@ const DETAIL_KEYS = [
   'latitude',
   'longitude',
   'master',
+  'masterNote',
+  'materialsAmount',
   'photos',
 ].sort();
 
@@ -132,6 +135,9 @@ describe('orders', () => {
       etaSetAt: null,
       cancelReason: null,
       canCancel: true,
+      materialsAmount: null,
+      masterNote: null,
+      canConfirm: false,
     });
     expect(new Date(order.createdAt).toISOString()).toBe(order.createdAt);
     const events = await prisma.orderEvent.findMany({ where: { orderId: order.id } });
@@ -402,6 +408,57 @@ describe('orders', () => {
       });
       expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(status);
     }
+  });
+
+  it('lets the customer confirm the work once the master has finished', async () => {
+    const { agent, id } = await signedIn(server, customerA);
+    const master = await signedIn(server, masterA);
+    const order = await place(agent);
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { masterId: master.id, status: 'DONE_BY_MASTER', materialsAmount: 45000, masterNote: 'Rozetka almashtirildi' },
+    });
+    const done = await agent.get(`/api/orders/${order.id}`);
+    expect(done.body.order).toMatchObject({
+      status: 'DONE_BY_MASTER',
+      materialsAmount: 45000,
+      masterNote: 'Rozetka almashtirildi',
+      canConfirm: true,
+      canCancel: false,
+    });
+    const res = await agent.post(`/api/orders/${order.id}/confirm`);
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body.order).sort()).toEqual(DETAIL_KEYS);
+    expect(res.body.order).toMatchObject({ status: 'CONFIRMED', canConfirm: false, materialsAmount: 45000 });
+    expect(res.body.order.events.map((e: { status: string }) => e.status)).toEqual(['NEW', 'CONFIRMED']);
+    const row = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    expect(row.confirmedAt).toBeInstanceOf(Date);
+    const events = await prisma.orderEvent.findMany({ where: { orderId: order.id }, orderBy: { id: 'asc' } });
+    expect(events[1]).toMatchObject({ status: 'CONFIRMED', actorId: id });
+    const again = await agent.post(`/api/orders/${order.id}/confirm`);
+    expect(again.status).toBe(409);
+    expect(again.body).toEqual({ code: 'ORDER_WRONG_STATUS', message: "Buyurtma holati o'zgargan. Sahifani yangilang" });
+  });
+
+  it('confirms only a finished order of the caller', async () => {
+    const a = await signedIn(server, customerA);
+    const b = await signedIn(server, customerB);
+    const order = await place(a.agent);
+    for (const status of ['NEW', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'CANCELLED'] as const) {
+      await prisma.order.update({ where: { id: order.id }, data: { status } });
+      const res = await a.agent.post(`/api/orders/${order.id}/confirm`);
+      expect(res.status).toBe(409);
+      expect(res.body).toMatchObject({ code: 'ORDER_WRONG_STATUS' });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(status);
+    }
+    await prisma.order.update({ where: { id: order.id }, data: { status: 'DONE_BY_MASTER' } });
+    const foreign = await b.agent.post(`/api/orders/${order.id}/confirm`);
+    expect(foreign.status).toBe(404);
+    expect((await a.agent.post('/api/orders/abc/confirm')).status).toBe(404);
+    const master = await signedIn(server, masterA);
+    expect((await master.agent.post(`/api/orders/${order.id}/confirm`)).status).toBe(403);
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('DONE_BY_MASTER');
+    expect(await prisma.orderEvent.count({ where: { status: 'CONFIRMED' } })).toBe(0);
   });
 
   it('requires a 3 to 300 character reason to cancel', async () => {

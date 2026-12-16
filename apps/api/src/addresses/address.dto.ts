@@ -1,5 +1,5 @@
 import { httpError } from '../common/http-errors';
-import { asRecord, isCoordinate, isDbId, isPresent, isText } from '../common/parse';
+import { LATITUDE_MAX, LONGITUDE_MAX, asRecord, isCoordinate, isDbId, isPresent, isText } from '../common/parse';
 import { orderError } from '../orders/order.errors';
 
 export type AddressInput = {
@@ -17,8 +17,6 @@ const STREET_MAX = 120;
 const HOUSE_MAX = 20;
 const APARTMENT_MAX = 20;
 const LANDMARK_MAX = 120;
-const LATITUDE_MAX = 90;
-const LONGITUDE_MAX = 180;
 
 function optionalText(value: unknown, max: number): string | null {
   if (value === undefined || value === null) return null;

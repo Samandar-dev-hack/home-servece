@@ -6,6 +6,7 @@ import { bodyParseErrorHandler } from '../body-parse-error';
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export type PhotoMime = (typeof PHOTO_TYPES)[number];
+export const PHOTO_EXTENSIONS: Record<PhotoMime, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 

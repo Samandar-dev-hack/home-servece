@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { httpError } from './http-errors';
 
 const MAX_DB_INT = 2_147_483_647;
 
@@ -28,4 +29,14 @@ export function isPresent(value: unknown): boolean {
 
 export function isCoordinate(value: unknown, limit: number): value is number {
   return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit;
+}
+
+export const LATITUDE_MAX = 90;
+export const LONGITUDE_MAX = 180;
+const QUERY_COORDINATE = /^-?\d{1,3}(\.\d{1,20})?$/;
+
+export function parseQueryCoordinate(value: unknown, limit: number): number {
+  const parsed = typeof value === 'string' && QUERY_COORDINATE.test(value) ? Number(value) : Number.NaN;
+  if (!isCoordinate(parsed, limit)) throw httpError('BAD_REQUEST');
+  return parsed;
 }

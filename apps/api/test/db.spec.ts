@@ -28,7 +28,18 @@ describe('database', () => {
     const tables = await prisma.$queryRaw<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name <> '_prisma_migrations'`;
     expect(tables.map((t) => t.table_name).sort()).toEqual(
-      ['Address', 'District', 'MasterProfile', 'Order', 'OrderEvent', 'OrderPhoto', 'Service', 'User'].sort(),
+      [
+        'Address',
+        'District',
+        'MasterDistrict',
+        'MasterDocument',
+        'MasterProfile',
+        'Order',
+        'OrderEvent',
+        'OrderPhoto',
+        'Service',
+        'User',
+      ].sort(),
     );
     const types = await prisma.$queryRaw<{ typname: string }[]>`
       SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
@@ -46,6 +57,41 @@ describe('database', () => {
     expect(u.masterProfile?.status).toBe('PENDING');
     await prisma.user.delete({ where: { id: u.id } });
     expect(await prisma.masterProfile.count()).toBe(0);
+  });
+
+  it('gives a master profile no categories, no districts and an empty about by default', async () => {
+    const user = await prisma.user.create({
+      data: { phone: '+998901112233', passwordHash: 'x', fullName: 'Usta', role: 'MASTER' },
+    });
+    await prisma.$executeRaw`INSERT INTO "MasterProfile" ("userId") VALUES (${user.id})`;
+    const profile = await prisma.masterProfile.findUniqueOrThrow({
+      where: { userId: user.id },
+      include: { districts: true, documents: true },
+    });
+    expect(profile).toMatchObject({ status: 'PENDING', categories: [], about: '', appliedAt: null, districts: [], documents: [] });
+    const district = await prisma.district.findUniqueOrThrow({ where: { slug: 'chilonzor' } });
+    await prisma.masterDistrict.create({ data: { masterProfileId: profile.id, districtId: district.id } });
+    await expect(
+      prisma.masterDistrict.create({ data: { masterProfileId: profile.id, districtId: district.id } }),
+    ).rejects.toMatchObject({ code: 'P2002' });
+    await prisma.masterDocument.create({ data: { masterProfileId: profile.id, fileName: 'a.jpg', mime: 'image/jpeg', size: 1 } });
+    await prisma.user.delete({ where: { id: user.id } });
+    expect(await prisma.masterDistrict.count()).toBe(0);
+    expect(await prisma.masterDocument.count()).toBe(0);
+  });
+
+  it('adds nullable work report columns to orders', async () => {
+    const columns = await prisma.$queryRaw<{ column_name: string; is_nullable: string; data_type: string }[]>`
+      SELECT column_name, is_nullable, data_type FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'Order'
+        AND column_name IN ('materialsAmount', 'masterNote', 'doneAt', 'confirmedAt')
+      ORDER BY column_name`;
+    expect(columns).toEqual([
+      { column_name: 'confirmedAt', is_nullable: 'YES', data_type: 'timestamp without time zone' },
+      { column_name: 'doneAt', is_nullable: 'YES', data_type: 'timestamp without time zone' },
+      { column_name: 'masterNote', is_nullable: 'YES', data_type: 'text' },
+      { column_name: 'materialsAmount', is_nullable: 'YES', data_type: 'integer' },
+    ]);
   });
 
   it('gives addresses saved before the house field an empty house and no coordinates', async () => {

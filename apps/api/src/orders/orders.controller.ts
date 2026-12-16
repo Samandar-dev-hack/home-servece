@@ -46,6 +46,12 @@ export class OrdersController {
     return { order: await this.orders.cancel(user.id, parseId(id), body) };
   }
 
+  @Post(':id/confirm')
+  @HttpCode(200)
+  async confirm(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: OrderDetail }> {
+    return { order: await this.orders.confirm(user.id, parseId(id)) };
+  }
+
   @Post(':id/photos')
   async addPhoto(
     @CurrentUser() user: SessionUser,
@@ -56,6 +62,7 @@ export class OrdersController {
   }
 
   @Get(':id/photos/:photoId')
+  @Roles('CUSTOMER', 'MASTER')
   @Header('Cache-Control', 'private, max-age=3600')
   @Header('X-Content-Type-Options', 'nosniff')
   async photo(
@@ -63,7 +70,7 @@ export class OrdersController {
     @Param('id') id: string,
     @Param('photoId') photoId: string,
   ): Promise<StreamableFile> {
-    const { mime, data } = await this.photos.read(user.id, parseId(id), parseId(photoId));
+    const { mime, data } = await this.photos.read(user, parseId(id), parseId(photoId));
     return new StreamableFile(data, { type: mime });
   }
 }

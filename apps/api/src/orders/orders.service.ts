@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AddressInput, addressText } from '../addresses/address.dto';
 import { AddressesService } from '../addresses/addresses.service';
+import { masterError } from '../master/master.errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { DESCRIPTION_MIN, OrderInput, PlaceInput, parseCancelReason } from './order.dto';
 import { orderError } from './order.errors';
@@ -95,6 +96,20 @@ export class OrdersService {
       });
       if (count === 0) throw orderError('ORDER_CANNOT_CANCEL');
       await tx.orderEvent.create({ data: { orderId: id, status: 'CANCELLED', actorId: customerId, note: cancelReason } });
+    });
+    return this.detail(customerId, id);
+  }
+
+  async confirm(customerId: number, id: number): Promise<OrderDetail> {
+    const order = await this.prisma.order.findFirst({ where: { id, customerId }, select: { id: true } });
+    if (!order) throw new NotFoundException();
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: { id, customerId, status: 'DONE_BY_MASTER' },
+        data: { status: 'CONFIRMED', confirmedAt: new Date() },
+      });
+      if (count === 0) throw masterError('ORDER_WRONG_STATUS');
+      await tx.orderEvent.create({ data: { orderId: id, status: 'CONFIRMED', actorId: customerId } });
     });
     return this.detail(customerId, id);
   }

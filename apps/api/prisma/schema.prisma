@@ -35,11 +35,38 @@ model User {
 }
 
 model MasterProfile {
-  id        Int          @id @default(autoincrement())
-  userId    Int          @unique
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status    MasterStatus @default(PENDING)
-  createdAt DateTime     @default(now())
+  id         Int               @id @default(autoincrement())
+  userId     Int               @unique
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     MasterStatus      @default(PENDING)
+  categories ServiceCategory[] @default([])
+  about      String            @default("")
+  appliedAt  DateTime?
+  createdAt  DateTime          @default(now())
+  districts  MasterDistrict[]
+  documents  MasterDocument[]
+}
+
+model MasterDistrict {
+  masterProfileId Int
+  masterProfile   MasterProfile @relation(fields: [masterProfileId], references: [id], onDelete: Cascade)
+  districtId      Int
+  district        District      @relation(fields: [districtId], references: [id])
+
+  @@id([masterProfileId, districtId])
+  @@index([districtId])
+}
+
+model MasterDocument {
+  id              Int           @id @default(autoincrement())
+  masterProfileId Int
+  masterProfile   MasterProfile @relation(fields: [masterProfileId], references: [id], onDelete: Cascade)
+  fileName        String
+  mime            String
+  size            Int
+  createdAt       DateTime      @default(now())
+
+  @@index([masterProfileId])
 }
 
 enum ServiceCategory {
@@ -71,12 +98,13 @@ enum OrderStatus {
 }
 
 model District {
-  id        Int       @id @default(autoincrement())
-  slug      String    @unique
+  id        Int              @id @default(autoincrement())
+  slug      String           @unique
   city      String
   sortOrder Int
   addresses Address[]
   orders    Order[]
+  masters   MasterDistrict[]
 }
 
 model Service {
@@ -107,33 +135,37 @@ model Address {
 }
 
 model Order {
-  id           Int             @id @default(autoincrement())
-  customerId   Int
-  customer     User            @relation("CustomerOrders", fields: [customerId], references: [id])
-  masterId     Int?
-  master       User?           @relation("MasterOrders", fields: [masterId], references: [id], onDelete: SetNull)
-  serviceKey   String
-  category     ServiceCategory
-  description  String
-  urgent       Boolean
-  timeSlot     TimeSlot
-  priceKind    PriceKind
-  baseAmount   Int
-  surcharge    Int
-  total        Int
-  districtId   Int
-  district     District        @relation(fields: [districtId], references: [id])
-  addressText  String
-  latitude     Float?
-  longitude    Float?
-  status       OrderStatus     @default(NEW)
-  etaMinutes   Int?
-  etaSetAt     DateTime?
-  cancelReason String?
-  clientKey    String
-  createdAt    DateTime        @default(now())
-  events       OrderEvent[]
-  photos       OrderPhoto[]
+  id              Int             @id @default(autoincrement())
+  customerId      Int
+  customer        User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  masterId        Int?
+  master          User?           @relation("MasterOrders", fields: [masterId], references: [id], onDelete: SetNull)
+  serviceKey      String
+  category        ServiceCategory
+  description     String
+  urgent          Boolean
+  timeSlot        TimeSlot
+  priceKind       PriceKind
+  baseAmount      Int
+  surcharge       Int
+  total           Int
+  districtId      Int
+  district        District        @relation(fields: [districtId], references: [id])
+  addressText     String
+  latitude        Float?
+  longitude       Float?
+  status          OrderStatus     @default(NEW)
+  etaMinutes      Int?
+  etaSetAt        DateTime?
+  cancelReason    String?
+  materialsAmount Int?
+  masterNote      String?
+  doneAt          DateTime?
+  confirmedAt     DateTime?
+  clientKey       String
+  createdAt       DateTime        @default(now())
+  events          OrderEvent[]
+  photos          OrderPhoto[]
 
   @@unique([customerId, clientKey])
   @@index([customerId, createdAt])

@@ -1,24 +1,19 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { OrderStatus } from '@prisma/client';
+import { OrderStatus, Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { SessionUser } from '../auth/session-user';
+import { uploadDir } from '../common/uploads';
+import { loadMasterAccess, masterPhotoWhere } from '../master/master-access';
 import { PrismaService } from '../prisma/prisma.service';
 import { orderError } from './order.errors';
-import { PhotoMime, detectPhoto } from './photo-body';
+import { PHOTO_EXTENSIONS, detectPhoto } from './photo-body';
 
 const MAX_PHOTOS = 3;
-const EXTENSIONS: Record<PhotoMime, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
-
-function apiRoot(): string {
-  let dir = __dirname;
-  while (!existsSync(join(dir, 'package.json')) && dirname(dir) !== dir) dir = dirname(dir);
-  return dir;
-}
 
 function orderDir(orderId: number): string {
-  return join(resolve(process.env.UPLOAD_DIR ?? join(apiRoot(), 'uploads')), 'orders', String(orderId));
+  return uploadDir('orders', String(orderId));
 }
 
 export type StoredPhoto = { mime: string; data: Buffer };
@@ -33,7 +28,7 @@ export class OrderPhotosService {
     const mime = detectPhoto(body);
     if (!mime || !Buffer.isBuffer(body)) throw orderError('PHOTO_INVALID');
     const dir = orderDir(orderId);
-    const fileName = `${randomUUID()}${EXTENSIONS[mime]}`;
+    const fileName = `${randomUUID()}${PHOTO_EXTENSIONS[mime]}`;
     const path = join(dir, fileName);
     try {
       return await this.prisma.$transaction(async (tx) => {
@@ -51,11 +46,19 @@ export class OrderPhotosService {
     }
   }
 
-  async read(customerId: number, orderId: number, photoId: number): Promise<StoredPhoto> {
-    const photo = await this.prisma.orderPhoto.findFirst({ where: { id: photoId, orderId, order: { customerId } } });
+  async read(user: SessionUser, orderId: number, photoId: number): Promise<StoredPhoto> {
+    const order = await this.viewerWhere(user);
+    if (!order) throw new NotFoundException();
+    const photo = await this.prisma.orderPhoto.findFirst({ where: { id: photoId, orderId, order } });
     if (!photo) throw new NotFoundException();
     const data = await readFile(join(orderDir(orderId), photo.fileName)).catch(() => null);
     if (!data) throw new NotFoundException();
     return { mime: photo.mime, data };
+  }
+
+  private async viewerWhere(user: SessionUser): Promise<Prisma.OrderWhereInput | null> {
+    if (user.role === 'CUSTOMER') return { customerId: user.id };
+    if (user.role === 'MASTER') return masterPhotoWhere(user.id, await loadMasterAccess(this.prisma, user.id));
+    return null;
   }
 }
