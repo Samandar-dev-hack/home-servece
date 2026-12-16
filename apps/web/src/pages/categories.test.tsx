@@ -92,8 +92,32 @@ describe('customer categories', () => {
     renderAt('/mijoz/xizmat/elektr');
     expect(await screen.findByRole('heading', { name: 'Elektrik', level: 1 })).toBeInTheDocument();
     expect(screen.queryByText('Buyurtma berish tez orada ishga tushadi')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Yangi liniya tortish' }));
+    await user.click(screen.getByRole('button', { name: /^Yangi liniya tortish/ }));
     expect(screen.getByRole('status')).toHaveTextContent('Buyurtma berish tez orada ishga tushadi');
+  });
+
+  it('shows the labour price next to each electrical service', async () => {
+    mockMe(customer);
+    renderAt('/mijoz/xizmat/elektr');
+    expect(await screen.findByRole('heading', { name: 'Elektrik', level: 1 })).toBeInTheDocument();
+    const buttons = within(screen.getByRole('list')).getAllByRole('button');
+    expect(buttons.map((b) => b.textContent?.replace(/ /g, ' '))).toEqual([
+      "Rozetka yoki kalit almashtirish60 000 so'm",
+      "Chiroq yoki qandil o'rnatish100 000 so'm",
+      "Avtomatni tekshirish va almashtirish80 000 so'm",
+      "Sim ta'miri, qisqa tutashuv100 000 so'm",
+      "Yangi liniya tortish150 000 so'mdan",
+      "Boshqa muammoUsta ko'rib aytadi",
+    ]);
+    expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
+  });
+
+  it('shows no prices and no price note for plumbing yet', async () => {
+    mockMe(customer);
+    renderAt('/mijoz/xizmat/santexnika');
+    expect(await screen.findByRole('heading', { name: 'Santexnik', level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText(/so'm/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Material alohida/)).not.toBeInTheDocument();
   });
 
   it('shows the not-found page for an unknown category', async () => {

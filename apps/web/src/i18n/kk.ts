@@ -35,6 +35,12 @@ export const kk: Dictionary = {
   categories: {
     back: 'Артқа',
     comingSoon: 'Тапсырыс беру жақында іске қосылады',
+    price: {
+      fixed: (amount: string) => `${amount} сум`,
+      from: (amount: string) => `${amount} сумнан бастап`,
+      onSite: 'Шебер көріп айтады',
+    },
+    priceNote: 'Баға — шебердің еңбекақысы. Материал бөлек төленеді.',
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',

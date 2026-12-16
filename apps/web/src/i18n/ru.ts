@@ -35,6 +35,12 @@ export const ru: Dictionary = {
   categories: {
     back: 'Назад',
     comingSoon: 'Оформление заказа скоро заработает',
+    price: {
+      fixed: (amount: string) => `${amount} сум`,
+      from: (amount: string) => `от ${amount} сум`,
+      onSite: 'Мастер скажет после осмотра',
+    },
+    priceNote: 'Цена — оплата работы мастера. Материалы оплачиваются отдельно.',
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',

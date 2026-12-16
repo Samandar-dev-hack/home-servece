@@ -35,6 +35,12 @@ export const tg: Dictionary = {
   categories: {
     back: 'Бозгашт',
     comingSoon: 'Фармоиш додан ба наздикӣ фаъол мешавад',
+    price: {
+      fixed: (amount: string) => `${amount} сӯм`,
+      from: (amount: string) => `аз ${amount} сӯм`,
+      onSite: 'Усто дида мегӯяд',
+    },
+    priceNote: 'Нарх — музди кори усто. Мавод алоҳида пардохт мешавад.',
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',

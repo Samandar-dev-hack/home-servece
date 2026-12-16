@@ -35,6 +35,12 @@ export const en: Dictionary = {
   categories: {
     back: 'Back',
     comingSoon: 'Ordering will be available soon',
+    price: {
+      fixed: (amount: string) => `${amount} UZS`,
+      from: (amount: string) => `from ${amount} UZS`,
+      onSite: 'The technician quotes on site',
+    },
+    priceNote: "Price is the technician's labour. Materials are paid separately.",
     titles: {
       elektr: 'Electrician',
       santexnika: 'Plumber',

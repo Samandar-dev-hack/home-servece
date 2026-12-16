@@ -33,6 +33,12 @@ export const uz = {
   categories: {
     back: 'Orqaga',
     comingSoon: 'Buyurtma berish tez orada ishga tushadi',
+    price: {
+      fixed: (amount: string) => `${amount} so'm`,
+      from: (amount: string) => `${amount} so'mdan`,
+      onSite: "Usta ko'rib aytadi",
+    },
+    priceNote: "Narx — ustaning ish haqi. Material alohida to'lanadi.",
     titles: {
       elektr: 'Elektrik',
       santexnika: 'Santexnik',

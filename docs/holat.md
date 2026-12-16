@@ -45,7 +45,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/api/client.ts`, `src/api/errors.ts` | `api()` va xato kodini tanlangan tildagi matnga aylantirish |
 | `src/i18n/` | 6 til lug'ati (`uz` asosiy, `kk`, `ky`, `tg`, `ru`, `en`), til tugmasi |
 | `src/theme/` | Tun/kun ko'rinishi |
-| `src/catalog/categories.ts` | Elektrik va Santexnik xizmatlari ro'yxati |
+| `src/catalog/categories.ts` | Elektrik va Santexnik xizmatlari ro'yxati va narxlari (`servicePrices`) |
 | `src/pages/` | Kirish, ro'yxatdan o'tish, mijoz/usta/admin bosh sahifalari, bo'lim sahifasi |
 | `src/components/` | `Button`, `Field`, `FormError`, `AppHeader`, `AuthLayout`, `LanguageSwitcher`, `ThemeToggle`, bayroqlar |
 
@@ -62,6 +62,10 @@ To'liq: `docs/ishga-tushirish.md`.
 
 - 0-bosqich: kirish, uch rol (mijoz, usta, admin), rol bo'yicha sahifalar, admin hisobi.
 - Mijozda Elektrik va Santexnik bo'limlari va xizmatlar ro'yxati (buyurtma hali yo'q).
+- **Elektrik narxlari** (Samandar tasdiqladi, 2026-12-16; ish haqi, material alohida, usta kelishi narx ichida):
+  rozetka/kalit 60 000, chiroq/qandil 100 000, avtomat 80 000, sim ta'miri 100 000, yangi liniya 150 000 dan,
+  boshqa — usta ko'rib aytadi. Internetdagi Toshkent narxlaridan (DomService, Ustabor, Service-eco, OLX) olingan,
+  taxminiy; 1-bosqichda serverga, 2-bosqichda admin panelida o'zgartiriladigan bo'ladi.
 - 6 til (bayroqli tugma), tun/kun ko'rinishi, server xatolari tanlangan tilda.
 - Kompyuterda telefon ramkasi; telefonda Wi-Fi orqali ochish (`pnpm dev:telefon`).
 - **Kirish telefon + parol, kodsiz** (Samandar qarori, 2026-12-16): ro'yxatdan o'tish bitta qadam; parolni unutganda
@@ -82,7 +86,7 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 ## Ochiq savollar (Samandar)
 
 1. Platforma foizi necha foiz?
-2. Toshkent uchun xizmatlar narxlari.
+2. Santexnik xizmatlari narxlari (elektrik narxlari tayyor).
 3. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
 
 ## Ishga tushirishdan oldin (5-bosqich)

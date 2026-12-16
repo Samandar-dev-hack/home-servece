@@ -4,6 +4,11 @@
 
 ## 2026-12-16
 
+- Toshkent elektrik narxlari internetdan yig'ildi; Samandar taklifni tasdiqladi. Bo'lim sahifasida har xizmat yonida
+  narx va «Material alohida» izohi (6 tilda). Santexnik narxlari hali yo'q. Sayt testlari: 113.
+- Xato: brauzer tekshiruvida demo mijoz paroli boshqa tab'dagi domservice.uz ga yuborilib ketdi (404). Demo
+  parollar darhol yangilandi.
+
 - Samandar qarori: email/kod o'rniga **telefon + parol, kodsiz** (Resend hisobi va domen ishi ko'p). Reja `1a92ea7`;
   server `bff0c4a`, sayt `3f6f1ea`, hujjatlar `9aa16ba`. Tekshirildi; brauzerda ro'yxatdan o'tish va noto'g'ri parol
   sinaldi. Testlar: server 81, sayt 111. Demo hisoblar telefon bilan yangilandi.
