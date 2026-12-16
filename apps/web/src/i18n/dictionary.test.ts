@@ -49,43 +49,40 @@ describe('Dictionary', () => {
   });
 
   it.each(languages.map((language) => language.code))(
-    '%s keeps the email in the code line and the time on the resend button',
+    '%s never mentions SMS, email or a code',
     (code) => {
-      expect(dictionaries[code].code.sentTo('ali@misol.uz')).toContain('ali@misol.uz');
-      expect(dictionaries[code].code.resendIn('0:59')).toContain('0:59');
-      expect(dictionaries[code].code.sendIn('0:42')).toContain('0:42');
+      const dictionary = dictionaries[code];
+      expect(Object.keys(dictionary)).not.toContain('code');
+      expect(Object.keys(dictionary)).not.toContain('reset');
+      for (const [path, value] of leaves(dictionary)) {
+        expect(path).not.toMatch(/email|forgot|phoneHint|^errors\.CODE_/i);
+        expect(value, path).not.toMatch(/sms|e-?mail|@|почт|пошт/i);
+      }
     },
   );
 
-  it.each(languages.map((language) => language.code))('%s never mentions SMS', (code) => {
-    for (const [path, value] of leaves(dictionaries[code])) {
-      expect(value, path).not.toMatch(/sms/i);
-    }
-  });
-
-  it('uses the Uzbek texts from the email sign-in plan', () => {
-    expect(uz.common.email).toBe('Email');
-    expect(uz.register.phoneHint).toBe("Usta siz bilan shu raqam orqali bog'lanadi");
-    expect(uz.code.sentTo('ali@misol.uz')).toBe('ali@misol.uz manziliga kod yuborildi');
-    expect(uz.code.label).toBe('Email kod');
-    expect(uz.code.changeEmail).toBe("Emailni o'zgartirish");
-    expect(uz.code.send).toBe('Kod yuborish');
+  it('uses the Uzbek texts from the phone sign-in plan', () => {
+    expect(uz.login.title).toBe('Kirish');
+    expect(uz.login.submit).toBe('Kirish');
+    expect(uz.common.phone).toBe('Telefon raqam');
+    expect(uz.common.password).toBe('Parol');
+    expect(uz.register.submit).toBe("Ro'yxatdan o'tish");
+    expect(uz.register.loginLink).toBe('Hisobim bor, kirish');
+    expect(uz.register.roleCustomer).toBe('Men mijozman');
+    expect(uz.register.roleMaster).toBe('Men ustaman');
+    expect(uz.register.fullName).toBe('Ism va familiya');
+    expect(uz.register.passwordHint).toBe('Kamida 8 ta belgi');
+    expect(uz.register.roleLegend).toBe("Kim sifatida ro'yxatdan o'tasiz?");
+    expect(uz.errors.PHONE_TAKEN).toBe("Bu raqam ro'yxatdan o'tgan");
+    expect(uz.errors.BAD_CREDENTIALS).toBe("Telefon yoki parol noto'g'ri");
   });
 
   it.each(languages.map((language) => language.code))(
-    '%s shows the same password hint on the reset page as on registration',
-    (code) => {
-      expect(dictionaries[code].reset.passwordHint).toBe(dictionaries[code].register.passwordHint);
-    },
-  );
-
-  it.each(languages.map((language) => language.code))(
-    '%s keeps the app name and the phone sample untranslated and shows an email sample',
+    '%s keeps the app name and the phone sample untranslated',
     (code) => {
       expect(dictionaries[code].common.appName).toBe('Home Service');
       expect(dictionaries[code].common.phonePlaceholder).toBe(uz.common.phonePlaceholder);
-      expect(dictionaries[code].common.emailPlaceholder).toMatch(/^\S+@gmail\.com$/);
-      expect(dictionaries[code].errors.EMAIL_INVALID).toContain(dictionaries[code].common.emailPlaceholder);
+      expect(dictionaries[code].errors.PHONE_INVALID).toContain(uz.common.phonePlaceholder);
     },
   );
 });

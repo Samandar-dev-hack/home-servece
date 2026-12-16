@@ -3,14 +3,12 @@ import { uz } from '../i18n/uz';
 export class ApiError extends Error {
   status: number;
   code: string;
-  retryIn?: number;
 
-  constructor(status: number, code: string, message: string, retryIn?: number) {
+  constructor(status: number, code: string, message: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
-    this.retryIn = retryIn;
   }
 }
 
@@ -41,12 +39,11 @@ export async function api<T>(path: string, init: RequestOptions = {}): Promise<T
   }
 
   if (!response.ok) {
-    const body = (data ?? {}) as { code?: unknown; message?: unknown; retryIn?: unknown };
+    const body = (data ?? {}) as { code?: unknown; message?: unknown };
     throw new ApiError(
       response.status,
       typeof body.code === 'string' ? body.code : 'UNKNOWN',
       typeof body.message === 'string' ? body.message : '',
-      typeof body.retryIn === 'number' ? body.retryIn : undefined,
     );
   }
 

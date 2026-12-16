@@ -10,7 +10,7 @@ import { useT } from '../i18n/LanguageProvider';
 
 export default function Login() {
   const t = useT();
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
   const login = useLogin();
@@ -20,7 +20,7 @@ export default function Login() {
     if (login.isPending) {
       return;
     }
-    login.mutate({ email, password }, { onSuccess: () => navigate('/') });
+    login.mutate({ phone, password }, { onSuccess: () => navigate('/') });
   }
 
   const message = login.error ? errorText(login.error, t) : undefined;
@@ -29,15 +29,13 @@ export default function Login() {
     <AuthLayout title={t.login.title}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field
-          label={t.common.email}
-          name="email"
-          type="email"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder={t.common.emailPlaceholder}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          label={t.common.phone}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          placeholder={t.common.phonePlaceholder}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
         />
         <Field
           label={t.common.password}
@@ -47,12 +45,6 @@ export default function Login() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <Link
-          to="/parol-tiklash"
-          className="-mt-2 flex min-h-11 items-center self-end text-sm font-semibold text-brand-ink"
-        >
-          {t.login.forgotPassword}
-        </Link>
         <FormError message={message} />
         <Button variant="primary" type="submit" disabled={login.isPending}>
           {t.login.submit}

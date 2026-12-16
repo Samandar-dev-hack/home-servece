@@ -49,7 +49,6 @@ const user = userEvent.setup();
 
 const customer: SessionUser = {
   id: 1,
-  email: 'ali@misol.uz',
   phone: '+998901234567',
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
@@ -86,7 +85,6 @@ describe('role routing', () => {
   it('shows the pending notice to a master who is not approved yet', async () => {
     mockMe({
       id: 2,
-      email: 'usta@misol.uz',
       phone: '+998901112233',
       fullName: 'Usta',
       role: 'MASTER',
@@ -110,16 +108,11 @@ describe('role routing', () => {
     expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
   });
 
-  it('opens the password reset page for an anonymous visitor', async () => {
+  it('has no password reset page any more', async () => {
     mockMe(null);
     renderAt('/parol-tiklash');
-    expect(await screen.findByRole('heading', { name: 'Parolni tiklash' })).toBeInTheDocument();
-  });
-
-  it('sends a logged-in user away from the password reset page to their home', async () => {
-    mockMe(customer);
-    renderAt('/parol-tiklash');
-    expect(await screen.findByText('Assalomu alaykum, Ali Valiyev')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sahifa topilmadi' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Kirish' })).not.toBeInTheDocument();
   });
 
   it('shows nothing but the loading text while the session is being checked', () => {
@@ -135,7 +128,6 @@ describe('role routing', () => {
         ? json(200, {
             user: {
               id: 9,
-              email: 'admin@misol.uz',
               phone: '+998900000000',
               fullName: 'Admin',
               role: 'ADMIN',
@@ -158,7 +150,6 @@ describe('role routing', () => {
         return json(200, {
           user: {
             id: 9,
-            email: 'admin@misol.uz',
             phone: '+998900000000',
             fullName: 'Admin',
             role: 'ADMIN',
@@ -181,7 +172,6 @@ describe('role routing', () => {
   it('does not show the previous admin counts to the next user after logout', async () => {
     const admin = (id: number): SessionUser => ({
       id,
-      email: 'admin@misol.uz',
       phone: '+998900000000',
       fullName: 'Admin',
       role: 'ADMIN',
@@ -213,7 +203,7 @@ describe('role routing', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Chiqish' }));
     await screen.findByRole('heading', { name: 'Kirish' });
-    await user.type(screen.getByLabelText('Email'), 'admin@misol.uz');
+    await user.type(screen.getByLabelText('Telefon raqam'), '90 000 00 00');
     await user.type(screen.getByLabelText('Parol'), 'parol-12345');
     await user.click(screen.getByRole('button', { name: 'Kirish' }));
     expect(await screen.findByText('Yuklanmoqda…')).toBeInTheDocument();
