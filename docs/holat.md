@@ -108,7 +108,7 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Hozir ketayotgan ish
 
-Yo'q — keyingi qadamni Samandar tanlaydi.
+3-bosqich — usta ekranlari (Samandar tanlovi, 2-bosqichdan oldin). Reja: `docs/rejalar/2026-12-17-bosqich-3-usta.md`.
 
 ## Keyingi qadamlar
 
