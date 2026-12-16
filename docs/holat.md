@@ -29,7 +29,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 |---|---|
 | `src/main.ts`, `src/app.factory.ts` | `.env` ni o'qish, `createApp()`: `/api` prefiks, cookie, xato filtri |
 | `src/error.filter.ts`, `src/common/http-errors.ts`, `src/body-parse-error.ts` | Hamma xato `{code, message}` (o'zbekcha) |
-| `src/auth/` | Ro'yxatdan o'tish, kirish, chiqish, `me`, kod bilan tasdiqlash, parolni tiklash, `AuthGuard`, `RolesGuard`, xato jadvali `auth.errors.ts` |
+| `src/auth/` | Ro'yxatdan o'tish va kirish (telefon + parol), chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
 | `src/admin/` | `GET /api/admin/overview`, `ensureAdmin` |
 | `src/prisma/`, `prisma/schema.prisma`, `prisma/migrations/` | Baza; qo'llangan migratsiyalar tahrirlanmaydi |
 | `prisma/seed-admin.ts` | `pnpm --filter api seed:admin` — adminni `.env` dan yaratadi |
@@ -41,13 +41,13 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 |---|---|
 | `src/main.tsx`, `src/routes.tsx`, `src/AppProviders.tsx` | Kirish nuqtasi, yo'llar, til va tema provayderlari |
 | `src/components/PhoneShell.tsx` | Kompyuterda telefon ramkasi (sichqonchali ekran ≥ 600 px) |
-| `src/auth/` | `useMe` va boshqa hooklar, `RequireRole`, rol bo'yicha bosh sahifa, teskari sanash |
+| `src/auth/` | `useMe`, `useLogin`, `useRegister`, `useLogout`, `RequireRole`, rol bo'yicha bosh sahifa |
 | `src/api/client.ts`, `src/api/errors.ts` | `api()` va xato kodini tanlangan tildagi matnga aylantirish |
 | `src/i18n/` | 6 til lug'ati (`uz` asosiy, `kk`, `ky`, `tg`, `ru`, `en`), til tugmasi |
 | `src/theme/` | Tun/kun ko'rinishi |
 | `src/catalog/categories.ts` | Elektrik va Santexnik xizmatlari ro'yxati |
-| `src/pages/` | Kirish, ro'yxatdan o'tish, parolni tiklash, mijoz/usta/admin bosh sahifalari, bo'lim sahifasi |
-| `src/components/` | `Button`, `Field`, `FormError`, `CodeStep`, `AppHeader`, `AuthLayout`, `LanguageSwitcher`, `ThemeToggle`, bayroqlar |
+| `src/pages/` | Kirish, ro'yxatdan o'tish, mijoz/usta/admin bosh sahifalari, bo'lim sahifasi |
+| `src/components/` | `Button`, `Field`, `FormError`, `AppHeader`, `AuthLayout`, `LanguageSwitcher`, `ThemeToggle`, bayroqlar |
 
 **Boshqalar:** `scripts/db.mjs` (`pnpm db:start|stop|status` — loyihaning o'z Postgres'i `D:\home-service-db`, port
 5433), `dizayn/` (logo va ekran qoralamalari).
@@ -55,7 +55,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 ## Ishga tushirish (qisqa)
 
 `pnpm dev:api` (bazani ham yoqadi) va `pnpm dev:telefon` (sayt, telefondan ham ochiladi) — ikkita oynada.
-Sayt `http://localhost:5190`. Sinovda tasdiqlash kodi `pnpm dev:api` oynasida chiqadi. Testlar: `pnpm test`.
+Sayt `http://localhost:5190`. Testlar: `pnpm test`.
 To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
@@ -64,11 +64,11 @@ To'liq: `docs/ishga-tushirish.md`.
 - Mijozda Elektrik va Santexnik bo'limlari va xizmatlar ro'yxati (buyurtma hali yo'q).
 - 6 til (bayroqli tugma), tun/kun ko'rinishi, server xatolari tanlangan tilda.
 - Kompyuterda telefon ramkasi; telefonda Wi-Fi orqali ochish (`pnpm dev:telefon`).
-- **Kirish email + parol** (Samandar qarori, 2026-12-16, SMS o'rniga): ro'yxatdan o'tish va parolni tiklash emailga
-  kelgan 6 xonali kod bilan; telefon faqat aloqa uchun (takrorlanishi mumkin). Reja `docs/rejalar/2026-12-16-email-kirish.md`.
-  Sinovda kod `pnpm dev:api` oynasida `EMAIL → … : Tasdiqlash kodingiz: 123456` qatori bo'lib chiqadi.
-- Demo hisoblar (faqat lokal bazada): `demo.mijoz@example.com`, `demo.usta@example.com`, admin `.env` dagi
-  `ADMIN_EMAIL`; parollar `C:\Users\Админ\Desktop\home-service-demo-hisoblar.txt` da (git'da yo'q).
+- **Kirish telefon + parol, kodsiz** (Samandar qarori, 2026-12-16): ro'yxatdan o'tish bitta qadam; parolni unutganda
+  hozircha admin tiklaydi (2-bosqich). Reja `docs/rejalar/2026-12-16-telefon-kirish.md`. SMS va email kod bilan
+  tasdiqlash git tarixida bor (`b646063`/`d24f99c` SMS, `1584111`/`a81bb1e` email) — kerak bo'lsa qayta ulanadi.
+- Demo hisoblar (faqat lokal bazada): mijoz `+998 90 111 11 11`, usta `+998 90 222 22 22`, admin `.env` dagi
+  `ADMIN_PHONE`; parollar `C:\Users\Админ\Desktop\home-service-demo-hisoblar.txt` da (git'da yo'q).
 
 ## Hozir ketayotgan ish
 
@@ -77,8 +77,7 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 ## Keyingi qadamlar
 
 1. 1-bosqich — mijoz buyurtmasi (yo'l xaritasi, 5-bo'lim). Avval dizayn, keyin reja.
-2. Ochiq: ro'yxatdan o'tishdagi telefon izohi («Usta siz bilan shu raqam orqali bog'lanadi») usta bo'lib ro'yxatdan
-   o'tayotganga ham chiqadi — Samandar bilan matnni kelishish.
+2. Saytda parolni tiklash yo'li yo'q — 2-bosqichda admin paneliga «parolni tiklash» qo'shiladi.
 
 ## Ochiq savollar (Samandar)
 
@@ -88,14 +87,14 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Ishga tushirishdan oldin (5-bosqich)
 
-- Email xizmati (Resend) hisobi, haqiqiy xat sinovi; `EMAIL_DAILY_BUDGET` ni xizmatning kunlik chegarasiga
-  moslash (Resend bepul tarifi kuniga taxminan 100 xat — tekshirish).
-- Migratsiya `20261216120000_email_login` hamma foydalanuvchilarni o'chiradi — haqiqiy foydalanuvchilari bor bazaga
-  hech qachon qo'llanmasin (hozir server bazasi yo'q, shuning uchun xavfsiz).
-- Kod suiiste'moliga qarshi himoya: bitta manzilni 15 noto'g'ri urinish bilan 24 soatga bloklash, umumiy kunlik
-  byudjetni tugatish, `ali+1@gmail.com` kabi taxalluslar bilan cheklovni aylanib o'tish — «robot emasman»
-  tekshiruvi va/yoki IP bo'yicha kunlik chegara.
-- Proksi sozlamasi (`trust proxy`) va urinishlar chegarasini IP emas, noto'g'ri urinish bo'yicha hisoblash.
+- **Migratsiyalar** `20261216120000_email_login` (hamma foydalanuvchilarni o'chiradi) va `20261216150000_phone_login`
+  (takroriy telefonli hisoblardan eng eskisidan boshqasini o'chiradi) — server bazasi birinchi marta noldan yaratiladi,
+  ular haqiqiy foydalanuvchilari bor bazaga hech qachon qo'llanmasin. Serverga chiqishdan oldin migratsiyalarni bitta
+  toza boshlang'ich migratsiyaga yig'ish tavsiya etiladi.
+- **Parol taxminiga qarshi:** hozir yagona himoya — IP bo'yicha throttle (daqiqasiga 5). Proksi sozlamasi
+  (`trust proxy`), bitta raqam bo'yicha noto'g'ri urinishlarni sanash va vaqtincha bloklash.
+- Telefonni tasdiqlash (SMS — Eskiz.uz) kerak bo'lsa, git tarixidagi kodni qayta ulash; `PHONE_TAKEN` raqam ro'yxatda
+  borligini oshkor qiladi (Samandar qarori kutilmoqda).
 - Qozoq, qirg'iz, tojik (rus, ingliz) matnlarini ona tili egasi tekshiradi.
 - Admin sahifalari telefon ramkasidan chiqariladi (keng jadvallar).
 

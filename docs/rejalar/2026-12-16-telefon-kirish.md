@@ -1,5 +1,7 @@
 # Telefon va parol bilan kirish (kodsiz) — ish rejasi
 
+> **Holat: tayyor (2026-12-16; server `bff0c4a`, sayt `3f6f1ea`, hujjatlar `9aa16ba`).**
+
 > Sana: 2026-12-16. **Samandar qarori:** email va kod yuborish olib tashlanadi — «oddiy telefon nomer orqali
 > qilamiz, buning ishi ko'p ekan» (Resend hisobini ochish, domen). Kirish **telefon + parol**, tasdiqlash kodi yo'q.
 > Oldingi rejalar (`2026-12-16-sms-tasdiqlash.md`, `2026-12-16-email-kirish.md`) endi amal qilmaydi; ularning kodi

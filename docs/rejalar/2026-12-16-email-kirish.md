@@ -1,5 +1,7 @@
 # Email bilan kirish va email kod — ish rejasi
 
+> **Amal qilmaydi (2026-12-16):** Samandar qarori bilan telefon + parol, kodsiz — `2026-12-16-telefon-kirish.md`.
+
 > Sana: 2026-12-16. **Samandar qarori:** SMS kod olib tashlanadi; ro'yxatdan o'tish email kod bilan tasdiqlanadi,
 > kirish telefon o'rniga **email va parol** bilan bo'ladi. Claude tavsiyasi (telefon + SMS) ko'rib chiqilib,
 > rad etildi. Oldingi reja: `2026-12-16-sms-tasdiqlash.md` (endi amal qilmaydi; tarix uchun qoladi).

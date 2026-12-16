@@ -4,6 +4,10 @@
 
 ## 2026-12-16
 
+- Samandar qarori: email/kod o'rniga **telefon + parol, kodsiz** (Resend hisobi va domen ishi ko'p). Reja `1a92ea7`;
+  server `bff0c4a`, sayt `3f6f1ea`, hujjatlar `9aa16ba`. Tekshirildi; brauzerda ro'yxatdan o'tish va noto'g'ri parol
+  sinaldi. Testlar: server 81, sayt 111. Demo hisoblar telefon bilan yangilandi.
+
 - SMS kod bilan tasdiqlash qurildi (server + sayt, tekshirildi, brauzerda sinaldi) — `b646063`, `d24f99c`.
 - Kirish kartasi ekran o'rtasiga tushirildi — `83631a0`.
 - Samandar qarori: SMS o'rniga email bilan kirish — reja `ab52310`; server `1584111`, `fc63621`; sayt `a81bb1e`.
