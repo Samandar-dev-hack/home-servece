@@ -94,13 +94,16 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. 1-bosqich — mijoz buyurtmasi (yo'l xaritasi, 5-bo'lim). Avval dizayn, keyin reja.
+1. 1-bosqich — mijoz buyurtmasi (yo'l xaritasi, 5-bo'lim). Avval dizayn, keyin reja. Unga DomService'dan olingan 5 g'oya
+   qo'shildi (ishonch qatori, «Qanday ishlaydi», shoshilinch chaqiruv, ko'rik narxi 50 000, usta kelish vaqti) —
+   animatsiyali chizma `dizayn/1-bosqich-goyalar.html`.
 2. Saytda parolni tiklash yo'li yo'q — 2-bosqichda admin paneliga «parolni tiklash» qo'shiladi.
 
 ## Ochiq savollar (Samandar)
 
 1. Platforma foizi necha foiz?
 2. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+3. Shoshilinch chaqiruv ustamasi, kafolat muddati (30 kun yoki 3 oy), ish vaqti — `yol-xaritasi.md` 8-bo'lim.
 
 ## Ishga tushirishdan oldin (5-bosqich)
 

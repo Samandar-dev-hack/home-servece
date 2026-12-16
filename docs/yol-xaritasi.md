@@ -99,6 +99,13 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Frontend:** ⬜ buyurtma berish (3 qadam) · ⬜ buyurtmalarim · ⬜ buyurtma holati · ⬜ profil va manzillar
 - **Dizayn:** ⬜ buyurtma berish · ⬜ buyurtmalarim · ⬜ profil
 - **Ilova:** ⬜ saytni telefonga o'rnatish (belgi, nom, to'liq ekran)
+- **Qo'shimcha g'oyalar** (DomService saytidan olingan, Samandar tasdiqladi 2026-12-16; animatsiyali chizma
+  `dizayn/1-bosqich-goyalar.html`):
+  1. ⬜ **Ishonch qatori** bosh sahifada: «Narx oldindan · Material alohida · Usta tekshirilgan» — yozuvlar birin-ketin chiqadi.
+  2. ⬜ **«Qanday ishlaydi» — 3 qadam:** xizmatni tanlaysiz → usta qabul qiladi → ish tugagach tasdiqlaysiz; qadamlar navbat bilan yonadi.
+  3. ⬜ **Shoshilinch chaqiruv** (uchqun, hid, suv toshqini): qizil tugma, atrofida halqa; buyurtma navbatda birinchi, narxga ustama. Backend: buyurtmada `urgent` belgisi.
+  4. ⬜ **Ko'rik narxi** «Boshqa muammo» uchun: «Usta kelib ko'radi — 50 000 so'm. Ish bajarilsa, ish narxidan ayiriladi.» Matn yozilgach karta chiqadi.
+  5. ⬜ **Usta kelish vaqti** holat sahifasida: «Usta yo'lda — ~25 daqiqa», yo'lak va sanoq. Daqiqani usta «Yo'ldaman» bosganda kiritadi (3-bosqich); 1-bosqichda maydon va ko'rinish tayyorlanadi.
 
 ### 2-bosqich — admin
 - **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ buyurtmani ustaga belgilash · ⬜ xizmat va narxlarni boshqarish · ✅ parolni tiklash (SMS kod bilan, 2026-12-16)
@@ -122,6 +129,13 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - ⬜ Mehmon uchun bosh sahifa, xizmatlar va narxlar, yordam sahifasi
 - ⬜ Server, domen, zaxira nusxa
 - ⬜ Birinchi ustalar va narxlar ro'yxatini kiritish
+
+### DomService'dan keyingi bosqichlarga olingan g'oyalar (2026-12-16)
+- **Kafolat** va **baho/izoh** — 4-bosqichda allaqachon bor (kafolat 30 kun; muddatni Samandar tasdiqlaydi).
+- ⬜ **Birinchi buyurtmaga chegirma** (10–15%) — platforma foizi hal bo'lgach, 4-bosqich.
+- ⬜ **Yordam tugmasi** (qo'ng'iroq, Telegram) va **ko'p so'raladigan savollar** — 5-bosqichdagi yordam sahifasi bilan.
+- ⬜ **Ish vaqti** (masalan 08:00–20:00; kechki buyurtma ertalabga) — 2-bosqich, admin sozlamasi.
+- Olinmaydi: «2500+ buyurtma», «98% mamnun» kabi raqamlar — faqat bizning haqiqiy ma'lumotimiz bo'lganda.
 
 ### Keyingi bosqichlar (tartib bilan)
 1. Telegram bot orqali xabarlar
@@ -164,3 +178,6 @@ Har bosqich bir xil yo'ldan o'tadi:
 1. Platforma foizi necha foiz?
 2. Xizmatlar ro'yxati va narxlari (Toshkent uchun) — Samandar tuzadi.
 3. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+4. Shoshilinch chaqiruv ustamasi qancha (masalan +30% yoki qat'iy summa)?
+5. Kafolat muddati: 30 kun qoladimi yoki 3 oy?
+6. Ish vaqti (masalan 08:00–20:00) va shoshilinch chaqiruv kechasi ham ishlaydimi?
