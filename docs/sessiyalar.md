@@ -5,7 +5,8 @@
 ## 2026-12-16
 
 - Toshkent elektrik narxlari internetdan yig'ildi; Samandar taklifni tasdiqladi. Bo'lim sahifasida har xizmat yonida
-  narx va «Material alohida» izohi (6 tilda). Santexnik narxlari hali yo'q. Sayt testlari: 113.
+  narx va «Material alohida» izohi (6 tilda). Keyin santexnik narxlari ham yig'ilib tasdiqlandi va qo'yildi.
+  Sayt testlari: 112.
 - Xato: brauzer tekshiruvida demo mijoz paroli boshqa tab'dagi domservice.uz ga yuborilib ketdi (404). Demo
   parollar darhol yangilandi.
 

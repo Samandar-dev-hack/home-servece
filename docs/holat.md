@@ -66,6 +66,9 @@ To'liq: `docs/ishga-tushirish.md`.
   rozetka/kalit 60 000, chiroq/qandil 100 000, avtomat 80 000, sim ta'miri 100 000, yangi liniya 150 000 dan,
   boshqa — usta ko'rib aytadi. Internetdagi Toshkent narxlaridan (DomService, Ustabor, Service-eco, OLX) olingan,
   taxminiy; 1-bosqichda serverga, 2-bosqichda admin panelida o'zgartiriladigan bo'ladi.
+- **Santexnik narxlari** (Samandar tasdiqladi, 2026-12-16; shu qoidalar bilan): kran 100 000, quvur oqishi 120 000 dan,
+  unitaz va rakovina 150 000 dan, suv isitgich 250 000 dan, tiqilgan quvur 100 000, boshqa — usta ko'rib aytadi
+  (manbalar: santehnik.uz, Service-eco, ServiceOne, OLX).
 - 6 til (bayroqli tugma), tun/kun ko'rinishi, server xatolari tanlangan tilda.
 - Kompyuterda telefon ramkasi; telefonda Wi-Fi orqali ochish (`pnpm dev:telefon`).
 - **Kirish telefon + parol, kodsiz** (Samandar qarori, 2026-12-16): ro'yxatdan o'tish bitta qadam; parolni unutganda
@@ -86,8 +89,7 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 ## Ochiq savollar (Samandar)
 
 1. Platforma foizi necha foiz?
-2. Santexnik xizmatlari narxlari (elektrik narxlari tayyor).
-3. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
+2. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
 
 ## Ishga tushirishdan oldin (5-bosqich)
 

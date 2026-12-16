@@ -47,13 +47,19 @@ export type ServicePrice =
   | { kind: 'from'; amount: number }
   | { kind: 'onSite' };
 
-export const servicePrices: Partial<Record<ServiceKey, ServicePrice>> = {
+export const servicePrices: Record<ServiceKey, ServicePrice> = {
   elektrSocket: { kind: 'fixed', amount: 60000 },
   elektrLamp: { kind: 'fixed', amount: 100000 },
   elektrBreaker: { kind: 'fixed', amount: 80000 },
   elektrWiring: { kind: 'fixed', amount: 100000 },
   elektrLine: { kind: 'from', amount: 150000 },
   elektrOther: { kind: 'onSite' },
+  santexnikaTap: { kind: 'fixed', amount: 100000 },
+  santexnikaLeak: { kind: 'from', amount: 120000 },
+  santexnikaToilet: { kind: 'from', amount: 150000 },
+  santexnikaHeater: { kind: 'from', amount: 250000 },
+  santexnikaClog: { kind: 'fixed', amount: 100000 },
+  santexnikaOther: { kind: 'onSite' },
 };
 
 export function formatAmount(amount: number): string {

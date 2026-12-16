@@ -52,12 +52,12 @@ const master: SessionUser = {
 };
 
 const plumbingServices = [
-  "Kran almashtirish yoki ta'mirlash",
-  'Quvur oqishi',
-  'Unitaz va rakovina',
-  "Suv isitgich o'rnatish yoki ta'mirlash",
-  'Tiqilib qolgan quvur',
-  'Boshqa muammo',
+  "Kran almashtirish yoki ta'mirlash100 000 so'm",
+  "Quvur oqishi120 000 so'mdan",
+  "Unitaz va rakovina150 000 so'mdan",
+  "Suv isitgich o'rnatish yoki ta'mirlash250 000 so'mdan",
+  "Tiqilib qolgan quvur100 000 so'm",
+  "Boshqa muammoUsta ko'rib aytadi",
 ];
 
 describe('customer categories', () => {
@@ -77,13 +77,13 @@ describe('customer categories', () => {
     expect(plumbing).toHaveAccessibleName(/^Santexnik\s?Kran, quvur, unitaz, suv isitgich$/);
   });
 
-  it('opens the plumbing page with its six services in order', async () => {
+  it('opens the plumbing page with its six services and prices in order', async () => {
     mockMe(customer);
     renderAt('/mijoz');
     await user.click(await screen.findByRole('link', { name: /Santexnik/ }));
     expect(await screen.findByRole('heading', { name: 'Santexnik', level: 1 })).toBeInTheDocument();
     const buttons = within(screen.getByRole('list')).getAllByRole('button');
-    expect(buttons.map((b) => b.textContent)).toEqual(plumbingServices);
+    expect(buttons.map((b) => b.textContent?.replace(/ /g, ' '))).toEqual(plumbingServices);
     expect(screen.getByRole('link', { name: 'Orqaga' })).toHaveAttribute('href', '/mijoz');
   });
 
@@ -110,14 +110,6 @@ describe('customer categories', () => {
       "Boshqa muammoUsta ko'rib aytadi",
     ]);
     expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
-  });
-
-  it('shows no prices and no price note for plumbing yet', async () => {
-    mockMe(customer);
-    renderAt('/mijoz/xizmat/santexnika');
-    expect(await screen.findByRole('heading', { name: 'Santexnik', level: 1 })).toBeInTheDocument();
-    expect(screen.queryByText(/so'm/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Material alohida/)).not.toBeInTheDocument();
   });
 
   it('shows the not-found page for an unknown category', async () => {

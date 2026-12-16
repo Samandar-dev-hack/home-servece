@@ -42,25 +42,21 @@ export default function CategoryPage() {
                 className="box-border flex min-h-12 w-full items-center justify-between gap-3 border-0 bg-transparent px-4 py-3 text-left text-base font-medium text-ink"
               >
                 <span>{t.categories.services[key]}</span>
-                {price && (
-                  <span
-                    className={
-                      price.kind === 'onSite'
-                        ? 'shrink-0 text-right text-sm text-muted'
-                        : 'shrink-0 whitespace-nowrap text-right text-sm font-semibold text-brand-ink'
-                    }
-                  >
-                    {priceText(price, t)}
-                  </span>
-                )}
+                <span
+                  className={
+                    price.kind === 'onSite'
+                      ? 'shrink-0 text-right text-sm text-muted'
+                      : 'shrink-0 whitespace-nowrap text-right text-sm font-semibold text-brand-ink'
+                  }
+                >
+                  {priceText(price, t)}
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
-      {category.services.some((key) => servicePrices[key]) && (
-        <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
-      )}
+      <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
       <div role="status">
         {picked && <p className="m-0 text-sm leading-snug text-muted">{t.categories.comingSoon}</p>}
       </div>
