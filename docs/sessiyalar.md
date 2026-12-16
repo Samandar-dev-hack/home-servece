@@ -2,6 +2,13 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-17
+
+- **3-bosqich — usta ekranlari tayyor** (reja `1fc0600`): server (usta arizasi, buyurtma olish, holatlar, admin
+  tasdig'i, mijoz tasdig'i) va sayt (usta ekranlari, `/admin/ustalar`). Voz kechishda usta manzilni qayta olmasligi
+  uchun javob 204. API orqali to'liq jarayon sinaldi (ariza → tasdiq → shoshilinch buyurtma 78 000 → 3,9 km → olish →
+  tugatish → tasdiq). Uchta ortiqcha API jarayoni to'xtatildi. Testlar: server 198, sayt 211.
+
 ## 2026-12-16
 
 - Samandar qarori: **buyurtmani usta o'zi tanlaydi** (yaqinlik bo'yicha), admin faqat 15 daqiqada olinmaganini

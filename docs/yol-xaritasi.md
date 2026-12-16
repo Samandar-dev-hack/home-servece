@@ -112,7 +112,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Frontend:** ⬜ umumiy ko'rinish · ⬜ buyurtmalar · ⬜ ustalar · ⬜ mijozlar · ⬜ xizmatlar va narxlar
 - **Dizayn:** ⬜ admin ekranlari (5 ta)
 
-### 3-bosqich — usta
+### 3-bosqich — usta · reja: `rejalar/2026-12-17-bosqich-3-usta.md` · ✅ asosiy qismi 2026-12-17 (smeta va ish hisoboti rasmlari qoldi)
 - **Manzil va masofa** (Samandar so'rovi, 2026-12-16): usta buyurtmani ko'rganda unga qanchalik yaqinligini biladi
   va shunga qarab qaror qiladi. Qabul qilishdan oldin: tuman va ustadan masofa («~3,2 km», ustaning joylashuvi
   bo'yicha, ruxsat bersa), xaritada taxminiy joy. Qabul qilgandan keyin: to'liq manzil, «Yandex Xaritada ochish» va

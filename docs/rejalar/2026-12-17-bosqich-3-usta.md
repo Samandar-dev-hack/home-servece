@@ -1,5 +1,7 @@
 # 3-bosqich — usta ekranlari: ish rejasi
 
+> **Holat: tayyor (2026-12-17).** Rejadan farq: voz kechish javobi 204 (bo'sh), usta manzil va mijozni qayta olmaydi.
+
 > Sana: 2026-12-17. Samandar: «Usta ekranlari (3)», «usta o'zi tanlasin», «usta manzilni ko'rib, yaqinmi — shunga
 > qarab». Asos: `loyiha-rejasi.md` (2-qarorlar, 5-holatlar, 6-qoidalar). 2-bosqichdan faqat **ustani tasdiqlash**
 > shu yerga olindi (usiz usta buyurtma ololmaydi); qolgan admin ishlari 2-bosqichda. Smeta va ish hisobotidagi
