@@ -90,7 +90,7 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Hozir ketayotgan ish
 
-Yo'q — keyingi qadamni Samandar tanlaydi.
+1-bosqich — mijoz buyurtmasi. Reja: `docs/rejalar/2026-12-16-bosqich-1-buyurtma.md` (8 vazifa: server 1–4, sayt 5–8).
 
 ## Keyingi qadamlar
 
