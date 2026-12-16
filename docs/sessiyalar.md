@@ -4,6 +4,9 @@
 
 ## 2026-12-16
 
+- Samandar so'rovi: joylashuv Yandex orqali. `YANDEX_GEOCODER_KEY` bo'lsa Yandex Geocoder (ruscha tuman nomlari ham
+  taniladi), bo'lmasa OpenStreetMap; manba yozuvi natijadan keyin chiqadi; «Xaritada ochish» → Yandex Xarita. Kalit hali
+  yo'q — Samandar oladi. Testlar: server 163, sayt 173.
 - Samandar so'rovi: manzil joylashuv bo'yicha — tuman va ko'cha o'zi, mijoz faqat uy raqamini yozadi. Server: `house`,
   koordinatalar (migratsiya `20261217090000_address_geo`), `GET /api/geo/reverse` (Nominatim). Sayt: «Joylashuvimni
   aniqlash». Brauzerda haqiqiy OpenStreetMap bilan sinaldi (Yunusobod, Amir Temur shoh ko'chasi). Testlar: server 147,

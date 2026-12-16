@@ -34,7 +34,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/catalog/` | `GET /api/catalog` (xizmatlar va narxlar bazadan), `GET /api/districts` (Toshkentning 12 tumani) |
 | `src/addresses/` | Mijoz manzillari: ro'yxat, qo'shish, o'chirish (ko'pi bilan 10) |
 | `src/orders/` | Buyurtma: yaratish (narxni server hisoblaydi, `clientKey` — ikki marta yaratilmaydi), ro'yxat, ko'rish, bekor qilish, rasmlar (`photo-body.ts` — `express.raw`, 5 MB, JPG/PNG/WEBP), xato jadvali `order.errors.ts` |
-| `src/geo/` | `GET /api/geo/reverse` — joylashuvdan tuman va ko'cha (OpenStreetMap Nominatim, server orqali; soniyasiga 1 so'rov, navbat ≤ 5, kesh, foydalanuvchiga daqiqasiga 20) |
+| `src/geo/` | `GET /api/geo/reverse` — joylashuvdan tuman va ko'cha (`.env` da `YANDEX_GEOCODER_KEY` bo'lsa Yandex, bo'lmasa OpenStreetMap Nominatim, server orqali; soniyasiga 1 so'rov, navbat ≤ 5, kesh, foydalanuvchiga daqiqasiga 20) |
 | `src/common/parse.ts` | `parseId`, `isText` (NUL belgisi rad etiladi) va boshqa yordamchilar |
 | `src/prisma/`, `prisma/schema.prisma`, `prisma/migrations/` | Baza; qo'llangan migratsiyalar tahrirlanmaydi |
 | `prisma/seed-admin.ts` | `pnpm --filter api seed:admin` — adminni `.env` dan yaratadi |
@@ -134,8 +134,9 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
   borligini oshkor qiladi (Samandar qarori kutilmoqda).
 - Qozoq, qirg'iz, tojik (rus, ingliz) matnlarini ona tili egasi tekshiradi.
 - Admin sahifalari telefon ramkasidan chiqariladi (keng jadvallar).
-- **Joylashuvdan manzil:** hozir bepul OpenStreetMap Nominatim (soniyasiga 1 so'rov, ko'p yuk uchun emas). Ishga
-  tushirishdan oldin Yandex Geocoder (kalit bilan) yoki o'zimizning Nominatim'ga o'tish; sayt https bilan bo'lishi shart.
+- **Joylashuvdan manzil:** Yandex Geocoder kodi tayyor (Samandar so'rovi) — Samandar developer.tech.yandex.ru dan kalit
+  olib `.env` ga `YANDEX_GEOCODER_KEY` yozishi kerak (`docs/ishga-tushirish.md`); hozircha kalitsiz OpenStreetMap ishlaydi
+  (soniyasiga 1 so'rov). Yandex tijorat shartlari va tarifini tekshirish; sayt https bilan bo'lishi shart.
 
 ## Qoidalar (qisqa)
 

@@ -17,7 +17,14 @@ Loyihaning o'z PostgreSQL nusxasi bor: `D:\home-service-db`, port `5433`. Tokzor
 ## Birinchi marta
 
 1. Paketlarni o'rnating: `pnpm install`
-2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`. Qiymatlar git'ga tushmaydi.
+2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `GEO_THROTTLE_LIMIT`, `YANDEX_GEOCODER_KEY`. Qiymatlar
+   git'ga tushmaydi.
+
+   **Joylashuvdan manzil (Yandex).** `YANDEX_GEOCODER_KEY` bo'sh bo'lsa, tuman va ko'cha bepul OpenStreetMap orqali
+   aniqlanadi. Yandex uchun: developer.tech.yandex.ru da o'z Yandex hisobingiz bilan kiring → «Подключить API» →
+   «JavaScript API и HTTP Геокодер» → kalitni oling va `apps/api/.env` ga `YANDEX_GEOCODER_KEY=...` deb yozing, API ni
+   qayta ishga tushiring. Kalitni hech kimga yubormang va git'ga qo'shmang. Bepul tarif kuniga cheklangan so'rov
+   beradi; tijorat foydalanish uchun Yandex shartlari bo'yicha pullik litsenziya kerak bo'lishi mumkin.
 3. Bazani ishga tushiring: `pnpm db:start`
 4. Jadvallarni yarating: `pnpm --filter api exec prisma migrate deploy`
 5. Adminni yarating (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`.
