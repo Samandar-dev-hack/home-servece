@@ -134,9 +134,8 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
   borligini oshkor qiladi (Samandar qarori kutilmoqda).
 - Qozoq, qirg'iz, tojik (rus, ingliz) matnlarini ona tili egasi tekshiradi.
 - Admin sahifalari telefon ramkasidan chiqariladi (keng jadvallar).
-- **Joylashuvdan manzil:** Yandex Geocoder kodi tayyor (Samandar so'rovi) — Samandar developer.tech.yandex.ru dan kalit
-  olib `.env` ga `YANDEX_GEOCODER_KEY` yozishi kerak (`docs/ishga-tushirish.md`); hozircha kalitsiz OpenStreetMap ishlaydi
-  (soniyasiga 1 so'rov). Yandex tijorat shartlari va tarifini tekshirish; sayt https bilan bo'lishi shart.
+- **Joylashuvdan manzil:** hozir kalitsiz OpenStreetMap (soniyasiga 1 so'rov). Samandar: Yandex kaliti hozir kerak emas;
+  yuk oshsa `YANDEX_GEOCODER_KEY` (kod tayyor, `docs/ishga-tushirish.md`). Yandex tijorat shartlari va tarifini tekshirish; sayt https bilan bo'lishi shart.
 
 ## Qoidalar (qisqa)
 

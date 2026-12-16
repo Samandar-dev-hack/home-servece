@@ -113,6 +113,10 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Dizayn:** ⬜ admin ekranlari (5 ta)
 
 ### 3-bosqich — usta
+- **Manzil va masofa** (Samandar so'rovi, 2026-12-16): usta buyurtmani ko'rganda unga qanchalik yaqinligini biladi
+  va shunga qarab qaror qiladi. Qabul qilishdan oldin: tuman va ustadan masofa («~3,2 km», ustaning joylashuvi
+  bo'yicha, ruxsat bersa), xaritada taxminiy joy. Qabul qilgandan keyin: to'liq manzil, «Yandex Xaritada ochish» va
+  «Yo'l ko'rsatish» (Yandex Xarita/Navigator, ustaning joyidan yo'nalish). Kalit kerak emas — oddiy havola.
 - **Backend:** ⬜ ariza va hujjat yuklash · ⬜ qabul yoki rad, 15 daqiqa qoidasi · ⬜ holat o'zgarishlari · ⬜ ish hisoboti va materiallar · ⬜ smeta
 - **Frontend:** ⬜ ariza · ⬜ buyurtmalar · ⬜ buyurtma tafsiloti · ⬜ ish hisoboti · ⬜ smeta · ⬜ mijozda smetani tasdiqlash
 - **Dizayn:** ⬜ usta ekranlari (8 ta)

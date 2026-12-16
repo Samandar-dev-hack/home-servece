@@ -95,6 +95,9 @@ Yangi → Usta belgilandi → Usta qabul qildi → Usta yo'lda → Ish bajarilmo
   so'm». «Boshqa muammo»da ko'rik narxiga ham qo'llanadi (50 000 → 65 000). Material ustamaga kirmaydi.
 - **Ko'rik narxi** (2026-12-16, Samandar): narxi belgilanmagan «Boshqa muammo» uchun usta kelib ko'rishi 50 000 so'm;
   ish bajarilsa, bu summa ish narxidan ayiriladi.
+- **Usta manzilni ko'radi** (2026-12-16, Samandar): buyurtmada xaritadagi nuqta saqlanadi; usta qabul qilishdan oldin
+  tuman va o'ziga masofani, qabul qilgandan keyin to'liq manzil va Yandex Xaritadagi yo'nalishni ko'radi (mijoz
+  telefoni kabi aniq manzil ham faqat qabul qilgandan keyin).
 - **Usta kelish vaqti**: usta «Yo'ldaman» bosganda taxminiy daqiqani kiritadi, mijoz holat sahifasida ko'radi.
 - Saytda ishonch uchun faqat **haqiqiy** raqamlar ko'rsatiladi (buyurtmalar soni, o'rtacha kelish vaqti) — o'ylab
   topilgan raqam qo'yilmaydi.

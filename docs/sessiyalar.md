@@ -4,6 +4,9 @@
 
 ## 2026-12-16
 
+- Samandar aniqlashtirdi: Yandex kaliti kerak emas; maqsad — usta buyurtma manzilini xaritada ko'rib, o'ziga yaqinligini
+  bilishi. 3-bosqichga yozildi (masofa, Yandex Xarita va yo'l ko'rsatish havolasi, aniq manzil qabul qilgandan keyin).
+  Yandex Geocoder kodi kalitsiz OpenStreetMap bilan ishlayveradi.
 - Samandar so'rovi: joylashuv Yandex orqali. `YANDEX_GEOCODER_KEY` bo'lsa Yandex Geocoder (ruscha tuman nomlari ham
   taniladi), bo'lmasa OpenStreetMap; manba yozuvi natijadan keyin chiqadi; «Xaritada ochish» → Yandex Xarita. Kalit hali
   yo'q — Samandar oladi. Testlar: server 163, sayt 173.
