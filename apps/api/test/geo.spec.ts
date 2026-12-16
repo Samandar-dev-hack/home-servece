@@ -90,25 +90,30 @@ describe('geo reverse', () => {
       fake.reply = () => Promise.resolve(address);
       const res = await agent.get('/api/geo/reverse').query({ lat: String(lat), lon: '69.2875' });
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ districtId: ids[slug], street });
+      expect(res.body).toEqual({ districtId: ids[slug], street, source: 'osm' });
     }
     expect(fake.calls).toHaveLength(4);
   });
 
   it('answers null for a district outside our list and for an empty answer', async () => {
-    fake.reply = () => Promise.resolve({ road: 'Toshkent halqa yo‘li', district: 'Zangiota tumani', county: 'Toshkent viloyati' });
+    fake.reply = () =>
+      Promise.resolve({
+        road: 'Toshkent halqa yo‘li',
+        district: 'Zangiota tumani',
+        county: 'Toshkent viloyati',
+      });
     const outside = await agent.get('/api/geo/reverse?lat=41.1001&lon=69.1001');
     expect(outside.status).toBe(200);
-    expect(outside.body).toEqual({ districtId: null, street: 'Toshkent halqa yo‘li' });
+    expect(outside.body).toEqual({ districtId: null, street: 'Toshkent halqa yo‘li', source: 'osm' });
     fake.reply = () => Promise.resolve({});
     const empty = await agent.get('/api/geo/reverse?lat=0&lon=0');
-    expect(empty.body).toEqual({ districtId: null, street: null });
+    expect(empty.body).toEqual({ districtId: null, street: null, source: 'osm' });
   });
 
   it('cuts a long street to 120 characters', async () => {
     fake.reply = () => Promise.resolve({ road: `  ${'x'.repeat(150)}  `, district: 'Olmazor tumani' });
     const res = await agent.get('/api/geo/reverse?lat=41.3501&lon=69.2101');
-    expect(res.body).toEqual({ districtId: ids.olmazor, street: 'x'.repeat(120) });
+    expect(res.body).toEqual({ districtId: ids.olmazor, street: 'x'.repeat(120), source: 'osm' });
   });
 
   it('asks the geocoder with coordinates rounded to 4 decimals and serves repeats from the cache', async () => {
@@ -124,11 +129,14 @@ describe('geo reverse', () => {
     fake.reply = () => Promise.reject(new Error('timeout'));
     const failed = await agent.get('/api/geo/reverse?lat=41.2001&lon=69.2001');
     expect(failed.status).toBe(502);
-    expect(failed.body).toEqual({ code: 'GEO_UNAVAILABLE', message: "Manzilni aniqlab bo'lmadi. Qo'lda kiriting" });
+    expect(failed.body).toEqual({
+      code: 'GEO_UNAVAILABLE',
+      message: "Manzilni aniqlab bo'lmadi. Qo'lda kiriting",
+    });
     fake.reply = () => Promise.resolve(CHILONZOR);
     const retried = await agent.get('/api/geo/reverse?lat=41.2001&lon=69.2001');
     expect(retried.status).toBe(200);
-    expect(retried.body).toEqual({ districtId: ids.chilonzor, street: 'Chilonzor 9 kvartal' });
+    expect(retried.body).toEqual({ districtId: ids.chilonzor, street: 'Chilonzor 9 kvartal', source: 'osm' });
     expect(fake.calls).toHaveLength(2);
   });
 
@@ -155,7 +163,10 @@ describe('geo reverse', () => {
       expect({ query, status: res.status, body: res.body }).toEqual({
         query,
         status: 400,
-        body: { code: 'BAD_REQUEST', message: "So'rov noto'g'ri tuzilgan. Sahifani yangilab, qayta urinib ko'ring" },
+        body: {
+          code: 'BAD_REQUEST',
+          message: "So'rov noto'g'ri tuzilgan. Sahifani yangilab, qayta urinib ko'ring",
+        },
       });
     }
     const edges = await agent.get('/api/geo/reverse?lat=-90&lon=180');

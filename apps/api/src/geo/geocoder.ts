@@ -2,14 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { asRecord } from '../common/parse';
 
 export type GeoAddress = Record<string, string>;
+export type GeoSource = 'osm' | 'yandex';
 
 export interface Geocoder {
+  readonly source: GeoSource;
   reverse(lat: number, lon: number): Promise<GeoAddress>;
 }
 
 export const GEOCODER = Symbol('GEOCODER');
 
 const DEFAULT_URL = 'https://nominatim.openstreetmap.org';
+const YANDEX_URL = 'https://geocode-maps.yandex.ru';
 const USER_AGENT = 'HomeService/0.1 (+https://github.com/Samandar-dev-hack/home-servece)';
 const TIMEOUT_MS = 6000;
 const MIN_GAP_MS = 1000;
@@ -43,6 +46,8 @@ function textParts(value: unknown): GeoAddress {
 
 @Injectable()
 export class NominatimGeocoder implements Geocoder {
+  readonly source = 'osm' as const;
+
   reverse(lat: number, lon: number): Promise<GeoAddress> {
     return oneAtATime(async () => {
       const params = new URLSearchParams({
@@ -62,4 +67,62 @@ export class NominatimGeocoder implements Geocoder {
       return textParts(asRecord(body).address);
     });
   }
+}
+
+type YandexComponent = { kind: string; name: string };
+
+function yandexComponents(body: unknown): YandexComponent[] {
+  const collection = asRecord(asRecord(asRecord(body).response).GeoObjectCollection);
+  const members = Array.isArray(collection.featureMember) ? collection.featureMember : [];
+  const geoObject = asRecord(asRecord(members[0]).GeoObject);
+  const meta = asRecord(asRecord(geoObject.metaDataProperty).GeocoderMetaData);
+  const components = asRecord(meta.Address).Components;
+  if (!Array.isArray(components)) return [];
+  return components
+    .map((part) => asRecord(part))
+    .filter(
+      (part): part is { kind: string; name: string } =>
+        typeof part.kind === 'string' && typeof part.name === 'string',
+    )
+    .map(({ kind, name }) => ({ kind, name }));
+}
+
+export function yandexAddress(body: unknown): GeoAddress {
+  const components = yandexComponents(body);
+  const districts = components.filter((part) => part.kind === 'district').map((part) => part.name);
+  const street = components.find((part) => part.kind === 'street')?.name;
+  const address: GeoAddress = {};
+  if (districts[0]) address.district = districts[0];
+  if (districts[1]) address.suburb = districts[1];
+  if (street) address.road = street;
+  else if (districts[1]) address.locality = districts[1];
+  return address;
+}
+
+export class YandexGeocoder implements Geocoder {
+  readonly source = 'yandex' as const;
+
+  constructor(private readonly apiKey: string) {}
+
+  async reverse(lat: number, lon: number): Promise<GeoAddress> {
+    const params = new URLSearchParams({
+      apikey: this.apiKey,
+      geocode: `${lon},${lat}`,
+      format: 'json',
+      lang: 'ru_RU',
+      kind: 'house',
+      results: '1',
+    });
+    const res = await fetch(`${process.env.YANDEX_GEOCODER_URL ?? YANDEX_URL}/1.x/?${params}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.status !== 200) throw new Error(`Yandex geocoder answered ${res.status}`);
+    return yandexAddress(await res.json());
+  }
+}
+
+export function chooseGeocoder(): Geocoder {
+  const key = process.env.YANDEX_GEOCODER_KEY?.trim();
+  return key ? new YandexGeocoder(key) : new NominatimGeocoder();
 }

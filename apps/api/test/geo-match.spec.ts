@@ -67,3 +67,22 @@ describe('street picker', () => {
     expect(pickStreet({ road: 'x'.repeat(130) })).toBe('x'.repeat(120));
   });
 });
+
+describe('Yandex district names in Russian', () => {
+  it.each([
+    ['Бектемирский район', 'bektemir'],
+    ['Чиланзарский район', 'chilonzor'],
+    ['Мирабадский район', 'mirobod'],
+    ['Мирзо-Улугбекский район', 'mirzo-ulugbek'],
+    ['Алмазарский район', 'olmazor'],
+    ['Сергелийский район', 'sergeli'],
+    ['Шайхантахурский район', 'shayxontohur'],
+    ['Учтепинский район', 'uchtepa'],
+    ['Яккасарайский район', 'yakkasaroy'],
+    ['Янгихаётский район', 'yangihayot'],
+    ['Яшнабадский район', 'yashnobod'],
+    ['Юнусабадский район', 'yunusobod'],
+  ])('%s → %s', (name, slug) => {
+    expect(matchDistrict({ district: name })).toBe(slug);
+  });
+});

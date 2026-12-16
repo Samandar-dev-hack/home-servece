@@ -4,11 +4,11 @@ import { RolesGuard } from '../auth/roles.guard';
 import { GeoThrottlerGuard } from './geo-throttle.guard';
 import { GeoController } from './geo.controller';
 import { GeoService } from './geo.service';
-import { GEOCODER, NominatimGeocoder } from './geocoder';
+import { chooseGeocoder, GEOCODER } from './geocoder';
 
 @Module({
   imports: [AuthModule],
   controllers: [GeoController],
-  providers: [GeoService, RolesGuard, GeoThrottlerGuard, { provide: GEOCODER, useClass: NominatimGeocoder }],
+  providers: [GeoService, RolesGuard, GeoThrottlerGuard, { provide: GEOCODER, useFactory: chooseGeocoder }],
 })
 export class GeoModule {}

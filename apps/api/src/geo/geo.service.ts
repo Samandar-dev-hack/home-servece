@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { orderError } from '../orders/order.errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { GEOCODER, GeoAddress, Geocoder } from './geocoder';
+import { GEOCODER, GeoAddress, Geocoder, GeoSource } from './geocoder';
 import { matchDistrict, pickStreet } from './place-match';
 
-export type ReversePlace = { districtId: number | null; street: string | null };
+export type ReversePlace = { districtId: number | null; street: string | null; source: GeoSource };
 
 const CACHE_MAX = 500;
 const DECIMALS = 4;
@@ -30,7 +30,11 @@ export class GeoService {
     } catch {
       throw orderError('GEO_UNAVAILABLE');
     }
-    const place = { districtId: await this.districtId(matchDistrict(address)), street: pickStreet(address) };
+    const place: ReversePlace = {
+      districtId: await this.districtId(matchDistrict(address)),
+      street: pickStreet(address),
+      source: this.geocoder.source,
+    };
     this.remember(key, place);
     return place;
   }
