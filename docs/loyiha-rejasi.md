@@ -46,7 +46,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 - Xizmatni tanlaydi, narxini ko'radi, muammoni yozadi, rasm va manzil qo'shadi.
 - Buyurtma holatini kuzatadi, usta ismini ko'radi, ustaga qo'ng'iroq qiladi.
 - Ish tugaganini tasdiqlaydi, baho va izoh qoldiradi.
-- 30 kun ichida shu ish bo'yicha kafolat chaqiruvini bepul beradi.
+- 30 kun ichida shu ish bo'yicha kafolat chaqiruvini bepul beradi (muddat — Samandar qarori, 2026-12-16).
 
 **Usta**
 - Ro'yxatdan o'tadi, hujjatlarini va ishlaydigan tumanlarini kiritadi. Admin tasdiqlamaguncha buyurtma olmaydi.

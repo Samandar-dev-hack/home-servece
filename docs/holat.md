@@ -103,7 +103,7 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 1. Platforma foizi necha foiz?
 2. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
-3. Kafolat muddati (30 kun yoki 3 oy), ish vaqti — `yol-xaritasi.md` 8-bo'lim. (Shoshilinch ustamasi: +30%, hal bo'ldi.)
+3. Ish vaqti — `yol-xaritasi.md` 8-bo'lim. (Hal bo'ldi: shoshilinch ustamasi +30%, kafolat 30 kun.)
 
 ## Ishga tushirishdan oldin (5-bosqich)
 

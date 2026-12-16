@@ -131,7 +131,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - ⬜ Birinchi ustalar va narxlar ro'yxatini kiritish
 
 ### DomService'dan keyingi bosqichlarga olingan g'oyalar (2026-12-16)
-- **Kafolat** va **baho/izoh** — 4-bosqichda allaqachon bor (kafolat 30 kun; muddatni Samandar tasdiqlaydi).
+- **Kafolat** va **baho/izoh** — 4-bosqichda allaqachon bor (kafolat 30 kun — Samandar tasdiqladi, 2026-12-16).
 - ⬜ **Birinchi buyurtmaga chegirma** (10–15%) — platforma foizi hal bo'lgach, 4-bosqich.
 - ⬜ **Yordam tugmasi** (qo'ng'iroq, Telegram) va **ko'p so'raladigan savollar** — 5-bosqichdagi yordam sahifasi bilan.
 - ⬜ **Ish vaqti** (masalan 08:00–20:00; kechki buyurtma ertalabga) — 2-bosqich, admin sozlamasi.
@@ -178,5 +178,4 @@ Har bosqich bir xil yo'ldan o'tadi:
 1. Platforma foizi necha foiz?
 2. Xizmatlar ro'yxati va narxlari (Toshkent uchun) — Samandar tuzadi.
 3. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
-4. Kafolat muddati: 30 kun qoladimi yoki 3 oy?
-5. Ish vaqti (masalan 08:00–20:00) va shoshilinch chaqiruv kechasi ham ishlaydimi?
+4. Ish vaqti (masalan 08:00–20:00) va shoshilinch chaqiruv kechasi ham ishlaydimi?
