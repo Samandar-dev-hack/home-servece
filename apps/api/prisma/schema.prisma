@@ -170,6 +170,7 @@ model Order {
   @@unique([customerId, clientKey])
   @@index([customerId, createdAt])
   @@index([masterId])
+  @@index([status, districtId])
 }
 
 model OrderEvent {

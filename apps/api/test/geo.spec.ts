@@ -125,6 +125,20 @@ describe('geo reverse', () => {
     expect(fake.calls).toEqual([[41.3112, 69.2797]]);
   });
 
+  it('asks the geocoder once when two people locate the same spot at the same time', async () => {
+    const waiting: Array<(value: GeoAddress) => void> = [];
+    const release = (value: GeoAddress) => waiting.splice(0).forEach((resolve) => resolve(value));
+    fake.reply = () => new Promise<GeoAddress>((resolve) => waiting.push(resolve));
+    const first = agent.get('/api/geo/reverse?lat=41.3999&lon=69.3999').then((res) => res);
+    const second = agent.get('/api/geo/reverse?lat=41.39991&lon=69.39989').then((res) => res);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    release({ district: 'Yunusobod tumani', road: 'Bodomzor' });
+    const [a, b] = await Promise.all([first, second]);
+    expect(a.status).toBe(200);
+    expect(b.body).toEqual(a.body);
+    expect(fake.calls).toHaveLength(1);
+  });
+
   it('answers 502 GEO_UNAVAILABLE when the geocoder fails and does not cache the failure', async () => {
     fake.reply = () => Promise.reject(new Error('timeout'));
     const failed = await agent.get('/api/geo/reverse?lat=41.2001&lon=69.2001');

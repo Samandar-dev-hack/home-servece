@@ -18,12 +18,23 @@ function orderDir(orderId: number): string {
 
 export type StoredPhoto = { mime: string; data: Buffer };
 
+const LATE_PHOTO_MS = 10 * 60 * 1000;
+
+function acceptsPhotos(status: OrderStatus, createdAt: Date): boolean {
+  if (status === 'NEW') return true;
+  const justTaken = status === 'ASSIGNED' || status === 'ACCEPTED';
+  return justTaken && Date.now() - createdAt.getTime() < LATE_PHOTO_MS;
+}
+
 @Injectable()
 export class OrderPhotosService {
   constructor(private readonly prisma: PrismaService) {}
 
   async add(customerId: number, orderId: number, body: unknown): Promise<{ id: number }> {
-    const order = await this.prisma.order.findFirst({ where: { id: orderId, customerId }, select: { id: true } });
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, customerId },
+      select: { id: true },
+    });
     if (!order) throw new NotFoundException();
     const mime = detectPhoto(body);
     if (!mime || !Buffer.isBuffer(body)) throw orderError('PHOTO_INVALID');
@@ -32,13 +43,17 @@ export class OrderPhotosService {
     const path = join(dir, fileName);
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const [locked] = await tx.$queryRaw<{ status: OrderStatus }[]>`
-          SELECT "status" FROM "Order" WHERE "id" = ${orderId} FOR NO KEY UPDATE`;
-        if (locked?.status !== 'NEW') throw orderError('PHOTO_LOCKED');
-        if ((await tx.orderPhoto.count({ where: { orderId } })) >= MAX_PHOTOS) throw orderError('PHOTO_LIMIT');
+        const [locked] = await tx.$queryRaw<{ status: OrderStatus; createdAt: Date }[]>`
+          SELECT "status", "createdAt" FROM "Order" WHERE "id" = ${orderId} FOR NO KEY UPDATE`;
+        if (!locked || !acceptsPhotos(locked.status, locked.createdAt)) throw orderError('PHOTO_LOCKED');
+        if ((await tx.orderPhoto.count({ where: { orderId } })) >= MAX_PHOTOS)
+          throw orderError('PHOTO_LIMIT');
         await mkdir(dir, { recursive: true });
         await writeFile(path, body, { flag: 'wx' });
-        return tx.orderPhoto.create({ data: { orderId, fileName, mime, size: body.length }, select: { id: true } });
+        return tx.orderPhoto.create({
+          data: { orderId, fileName, mime, size: body.length },
+          select: { id: true },
+        });
       });
     } catch (error) {
       await rm(path, { force: true });
@@ -58,7 +73,8 @@ export class OrderPhotosService {
 
   private async viewerWhere(user: SessionUser): Promise<Prisma.OrderWhereInput | null> {
     if (user.role === 'CUSTOMER') return { customerId: user.id };
-    if (user.role === 'MASTER') return masterPhotoWhere(user.id, await loadMasterAccess(this.prisma, user.id));
+    if (user.role === 'MASTER')
+      return masterPhotoWhere(user.id, await loadMasterAccess(this.prisma, user.id));
     return null;
   }
 }

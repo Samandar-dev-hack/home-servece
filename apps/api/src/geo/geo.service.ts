@@ -12,6 +12,7 @@ const DECIMALS = 4;
 @Injectable()
 export class GeoService {
   private readonly cache = new Map<string, ReversePlace>();
+  private readonly pending = new Map<string, Promise<ReversePlace>>();
 
   constructor(
     @Inject(GEOCODER) private readonly geocoder: Geocoder,
@@ -24,6 +25,14 @@ export class GeoService {
     const key = `${roundedLat},${roundedLon}`;
     const cached = this.cache.get(key);
     if (cached) return cached;
+    const inFlight = this.pending.get(key);
+    if (inFlight) return inFlight;
+    const lookup = this.lookup(key, roundedLat, roundedLon).finally(() => this.pending.delete(key));
+    this.pending.set(key, lookup);
+    return lookup;
+  }
+
+  private async lookup(key: string, roundedLat: number, roundedLon: number): Promise<ReversePlace> {
     let address: GeoAddress;
     try {
       address = await this.geocoder.reverse(roundedLat, roundedLon);
