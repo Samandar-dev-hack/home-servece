@@ -17,10 +17,11 @@ Loyihaning o'z PostgreSQL nusxasi bor: `D:\home-service-db`, port `5433`. Tokzor
 ## Birinchi marta
 
 1. Paketlarni o'rnating: `pnpm install`
-2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SMS_PROVIDER`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM`, `SMS_DAILY_BUDGET`. Qiymatlar git'ga tushmaydi.
+2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_DAILY_BUDGET`. Qiymatlar git'ga tushmaydi.
 3. Bazani ishga tushiring: `pnpm db:start`
 4. Jadvallarni yarating: `pnpm --filter api exec prisma migrate deploy`
-5. Adminni yarating (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`
+5. Adminni yarating (`ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`.
+   Admin `ADMIN_EMAIL` va `ADMIN_PASSWORD` bilan kiradi; `ADMIN_PHONE` faqat aloqa raqami.
 
 ### JWT_SECRET yaratish
 
@@ -43,23 +44,25 @@ Testlar faqat bazaning `test` sxemasida ishlaydi. `apps/api/.env.test` faylini `
 
 Bu fayl ham git'ga tushmaydi.
 
-### SMS kodlar
+### Email kodlar
 
-Ro'yxatdan o'tish va parolni tiklashda telefonga 6 xonali kod yuboriladi. Qaysi yo'l bilan yuborilishini
-`apps/api/.env` dagi `SMS_PROVIDER` belgilaydi:
+Kirish email va parol bilan bo'ladi. Ro'yxatdan o'tish va parolni tiklashda emailga 6 xonali kod yuboriladi
+(mavzu `Home Service tasdiqlash kodi`). Telefon raqam aloqa uchun so'raladi, kirish uchun ishlatilmaydi. Qaysi yo'l
+bilan yuborilishini `apps/api/.env` dagi `EMAIL_PROVIDER` belgilaydi:
 
-- `SMS_PROVIDER=console` (yoki bo'sh): SMS hech qayerga ketmaydi, kod `pnpm dev:api` ishlab turgan oynada
-  `SMS → +998… : Home Service tasdiqlash kodi: 123456. …` qatori bo'lib chiqadi. Sinov uchun shu koddan foydalaning.
-  `NODE_ENV=production` da bu yo'l ishlamaydi: API ishga tushmaydi.
-- `SMS_PROVIDER=eskiz`: haqiqiy SMS Eskiz.uz orqali ketadi. Yana kerak: `ESKIZ_EMAIL` va `ESKIZ_PASSWORD` (Eskiz
-  hisobiga kirish), `ESKIZ_FROM` (jo'natuvchi nomi, bo'sh bo'lsa `4546`). Ular bo'sh bo'lsa, API ishga tushmaydi.
+- `EMAIL_PROVIDER=console` (yoki bo'sh): xat hech qayerga ketmaydi, kod `pnpm dev:api` ishlab turgan oynada
+  `EMAIL → ism@example.com : Tasdiqlash kodingiz: 123456. …` qatori bo'lib chiqadi. Sinov uchun shu koddan
+  foydalaning. `NODE_ENV=production` da bu yo'l ishlamaydi: API ishga tushmaydi.
+- `EMAIL_PROVIDER=resend`: haqiqiy xat Resend (resend.com) orqali ketadi. Yana kerak: `RESEND_API_KEY` (Resend
+  hisobidagi API kalit) va `EMAIL_FROM` (jo'natuvchi, masalan `Home Service <kod@sizning-domen.uz>`; domen Resend'da
+  tasdiqlangan bo'lishi kerak). Ular bo'sh bo'lsa, API ishga tushmaydi.
 
-`SMS_DAILY_BUDGET`: oxirgi 24 soatda hamma raqamlarga jami nechta kod berilishi mumkin (bo'sh bo'lsa `500`). Shu
-songa yetganda yangi kod so'rovlari `SMS_UNAVAILABLE` bilan rad etiladi va API oynasiga xato qatori yoziladi; bu Eskiz
-hisobidagi pulni himoya qiladi. Bundan tashqari bitta raqamga 24 soatda ko'pi bilan 10 ta SMS va 15 ta noto'g'ri kod
-urinishi bor.
+`EMAIL_DAILY_BUDGET`: oxirgi 24 soatda hamma emaillarga jami nechta kod berilishi mumkin (bo'sh bo'lsa `500`). Shu
+songa yetganda yangi kod so'rovlari `EMAIL_UNAVAILABLE` bilan rad etiladi va API oynasiga xato qatori yoziladi; bu
+Resend'ning bepul chegarasini himoya qiladi. Bundan tashqari bitta emailga 10 daqiqada ko'pi bilan 3 ta, 24 soatda
+10 ta xat va 15 ta noto'g'ri kod urinishi bor.
 
-`.env` o'zgargandan keyin API ni qayta ishga tushiring. Testlar hech qachon SMS yubormaydi va tarmoqqa chiqmaydi.
+`.env` o'zgargandan keyin API ni qayta ishga tushiring. Testlar hech qachon xat yubormaydi va tarmoqqa chiqmaydi.
 
 ### Baza porti
 
