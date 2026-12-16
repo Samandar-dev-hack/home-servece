@@ -11,7 +11,7 @@ import { useLanguage, useT } from '../i18n/LanguageProvider';
 import { formatKm } from '../master/format';
 import { isApiCode, MASTER_PROFILE_KEY, useAvailableOrders } from '../master/hooks';
 import { useMasterLocation } from '../master/location';
-import { districtName } from '../orders/format';
+import { districtName, visitLabel } from '../orders/format';
 
 export type MasterNotice = { notice?: 'taken' | 'released' } | null;
 
@@ -147,7 +147,7 @@ export default function MasterAvailablePage() {
                           {t.master.available.distance(formatKm(order.distanceKm, language))}
                         </span>
                       )}
-                      <span>{t.order.slots[order.timeSlot]}</span>
+                      <span>{visitLabel(order, t, new Date())}</span>
                     </span>
                     <span className="font-semibold text-ink tabular-nums">
                       {priceText(order.priceKind, order.total, t)}

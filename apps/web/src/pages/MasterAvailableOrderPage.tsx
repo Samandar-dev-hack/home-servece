@@ -14,7 +14,7 @@ import { isApiCode, useAvailableOrders, useTakeOrder } from '../master/hooks';
 import { useMasterLocation } from '../master/location';
 import type { AvailableOrder } from '../master/types';
 import { pause } from '../motion';
-import { districtName, formatDate } from '../orders/format';
+import { districtName, formatDate, visitLabel } from '../orders/format';
 import type { MasterNotice } from './MasterAvailablePage';
 
 function LockIcon() {
@@ -109,7 +109,7 @@ export default function MasterAvailableOrderPage() {
         <h1 className="m-0 font-display text-[24px] leading-tight font-bold tracking-tight">
           {t.orders.number(String(order.id))}
         </h1>
-        <p className="m-0 text-sm text-muted">{formatDate(order.createdAt, language)}</p>
+        <p className="m-0 text-sm text-muted">{formatDate(order.createdAt, t)}</p>
       </div>
 
       <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
@@ -156,7 +156,7 @@ export default function MasterAvailableOrderPage() {
           )}
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.time}</dt>
-            <dd className="m-0 text-base font-medium">{t.order.slots[order.timeSlot]}</dd>
+            <dd className="m-0 text-base font-medium">{visitLabel(order, t, new Date())}</dd>
           </div>
           {order.description && (
             <div className="col-span-2 flex flex-col gap-0.5">

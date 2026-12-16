@@ -24,9 +24,16 @@ import { LoadError, Loading } from '../components/QueryState';
 import { useMe } from '../auth/hooks';
 import { Field } from '../components/Field';
 import { useT } from '../i18n/LanguageProvider';
-import { addressLine, formatPhone } from '../orders/format';
+import { addressLine, formatPhone, shortDate, tashkentDay, visitWindows, windowText } from '../orders/format';
 import { newClientKey, useCreateOrder } from '../orders/hooks';
-import { timeSlots, type CreateOrderInput, type TimeSlot } from '../orders/types';
+import type { CreateOrderInput } from '../orders/types';
+
+type When = 'ASAP' | 0 | 1 | 2;
+
+const chipBase =
+  'box-border flex min-h-11 cursor-pointer items-center justify-center font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2';
+
+const chipTone = (chosen: boolean) => (chosen ? 'bg-brand text-on-brand' : 'glass text-ink');
 
 function Steps() {
   const t = useT();
@@ -110,7 +117,9 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const [draft, setDraft] = useState<AddressDraft>(emptyAddress);
   const [problem, setProblem] = useState<AddressProblem | null>(null);
   const [saveAddress, setSaveAddress] = useState(true);
-  const [timeSlot, setTimeSlot] = useState<TimeSlot>('ASAP');
+  const [when, setWhen] = useState<When>('ASAP');
+  const [startHour, setStartHour] = useState<number | null>(null);
+  const [timeMissing, setTimeMissing] = useState(false);
   const me = useMe();
   const [phone, setPhone] = useState(() => (me.data ? formatPhone(me.data.phone) : ''));
   const [phoneMissing, setPhoneMissing] = useState(false);
@@ -123,7 +132,16 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const saved = addresses.data ?? [];
   const selected = choice ?? saved[0]?.id ?? 'new';
   const canSave = saved.length < ADDRESS_LIMIT;
-  const slots = urgent ? (['ASAP'] as const) : timeSlots;
+  const now = new Date();
+  const day: When = urgent ? 'ASAP' : when;
+  const windows = day === 'ASAP' ? [] : visitWindows(day, now);
+  const dayOptions: { value: When; name: string; date: string }[] = [
+    { value: 'ASAP', name: t.order.slots.ASAP, date: '' },
+    { value: 0, name: t.order.slots.TODAY, date: '' },
+    { value: 1, name: t.order.slots.TOMORROW, date: shortDate(tashkentDay(now, 1), t) },
+    { value: 2, name: t.order.dayAfter, date: shortDate(tashkentDay(now, 2), t) },
+  ];
+  const shownDays = urgent ? dayOptions.slice(0, 1) : dayOptions;
   const serviceName = isServiceKey(service.key) ? t.categories.services[service.key] : service.key;
   const addressOptions: { value: number | 'new'; text: string }[] = [
     ...saved.map((address) => ({ value: address.id, text: addressLine(address, districts.data, t) })),
@@ -133,7 +151,19 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const toggleUrgent = (value: boolean) => {
     setUrgent(value);
     if (value) {
-      setTimeSlot('ASAP');
+      setWhen('ASAP');
+      setStartHour(null);
+      setTimeMissing(false);
+    }
+  };
+
+  const chooseDay = (value: When) => {
+    setWhen(value);
+    if (value === 'ASAP') {
+      setStartHour(null);
+      setTimeMissing(false);
+    } else if (startHour !== null && !visitWindows(value, new Date()).includes(startHour)) {
+      setStartHour(null);
     }
   };
 
@@ -144,10 +174,15 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     const input: CreateOrderInput = {
       serviceKey: service.key,
       urgent,
-      timeSlot: urgent ? 'ASAP' : timeSlot,
+      timeSlot: day === 'ASAP' ? 'ASAP' : 'SCHEDULED',
       clientKey,
       phone: phone.trim(),
     };
+    if (day !== 'ASAP' && startHour !== null) {
+      input.visit = { date: tashkentDay(new Date(), day), startHour };
+    }
+    const noTime = day !== 'ASAP' && startHour === null;
+    setTimeMissing(noTime);
     const noPhone = !phone.trim();
     setPhoneMissing(noPhone);
     if (selected === 'new') {
@@ -160,7 +195,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     } else {
       input.addressId = selected;
     }
-    if (noPhone) {
+    if (noPhone || noTime) {
       return;
     }
     create.reset();
@@ -171,6 +206,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   };
 
   const phoneErrorId = `${ids}-phone-error`;
+  const timeErrorId = `${ids}-time-error`;
   const phoneRejected = create.error instanceof ApiError && create.error.code === 'PHONE_INVALID';
   const backTo = `/mijoz/xizmat/${service.category}${initialUrgent ? '?shoshilinch=1' : ''}`;
 
@@ -311,32 +347,82 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
           )}
         </div>
 
-        <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-          <legend className="mb-2 p-0 text-base font-semibold">{t.order.time}</legend>
-          <div className="flex flex-wrap gap-2">
-            {slots.map((slot) => {
-              const chosen = urgent ? slot === 'ASAP' : timeSlot === slot;
+        <div className="flex flex-col gap-2">
+          <p id={`${ids}-day`} className="m-0 text-base font-semibold">
+            {t.order.time}
+          </p>
+          <div role="radiogroup" aria-labelledby={`${ids}-day`} className="flex flex-wrap gap-2">
+            {shownDays.map((option) => {
+              const chosen = day === option.value;
               return (
                 <label
-                  key={slot}
-                  className={`box-border flex h-11 cursor-pointer items-center rounded-full px-4 text-base font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2 ${
-                    chosen ? 'bg-brand text-on-brand' : 'glass text-ink'
-                  }`}
+                  key={option.value}
+                  className={`${chipBase} flex-col rounded-[18px] px-4 py-1 text-base leading-tight ${chipTone(chosen)}`}
                 >
                   <input
                     type="radio"
-                    name={`${ids}-time`}
+                    name={`${ids}-day`}
+                    value={String(option.value)}
                     checked={chosen}
-                    onChange={() => setTimeSlot(slot)}
+                    onChange={() => chooseDay(option.value)}
                     className="sr-only"
                   />
-                  {t.order.slots[slot]}
+                  <span>{option.name}</span>
+                  {option.date && (
+                    <>
+                      <span className="sr-only">,</span>{' '}
+                      <span className="text-xs font-medium">{option.date}</span>
+                    </>
+                  )}
                 </label>
               );
             })}
           </div>
           {urgent && <p className="m-0 text-sm text-muted">{t.order.urgentAsap}</p>}
-        </fieldset>
+        </div>
+
+        {day !== 'ASAP' && (
+          <div className="flex flex-col gap-2">
+            <p id={`${ids}-window`} className="m-0 text-base font-semibold">
+              {t.order.window}
+            </p>
+            <div
+              role="radiogroup"
+              aria-labelledby={`${ids}-window`}
+              aria-describedby={timeMissing ? timeErrorId : undefined}
+              aria-invalid={timeMissing || undefined}
+              className="grid grid-cols-3 gap-2"
+            >
+              {windows.map((hour) => {
+                const chosen = startHour === hour;
+                return (
+                  <label
+                    key={hour}
+                    className={`${chipBase} rounded-[14px] px-1 text-center text-sm tabular-nums ${chipTone(chosen)}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`${ids}-window`}
+                      value={String(hour)}
+                      checked={chosen}
+                      onChange={() => {
+                        setStartHour(hour);
+                        setTimeMissing(false);
+                      }}
+                      className="sr-only"
+                    />
+                    {windowText(hour)}
+                  </label>
+                );
+              })}
+            </div>
+            {timeMissing && (
+              <p id={timeErrorId} role="alert" className="m-0 text-sm font-medium text-error">
+                {t.errors.TIME_INVALID}
+              </p>
+            )}
+          </div>
+        )}
 
         <PriceBreakdown price={price} title={t.order.summary} />
 

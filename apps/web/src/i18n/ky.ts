@@ -86,6 +86,10 @@ export const ky: Dictionary = {
       firuza: 'Бирюза',
     },
   },
+  dates: {
+    months: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    dayMonth: (day: string, month: string) => `${day}-${month}`,
+  },
   welcome: {
     hello: (name: string) => `Салам, ${name}!`,
     staff: 'Кош келиңиз! Баары даяр.',
@@ -280,6 +284,8 @@ export const ky: Dictionary = {
       TODAY: 'Бүгүн',
       TOMORROW: 'Эртең',
     },
+    dayAfter: 'Бүрсүгүнү',
+    window: 'Убакыт аралыгы',
     urgentAsap: 'Шашылыш чакырууда уста мүмкүн болушунча тез келет',
     summary: 'Баа',
     base: 'Эмгек акы',

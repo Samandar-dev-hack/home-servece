@@ -86,6 +86,10 @@ export const kk: Dictionary = {
       firuza: 'Көгілдір',
     },
   },
+  dates: {
+    months: ['қаң', 'ақп', 'нау', 'сәу', 'мам', 'мау', 'шіл', 'там', 'қыр', 'қаз', 'қар', 'жел'],
+    dayMonth: (day: string, month: string) => `${day} ${month}`,
+  },
   welcome: {
     hello: (name: string) => `Сәлем, ${name}!`,
     staff: 'Қош келдіңіз! Бәрі дайын.',
@@ -280,6 +284,8 @@ export const kk: Dictionary = {
       TODAY: 'Бүгін',
       TOMORROW: 'Ертең',
     },
+    dayAfter: 'Бүрсігүні',
+    window: 'Уақыт аралығы',
     urgentAsap: 'Шұғыл шақыруда шебер мүмкіндігінше тез келеді',
     summary: 'Баға',
     base: 'Еңбекақы',

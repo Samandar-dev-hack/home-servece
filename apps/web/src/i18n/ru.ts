@@ -86,6 +86,10 @@ export const ru: Dictionary = {
       firuza: 'Бирюзовый',
     },
   },
+  dates: {
+    months: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    dayMonth: (day: string, month: string) => `${day} ${month}`,
+  },
   welcome: {
     hello: (name: string) => `Добро пожаловать, ${name}!`,
     staff: 'Рады вас видеть! Всё готово.',
@@ -280,6 +284,8 @@ export const ru: Dictionary = {
       TODAY: 'Сегодня',
       TOMORROW: 'Завтра',
     },
+    dayAfter: 'Послезавтра',
+    window: 'Интервал времени',
     urgentAsap: 'При срочном вызове мастер приедет как можно скорее',
     summary: 'Цена',
     base: 'Работа',

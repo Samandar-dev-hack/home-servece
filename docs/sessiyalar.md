@@ -4,6 +4,11 @@
 
 ## 2026-12-17
 
+- Samandar: mijoz usta qachon kelishini tanlasin — 2 soatlik oraliq, istalgan soat. «Qachon kelsin?»: Tezroq /
+  Bugun / Ertaga / Indin va 12 ta oraliq (bugunning o'tganlari yashirin). Server: `visitStart`, `SCHEDULED`,
+  `VISIT_*` xatolari, migratsiya `20261217190000_visit_window`. Brauzerda «Ertaga, M12 17» chiqdi (Chrome'da
+  o'zbekcha oy nomlari yo'q) — oy nomlari 6 til lug'atiga o'tkazildi, `Intl` sanada ishlatilmaydi. Brauzerda
+  rejali buyurtma berildi, holat sahifasida «Ertaga, 14:00–16:00». Testlar: server 223, sayt 248.
 - Samandar: manzildan xonadon va mo'ljal olib tashlansin, o'rniga avtomatik telefon raqam. Buyurtmada `contactPhone`
   (migratsiya `20261217170000_order_contact_phone`), bo'sh bo'lsa hisob raqami; usta shu raqamni ko'radi. Testlar:
   server 212, sayt 232.

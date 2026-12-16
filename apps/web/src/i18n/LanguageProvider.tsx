@@ -78,7 +78,3 @@ export function useLanguage(): LanguageState {
 export function useT(): Dictionary {
   return useContext(LanguageContext)?.t ?? uz;
 }
-
-export function useLocale(): LanguageCode {
-  return useContext(LanguageContext)?.language ?? defaultLanguage;
-}

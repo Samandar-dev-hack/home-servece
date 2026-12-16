@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
@@ -302,5 +302,46 @@ describe('confirming the finished work', () => {
     renderAt('/mijoz/buyurtmalar/9');
     await user.click(await screen.findByRole('button', { name: 'Ish bajarildi — tasdiqlayman' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Buyurtma holati o'zgargan");
+  });
+});
+
+describe('when the master comes', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T09:30:00.000Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the chosen day and window on each card of my orders', async () => {
+    mockApi(fetchMock, {
+      'GET /orders': {
+        orders: [
+          orderDetail({ id: 9, timeSlot: 'SCHEDULED', visitStart: '2026-12-18T03:00:00.000Z' }),
+          orderDetail({ id: 7, timeSlot: 'ASAP' }),
+        ],
+      },
+    });
+    renderAt('/mijoz/buyurtmalar');
+    const links = await screen.findAllByRole('link', { name: /Rozetka/ });
+    expect(links[0]).toHaveTextContent('Ertaga, 08:00–10:00');
+    expect(links[1]).toHaveTextContent('Tezroq');
+  });
+
+  it('shows the window on the status page, and the old label of an older order', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': {
+        order: orderDetail({ timeSlot: 'SCHEDULED', visitStart: '2026-12-19T15:00:00.000Z' }),
+      },
+      'GET /orders/8': { order: orderDetail({ id: 8, timeSlot: 'TOMORROW' }) },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    expect(await screen.findByText('19-dek, 20:00–22:00')).toBeInTheDocument();
+    cleanup();
+    renderAt('/mijoz/buyurtmalar/8');
+    expect(await screen.findByText('Ertaga')).toBeInTheDocument();
   });
 });

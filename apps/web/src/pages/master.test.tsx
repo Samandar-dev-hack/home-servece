@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { MasterProfile } from '../master/types';
@@ -495,5 +495,42 @@ describe('master profile', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Chiqish' }));
     expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
+  });
+});
+
+describe('when the master should come', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T09:30:00.000Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the day and window on the new order cards and in the details', async () => {
+    const later = availableOrder({ timeSlot: 'SCHEDULED', visitStart: '2026-12-19T15:00:00.000Z' });
+    master({ [AVAILABLE]: { orders: [later] } });
+    renderAt('/usta');
+    expect(await screen.findByRole('link', { name: /Rozetka/ })).toHaveTextContent('19-dek, 20:00–22:00');
+    cleanup();
+    master({
+      [AVAILABLE]: {
+        orders: [availableOrder({ timeSlot: 'SCHEDULED', visitStart: '2026-12-18T03:00:00.000Z' })],
+      },
+    });
+    renderAt('/usta/yangi/9');
+    expect(await screen.findByText('Ertaga, 08:00–10:00')).toBeInTheDocument();
+  });
+
+  it("shows the day and window in the master's list and on the order", async () => {
+    const order = masterOrder({ timeSlot: 'SCHEDULED', visitStart: '2026-12-17T17:00:00.000Z' });
+    master({ 'GET /master/orders': { orders: [order] }, 'GET /master/orders/9': { order } });
+    renderAt('/usta/buyurtmalar');
+    expect(await screen.findByRole('link', { name: /Rozetka/ })).toHaveTextContent('Bugun, 22:00–24:00');
+    cleanup();
+    renderAt('/usta/buyurtmalar/9');
+    expect(await screen.findByText('Bugun, 22:00–24:00')).toBeInTheDocument();
   });
 });

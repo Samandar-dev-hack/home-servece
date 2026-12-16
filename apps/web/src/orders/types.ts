@@ -14,9 +14,9 @@ export const orderStatuses = [
 
 export type OrderStatus = (typeof orderStatuses)[number];
 
-export const timeSlots = ['ASAP', 'TODAY', 'TOMORROW'] as const;
+export type TimeSlot = 'ASAP' | 'TODAY' | 'TOMORROW' | 'SCHEDULED';
 
-export type TimeSlot = (typeof timeSlots)[number];
+export type Visit = { date: string; startHour: number };
 
 export type Address = {
   id: number;
@@ -50,6 +50,7 @@ export type OrderSummary = {
   status: OrderStatus;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: string | null;
   priceKind: PriceKind;
   baseAmount: number;
   surcharge: number;
@@ -79,7 +80,8 @@ export type OrderDetail = OrderSummary & {
 export type CreateOrderInput = {
   serviceKey: string;
   urgent: boolean;
-  timeSlot: TimeSlot;
+  timeSlot: 'ASAP' | 'SCHEDULED';
+  visit?: Visit;
   clientKey: string;
   phone: string;
   addressId?: number;

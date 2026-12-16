@@ -1,7 +1,7 @@
 import type { District } from '../catalog/hooks';
 import type { CategorySlug } from '../catalog/categories';
 import type { Dictionary } from '../i18n';
-import { useLocale, useT } from '../i18n/LanguageProvider';
+import { useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate } from '../orders/format';
 
 export function categoryNames(categories: CategorySlug[], t: Dictionary): string {
@@ -31,7 +31,6 @@ export function MasterSummary({
   districts: District[] | undefined;
 }) {
   const t = useT();
-  const locale = useLocale();
   const places = districtNames(districtIds, districts, t);
   return (
     <div className="flex flex-col gap-3">
@@ -61,9 +60,7 @@ export function MasterSummary({
           </div>
         )}
       </dl>
-      {appliedAt && (
-        <p className="m-0 text-sm text-muted">{t.master.appliedAt(formatDate(appliedAt, locale))}</p>
-      )}
+      {appliedAt && <p className="m-0 text-sm text-muted">{t.master.appliedAt(formatDate(appliedAt, t))}</p>}
     </div>
   );
 }

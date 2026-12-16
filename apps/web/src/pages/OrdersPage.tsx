@@ -6,13 +6,12 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { CustomerScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
-import { useLocale, useT } from '../i18n/LanguageProvider';
-import { formatDate } from '../orders/format';
+import { useT } from '../i18n/LanguageProvider';
+import { formatDate, visitLabel } from '../orders/format';
 import { useOrders } from '../orders/hooks';
 
 export default function OrdersPage() {
   const t = useT();
-  const locale = useLocale();
   const orders = useOrders();
   return (
     <CustomerScreen title={t.orders.title}>
@@ -76,8 +75,12 @@ export default function OrdersPage() {
                     <StatusChip status={order.status} />
                   </span>
                   <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
-                    <span className="flex items-center gap-2">
-                      {formatDate(order.createdAt, locale)}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{formatDate(order.createdAt, t)}</span>
+                      <span>
+                        <span className="sr-only">{`${t.orders.time}: `}</span>
+                        {visitLabel(order, t, new Date())}
+                      </span>
                       {order.urgent && (
                         <span className="rounded-full bg-error/10 px-2 py-0.5 text-xs font-semibold text-error">
                           {t.orders.urgent}

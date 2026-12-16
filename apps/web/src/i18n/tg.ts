@@ -86,6 +86,10 @@ export const tg: Dictionary = {
       firuza: 'Фирӯза',
     },
   },
+  dates: {
+    months: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    dayMonth: (day: string, month: string) => `${day} ${month}`,
+  },
   welcome: {
     hello: (name: string) => `Салом, ${name}!`,
     staff: 'Хуш омадед! Ҳама чиз тайёр.',
@@ -280,6 +284,8 @@ export const tg: Dictionary = {
       TODAY: 'Имрӯз',
       TOMORROW: 'Фардо',
     },
+    dayAfter: 'Пасфардо',
+    window: 'Фосилаи вақт',
     urgentAsap: 'Дар даъвати фаврӣ усто ҳарчи зудтар меояд',
     summary: 'Нарх',
     base: 'Музди кор',

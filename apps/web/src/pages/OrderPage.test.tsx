@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { Address } from '../orders/types';
 import {
   bodyOf,
@@ -37,10 +37,13 @@ async function placeStep() {
 describe('order page', () => {
   beforeEach(() => {
     fetchMock = stubFetch();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T09:30:00.000Z'));
   });
 
   afterEach(() => {
     unstubGeolocation();
+    vi.useRealTimers();
   });
 
   it('goes straight from the chosen service to the address and time, with no problem or photo step', async () => {
@@ -86,15 +89,89 @@ describe('order page', () => {
     mockApi(fetchMock, { 'GET /addresses': { addresses: [savedAddress] } });
     renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
-    const chip = (name: string) => screen.getByRole('radio', { name }).closest('label')!;
-    await user.click(screen.getByRole('radio', { name: 'Ertaga' }));
-    expect(chip('Ertaga')).toHaveClass('bg-brand');
+    const chip = (name: string | RegExp) => screen.getByRole('radio', { name }).closest('label')!;
+    await user.click(screen.getByRole('radio', { name: /^Ertaga/ }));
+    expect(chip(/^Ertaga/)).toHaveClass('bg-brand');
     expect(chip('Tezroq')).not.toHaveClass('bg-brand');
     expect(chip('Bugun')).not.toHaveClass('bg-brand');
+    await user.click(screen.getByRole('radio', { name: '08:00–10:00' }));
+    expect(chip('08:00–10:00')).toHaveClass('bg-brand');
+    expect(chip('10:00–12:00')).not.toHaveClass('bg-brand');
     await user.click(screen.getByRole('switch', { name: /Shoshilinch/ }));
-    expect(screen.queryByRole('radio', { name: 'Ertaga' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Ertaga/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: "Soat oralig'i" })).not.toBeInTheDocument();
     expect(chip('Tezroq')).toHaveClass('bg-brand');
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
+  });
+
+  it('offers soonest, today and the next two days, then the two-hour windows of the chosen day', async () => {
+    mockApi(fetchMock, { 'GET /addresses': { addresses: [savedAddress] } });
+    renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await placeStep();
+    const days = screen.getByRole('radiogroup', { name: 'Qachon kelsin?' });
+    expect(
+      within(days)
+        .getAllByRole('radio')
+        .map((radio) => radio.closest('label')!.textContent),
+    ).toEqual(['Tezroq', 'Bugun', 'Ertaga, 18-dek', 'Indin, 19-dek']);
+    expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Ertaga, 18-dek' })).not.toBeChecked();
+    expect(screen.queryByRole('radiogroup', { name: "Soat oralig'i" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Bugun' }));
+    const windows = () => screen.getByRole('radiogroup', { name: "Soat oralig'i" });
+    expect(
+      within(windows())
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual(['14', '16', '18', '20', '22']);
+    expect(within(windows()).getByRole('radio', { name: '22:00–24:00' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: '12:00–14:00' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Indin, 19-dek' }));
+    expect(within(windows()).getAllByRole('radio')).toHaveLength(12);
+    expect(within(windows()).getAllByRole('radio')[0]).toHaveAccessibleName('00:00–02:00');
+
+    await user.click(screen.getByRole('radio', { name: 'Tezroq' }));
+    expect(screen.queryByRole('radiogroup', { name: "Soat oralig'i" })).not.toBeInTheDocument();
+  });
+
+  it('asks for a window when only a day is chosen and sends nothing until one is picked', async () => {
+    const order = orderDetail({ id: 16, timeSlot: 'SCHEDULED', visitStart: '2026-12-18T03:00:00.000Z' });
+    mockApi(fetchMock, {
+      'GET /addresses': { addresses: [savedAddress] },
+      'POST /orders': () => json(201, { order }),
+      'GET /orders/16': { order },
+    });
+    const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await placeStep();
+    await screen.findByRole('radio', { name: /Bunyodkor/ });
+    await user.click(screen.getByRole('radio', { name: 'Ertaga, 18-dek' }));
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Vaqtni tanlang');
+    const windows = () => screen.getByRole('radiogroup', { name: "Soat oralig'i" });
+    expect(windows()).toHaveAttribute('aria-describedby', alert.id);
+    expect(windows()).toHaveAttribute('aria-invalid', 'true');
+    expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(0);
+
+    await user.click(screen.getByRole('radio', { name: '08:00–10:00' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(windows()).not.toHaveAttribute('aria-invalid');
+    await user.click(screen.getByRole('radio', { name: 'Bugun' }));
+    expect(screen.queryByRole('radio', { name: '08:00–10:00' })).not.toBeInTheDocument();
+    expect(within(windows()).queryByRole('radio', { checked: true })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Vaqtni tanlang');
+    expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(0);
+
+    await user.click(screen.getByRole('radio', { name: 'Ertaga, 18-dek' }));
+    await user.click(screen.getByRole('radio', { name: '08:00–10:00' }));
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/16'));
+    const body = bodyOf(calls(fetchMock, 'POST', '/orders')[0]) as Record<string, unknown>;
+    expect(body.timeSlot).toBe('SCHEDULED');
+    expect(body.visit).toEqual({ date: '2026-12-18', startHour: 8 });
   });
 
   it('orders to a saved address without a description and opens the status page', async () => {
@@ -111,6 +188,7 @@ describe('order page', () => {
     expect(screen.queryByLabelText("Ko'cha yoki mahalla")).not.toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Bugun' }));
+    await user.click(screen.getByRole('radio', { name: '16:00–18:00' }));
     const summary = screen.getByRole('region', { name: 'Narx' });
     expect(summary.textContent?.replace(/ /g, ' ')).toContain("Ish haqi60 000 so'm");
     expect(summary.textContent?.replace(/ /g, ' ')).toContain("Jami60 000 so'm");
@@ -124,7 +202,8 @@ describe('order page', () => {
     expect(body).toEqual({
       serviceKey: 'elektrSocket',
       urgent: false,
-      timeSlot: 'TODAY',
+      timeSlot: 'SCHEDULED',
+      visit: { date: '2026-12-17', startHour: 16 },
       addressId: 4,
       phone: '+998 90 123 45 67',
       clientKey: expect.any(String),
@@ -147,7 +226,8 @@ describe('order page', () => {
 
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Bugun' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: 'Ertaga' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Ertaga/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Indin/ })).not.toBeInTheDocument();
     const summary = screen.getByRole('region', { name: 'Narx' }).textContent?.replace(/ /g, ' ');
     expect(summary).toContain("Ish haqi60 000 so'm");
     expect(summary).toContain("Shoshilinch ustama (+30%)+18 000 so'm");

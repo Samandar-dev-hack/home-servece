@@ -86,6 +86,10 @@ export const en: Dictionary = {
       firuza: 'Teal',
     },
   },
+  dates: {
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    dayMonth: (day: string, month: string) => `${month} ${day}`,
+  },
   welcome: {
     hello: (name: string) => `Hi, ${name}!`,
     staff: 'Welcome! Everything is ready.',
@@ -280,6 +284,8 @@ export const en: Dictionary = {
       TODAY: 'Today',
       TOMORROW: 'Tomorrow',
     },
+    dayAfter: 'Day after',
+    window: 'Time window',
     urgentAsap: 'For an emergency call the technician comes as soon as possible',
     summary: 'Price',
     base: 'Labour',

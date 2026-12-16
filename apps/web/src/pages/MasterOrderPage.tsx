@@ -14,7 +14,7 @@ import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
 import { WorkReport } from '../components/WorkReport';
-import { useLocale, useT } from '../i18n/LanguageProvider';
+import { useT } from '../i18n/LanguageProvider';
 import {
   digitsOnly,
   ETA_CHOICES,
@@ -25,7 +25,7 @@ import {
 } from '../master/format';
 import { useForgetMasterOrder, useMasterOrder, useMasterOrderAction } from '../master/hooks';
 import type { FinishInput, MasterAction, MasterOrder } from '../master/types';
-import { districtName, formatDate, formatPhone, initialsOf } from '../orders/format';
+import { districtName, formatDate, formatPhone, initialsOf, visitLabel } from '../orders/format';
 import type { MasterNotice } from './MasterAvailablePage';
 
 const MAX_NOTE = 500;
@@ -215,7 +215,6 @@ function ActionPanel({
 
 export default function MasterOrderPage() {
   const t = useT();
-  const locale = useLocale();
   const { id } = useParams();
   const orderId = Number(id);
   const title = t.orders.number(String(id ?? ''));
@@ -298,7 +297,7 @@ export default function MasterOrderPage() {
         >
           {t.orders.number(String(data.id))}
         </h1>
-        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, locale)}</p>
+        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, t)}</p>
       </div>
 
       <div role="status" className="flex flex-col gap-2 empty:hidden">
@@ -383,7 +382,7 @@ export default function MasterOrderPage() {
           </div>
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.time}</dt>
-            <dd className="m-0 text-base">{t.order.slots[data.timeSlot]}</dd>
+            <dd className="m-0 text-base">{visitLabel(data, t, new Date())}</dd>
           </div>
           {data.description && (
             <div className="flex flex-col gap-0.5">

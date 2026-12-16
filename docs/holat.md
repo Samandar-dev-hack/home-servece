@@ -59,9 +59,9 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/theme/` | Tun/kun ko'rinishi va 6 ta ilova rangi (`data-accent`: ko'k, zumrad, binafsha, olovrang, pushti, firuza; `hs.accent`) |
 | `src/components/AccentPicker.tsx` | Rang tanlagich — bosh sahifa, bo'lim sahifasi va profillarning pastida |
 | `src/catalog/` | `categories.ts` (bo'limlar tuzilmasi), `hooks.ts` (`useCatalog`, `useDistricts`), `pricing.ts` (ko'rik 50 000, shoshilinch +30%) |
-| `src/orders/`, `src/addresses/` | Buyurtma va manzil hooklari, turlar, sana/narx formati |
-| `src/components/AddressFields.tsx` | Manzil shakli: «Joylashuvimni aniqlash» (tuman va ko'chani to'ldiradi), uy raqami, xonadon, mo'ljal |
-| `src/pages/OrderPage.tsx` | Buyurtma berish: muammo va rasm → manzil, vaqt, narx → «Buyurtma berish» |
+| `src/orders/`, `src/addresses/` | Buyurtma va manzil hooklari, turlar, `format.ts` (sana va oy nomlari lug'atdan, Toshkent soati, kelish oralig'i) |
+| `src/components/AddressFields.tsx` | Manzil shakli: «Joylashuvimni aniqlash» (tuman va ko'chani to'ldiradi), uy raqami |
+| `src/pages/OrderPage.tsx` | Buyurtma berish (bitta sahifa): manzil, aloqa telefoni, vaqt (kun + 2 soatlik oraliq), narx → «Buyurtma berish» |
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
 | `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
 | `src/pages/AdminMastersPage.tsx`, `src/admin/` | `/admin/ustalar` — arizalarni tasdiqlash yoki rad etish |
@@ -98,6 +98,10 @@ To'liq: `docs/ishga-tushirish.md`.
   bilan → olish → manzil, mijoz telefoni, Yandex Xarita va yo'l → yo'lga chiqdim / boshladim / tugatdim (izoh,
   material) → mijoz tasdiqlaydi. Reja `docs/rejalar/2026-12-17-bosqich-3-usta.md`. Smeta va «oldin/keyin» rasmlari
   hali yo'q.
+- **Kelish vaqti oralig'i** (2026-12-17): mijoz «Tezroq» yoki Bugun/Ertaga/Indin va 2 soatlik oraliqni tanlaydi
+  (istalgan soat). Serverda `visitStart` va `SCHEDULED` (migratsiya `20261217190000_visit_window`), o'tgan oraliq
+  rad etiladi. Usta ekranlarida ham «Ertaga, 14:00–16:00». Oy nomlari endi 6 til lug'atida — Chrome'da o'zbekcha
+  oy nomi yo'qligi sababli «M12 17» chiqayotgan edi.
 - **Manzil joylashuv bo'yicha** (Samandar so'rovi, 2026-12-16): «Joylashuvimni aniqlash» → tuman va ko'cha o'zi
   to'ladi, mijoz faqat uy raqamini yozadi; manzil va buyurtmada koordinata saqlanadi, holat sahifasida «Xaritada
   ochish». Telefon joylashuvni faqat https da beradi (Wi-Fi orqali `http://10.x` da tugma ko'rinmaydi).

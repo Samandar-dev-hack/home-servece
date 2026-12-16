@@ -24,6 +24,7 @@ export type AvailableOrder = {
   category: CategorySlug;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: string | null;
   priceKind: PriceKind;
   total: number;
   districtId: number;
@@ -40,6 +41,7 @@ export type MasterOrderSummary = {
   status: OrderStatus;
   urgent: boolean;
   timeSlot: TimeSlot;
+  visitStart: string | null;
   total: number;
   districtId: number;
   createdAt: string;

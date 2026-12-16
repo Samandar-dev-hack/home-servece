@@ -84,6 +84,10 @@ export const uz = {
       firuza: 'Firuza',
     },
   },
+  dates: {
+    months: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
+    dayMonth: (day: string, month: string) => `${day}-${month}`,
+  },
   welcome: {
     hello: (name: string) => `Salom, ${name}!`,
     staff: 'Xush kelibsiz! Hammasi tayyor.',
@@ -278,6 +282,8 @@ export const uz = {
       TODAY: 'Bugun',
       TOMORROW: 'Ertaga',
     },
+    dayAfter: 'Indin',
+    window: "Soat oralig'i",
     urgentAsap: 'Shoshilinch chaqiruvda usta imkon qadar tez keladi',
     summary: 'Narx',
     base: 'Ish haqi',

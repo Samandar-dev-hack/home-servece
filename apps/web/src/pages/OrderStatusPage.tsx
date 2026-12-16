@@ -13,8 +13,8 @@ import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
 import { WorkReport } from '../components/WorkReport';
-import { useLocale, useT } from '../i18n/LanguageProvider';
-import { districtName, formatDate, formatTime, initialsOf, mapLink } from '../orders/format';
+import { useT } from '../i18n/LanguageProvider';
+import { districtName, formatDate, formatTime, initialsOf, mapLink, visitLabel } from '../orders/format';
 import { useCancelOrder, useConfirmOrder, useOrder } from '../orders/hooks';
 import type { OrderDetail, OrderStatus } from '../orders/types';
 
@@ -30,10 +30,10 @@ const flow: OrderStatus[] = [
 
 type Step = { status: OrderStatus; state: 'done' | 'now' | 'next' | 'cancelled'; time: string };
 
-function timelineOf(order: OrderDetail, locale: string): Step[] {
+function timelineOf(order: OrderDetail): Step[] {
   const timeOf = (status: OrderStatus) => {
     const event = [...order.events].reverse().find((item) => item.status === status);
-    return event ? formatTime(event.createdAt, locale) : '';
+    return event ? formatTime(event.createdAt) : '';
   };
   if (order.status === 'CANCELLED') {
     const reached = new Set(order.events.map((event) => event.status));
@@ -54,9 +54,8 @@ function timelineOf(order: OrderDetail, locale: string): Step[] {
 
 function Timeline({ order }: { order: OrderDetail }) {
   const t = useT();
-  const locale = useLocale();
   const id = useId();
-  const steps = timelineOf(order, locale);
+  const steps = timelineOf(order);
   return (
     <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
       <h2 id={id} className="m-0 text-base font-semibold">
@@ -232,7 +231,6 @@ type ArrivalState = { created?: boolean } | null;
 
 export default function OrderStatusPage() {
   const t = useT();
-  const locale = useLocale();
   const { id } = useParams();
   const orderId = Number(id);
   const title = t.orders.number(String(id ?? ''));
@@ -293,7 +291,7 @@ export default function OrderStatusPage() {
         >
           {t.orders.number(String(data.id))}
         </h1>
-        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, locale)}</p>
+        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, t)}</p>
       </div>
 
       {arrival?.created && (
@@ -390,7 +388,7 @@ export default function OrderStatusPage() {
           </div>
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.time}</dt>
-            <dd className="m-0 text-base">{t.order.slots[data.timeSlot]}</dd>
+            <dd className="m-0 text-base">{visitLabel(data, t, new Date())}</dd>
           </div>
           {data.description && (
             <div className="flex flex-col gap-0.5">

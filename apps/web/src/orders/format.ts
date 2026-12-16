@@ -1,21 +1,41 @@
 import { isDistrictSlug, type District } from '../catalog/hooks';
 import type { Dictionary } from '../i18n';
-import type { Address } from './types';
+import type { Address, TimeSlot } from './types';
 
-function format(iso: string, language: string, options: Intl.DateTimeFormatOptions): string {
+const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const two = (value: number) => String(value).padStart(2, '0');
+
+function tashkentClock(instant: Date): Date {
+  return new Date(instant.getTime() + TASHKENT_OFFSET_MS);
+}
+
+function parse(iso: string): Date | null {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function dayMonth(clock: Date, t: Dictionary): string {
+  return t.dates.dayMonth(String(clock.getUTCDate()), t.dates.months[clock.getUTCMonth()]);
+}
+
+export function formatDate(iso: string, t: Dictionary): string {
+  const date = parse(iso);
+  if (!date) {
     return '';
   }
-  return new Intl.DateTimeFormat(language, { hourCycle: 'h23', ...options }).format(date);
+  const clock = tashkentClock(date);
+  return `${dayMonth(clock, t)}, ${clock.getUTCFullYear()}, ${two(clock.getUTCHours())}:${two(clock.getUTCMinutes())}`;
 }
 
-export function formatDate(iso: string, language: string): string {
-  return format(iso, language, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-export function formatTime(iso: string, language: string): string {
-  return format(iso, language, { hour: '2-digit', minute: '2-digit' });
+export function formatTime(iso: string): string {
+  const date = parse(iso);
+  if (!date) {
+    return '';
+  }
+  const clock = tashkentClock(date);
+  return `${two(clock.getUTCHours())}:${two(clock.getUTCMinutes())}`;
 }
 
 export function formatPhone(phone: string): string {
@@ -55,4 +75,57 @@ export function initialsOf(fullName: string): string {
     .slice(0, 2)
     .map((word) => word.charAt(0).toUpperCase())
     .join('');
+}
+
+export const VISIT_HOURS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22] as const;
+
+function dayNumber(clock: Date): number {
+  return Math.floor(clock.getTime() / DAY_MS);
+}
+
+export function tashkentDay(now: Date, offset: number): string {
+  return new Date((dayNumber(tashkentClock(now)) + offset) * DAY_MS).toISOString().slice(0, 10);
+}
+
+export function shortDate(day: string, t: Dictionary): string {
+  const date = parse(`${day}T00:00:00.000Z`);
+  return date ? dayMonth(date, t) : '';
+}
+
+const hourText = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+
+export function windowText(startHour: number): string {
+  return `${hourText(startHour)}–${hourText(startHour + 2)}`;
+}
+
+export function visitWindows(offset: number, now: Date): number[] {
+  if (offset > 0) {
+    return [...VISIT_HOURS];
+  }
+  const clock = tashkentClock(now);
+  const minutes = clock.getUTCHours() * 60 + clock.getUTCMinutes();
+  return VISIT_HOURS.filter((hour) => (hour + 2) * 60 > minutes);
+}
+
+export function visitLabel(
+  order: { timeSlot: TimeSlot; visitStart: string | null },
+  t: Dictionary,
+  now: Date,
+): string {
+  if (order.timeSlot !== 'SCHEDULED') {
+    return t.order.slots[order.timeSlot];
+  }
+  const start = order.visitStart ? new Date(order.visitStart) : null;
+  if (!start || Number.isNaN(start.getTime())) {
+    return '';
+  }
+  const clock = tashkentClock(start);
+  const days = dayNumber(clock) - dayNumber(tashkentClock(now));
+  const day =
+    days === 0
+      ? t.order.slots.TODAY
+      : days === 1
+        ? t.order.slots.TOMORROW
+        : shortDate(clock.toISOString().slice(0, 10), t);
+  return `${day}, ${windowText(clock.getUTCHours())}`;
 }
