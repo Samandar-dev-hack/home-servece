@@ -1,7 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createApp } from '../src/app.factory';
-import { FakeEmail } from './helpers/email';
 
 describe('throttling', () => {
   let app: INestApplication;
@@ -10,7 +9,7 @@ describe('throttling', () => {
   beforeAll(async () => {
     previousLimit = process.env.THROTTLE_LIMIT;
     process.env.THROTTLE_LIMIT = '5';
-    app = await createApp({ emailSender: new FakeEmail() });
+    app = await createApp();
     await app.init();
   });
 
@@ -23,10 +22,10 @@ describe('throttling', () => {
   it('answers the 6th login from one address with 429', async () => {
     const server = app.getHttpServer();
     for (let i = 0; i < 5; i++) {
-      const res = await request(server).post('/api/auth/login').send({ email: 'ali@example.com', password: 'x' });
+      const res = await request(server).post('/api/auth/login').send({ phone: '+998901234567', password: 'x' });
       expect(res.status).toBe(401);
     }
-    const res = await request(server).post('/api/auth/login').send({ email: 'ali@example.com', password: 'x' });
+    const res = await request(server).post('/api/auth/login').send({ phone: '+998901234567', password: 'x' });
     expect(res.status).toBe(429);
     expect(res.body).toEqual({
       code: 'TOO_MANY_ATTEMPTS',
@@ -34,10 +33,10 @@ describe('throttling', () => {
     });
   });
 
-  it.each(['register/start', 'register/verify', 'password/start', 'password/reset'])('throttles %s as well', async (path) => {
+  it('throttles register as well', async () => {
     const server = app.getHttpServer();
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) statuses.push((await request(server).post(`/api/auth/${path}`).send({})).status);
+    for (let i = 0; i < 6; i++) statuses.push((await request(server).post('/api/auth/register').send({})).status);
     expect(statuses.slice(0, 5)).toEqual([400, 400, 400, 400, 400]);
     expect(statuses[5]).toBe(429);
   });

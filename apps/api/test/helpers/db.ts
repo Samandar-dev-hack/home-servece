@@ -1,12 +1,5 @@
 import { PrismaClient } from '@prisma/client';
 
 export async function resetDb(prisma: PrismaClient): Promise<void> {
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "EmailCode", "MasterProfile", "User" RESTART IDENTITY CASCADE');
-}
-
-export async function ageCodes(prisma: PrismaClient, seconds: number): Promise<void> {
-  if (!Number.isInteger(seconds)) throw new Error('seconds must be an integer');
-  await prisma.$executeRawUnsafe(
-    `UPDATE "EmailCode" SET "createdAt" = "createdAt" - interval '${seconds} seconds', "expiresAt" = "expiresAt" - interval '${seconds} seconds'`,
-  );
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "MasterProfile", "User" RESTART IDENTITY CASCADE');
 }

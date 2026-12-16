@@ -15,8 +15,7 @@ export class ErrorFilter implements ExceptionFilter {
       const status = exception.getStatus();
       const body = exception.getResponse();
       if (typeof body === 'object' && body !== null && 'code' in body && 'message' in body) {
-        const retryIn = 'retryIn' in body && typeof body.retryIn === 'number' ? { retryIn: body.retryIn } : {};
-        res.status(status).json({ code: body.code, message: body.message, ...retryIn });
+        res.status(status).json({ code: body.code, message: body.message });
         return;
       }
       if (status === HttpStatus.NOT_FOUND) {

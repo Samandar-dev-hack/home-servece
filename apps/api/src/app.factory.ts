@@ -5,8 +5,6 @@ import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { bodyParseErrorHandler } from './body-parse-error';
 import { ErrorFilter } from './error.filter';
-import { createEmailSender } from './email/create-email-sender';
-import { EmailSender } from './email/email-sender';
 
 const MIN_JWT_SECRET_LENGTH = 32;
 
@@ -17,12 +15,9 @@ function assertJwtSecret(): void {
   }
 }
 
-export type AppOptions = { emailSender?: EmailSender };
-
-export async function createApp(options: AppOptions = {}): Promise<INestApplication> {
+export async function createApp(): Promise<INestApplication> {
   assertJwtSecret();
-  const emailSender = options.emailSender ?? createEmailSender(process.env);
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.create({ emailSender }), {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn'],
     bodyParser: false,
   });

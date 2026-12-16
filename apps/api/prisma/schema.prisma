@@ -13,11 +13,6 @@ enum Role {
   ADMIN
 }
 
-enum EmailCodePurpose {
-  REGISTER
-  RESET_PASSWORD
-}
-
 enum MasterStatus {
   PENDING
   APPROVED
@@ -26,8 +21,7 @@ enum MasterStatus {
 
 model User {
   id             Int            @id @default(autoincrement())
-  email          String         @unique
-  phone          String
+  phone          String         @unique
   passwordHash   String
   fullName       String
   role           Role
@@ -42,24 +36,4 @@ model MasterProfile {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   status    MasterStatus @default(PENDING)
   createdAt DateTime     @default(now())
-}
-
-model EmailCode {
-  id           Int              @id @default(autoincrement())
-  email        String
-  purpose      EmailCodePurpose
-  codeHash     String
-  expiresAt    DateTime
-  attempts     Int              @default(0)
-  activatedAt  DateTime?
-  consumedAt   DateTime?
-  createdAt    DateTime         @default(now())
-  fullName     String?
-  role         Role?
-  passwordHash String?
-  phone        String?
-  nonceHash    String?
-
-  @@index([email, createdAt])
-  @@index([createdAt])
 }
