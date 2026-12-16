@@ -6,7 +6,7 @@
 
 - DomService saytidan g'oyalar ko'rib chiqildi. Samandar 5 tasini 1-bosqichga tasdiqladi (ishonch qatori, «Qanday
   ishlaydi», shoshilinch chaqiruv, ko'rik narxi, usta kelish vaqti) — `yol-xaritasi.md`, `loyiha-rejasi.md`; animatsiyali
-  chizma `dizayn/1-bosqich-goyalar.html`. Qolganlari keyingi bosqichlarga yozildi; 3 ta yangi ochiq savol.
+  chizma `dizayn/1-bosqich-goyalar.html`. Qolganlari keyingi bosqichlarga yozildi. Samandar qarori: shoshilinch ustamasi +30%.
 - Yana ikki video (ko'zli kirish kartasi, OTP tekshiruv animatsiyasi) bizning dizaynga moslandi: ko'zli yuzcha,
   suzuvchi maydon nomlari, parolni ko'rsatish, parol tekshiruvi animatsiyasi (aylanuvchi katakchalar → yashil ✓),
   xatoda silkinish. Testlarda «harakatni kamaytirish» yoqilgan (`vitest.setup.ts`), shuning uchun kutishlar yo'q.

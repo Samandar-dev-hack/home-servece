@@ -90,8 +90,9 @@ Yangi → Usta belgilandi → Usta qabul qildi → Usta yo'lda → Ish bajarilmo
 - Usta hujjatlarini faqat admin ko'radi.
 - Material har doim alohida to'lanadi va hisobotda ko'rinadi.
 - Xavfli holatda («hid kelyapti», «uchqun chiqyapti») mijozga darrov yozuv chiqadi: avtomatni o'chiring.
-- **Shoshilinch chaqiruv** (2026-12-16, Samandar): alohida tugma; buyurtma navbatda birinchi turadi, narxiga ustama
-  qo'shiladi (miqdori ochiq savol).
+- **Shoshilinch chaqiruv** (2026-12-16, Samandar): alohida tugma; buyurtma navbatda birinchi turadi, narxiga **+30%**
+  ustama qo'shiladi (Samandar qarori, 2026-12-16). Mijoz ustamani buyurtmadan oldin ko'radi: «60 000 + 18 000 = 78 000
+  so'm». «Boshqa muammo»da ko'rik narxiga ham qo'llanadi (50 000 → 65 000). Material ustamaga kirmaydi.
 - **Ko'rik narxi** (2026-12-16, Samandar): narxi belgilanmagan «Boshqa muammo» uchun usta kelib ko'rishi 50 000 so'm;
   ish bajarilsa, bu summa ish narxidan ayiriladi.
 - **Usta kelish vaqti**: usta «Yo'ldaman» bosganda taxminiy daqiqani kiritadi, mijoz holat sahifasida ko'radi.

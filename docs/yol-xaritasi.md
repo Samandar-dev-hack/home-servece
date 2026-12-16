@@ -103,7 +103,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
   `dizayn/1-bosqich-goyalar.html`):
   1. ⬜ **Ishonch qatori** bosh sahifada: «Narx oldindan · Material alohida · Usta tekshirilgan» — yozuvlar birin-ketin chiqadi.
   2. ⬜ **«Qanday ishlaydi» — 3 qadam:** xizmatni tanlaysiz → usta qabul qiladi → ish tugagach tasdiqlaysiz; qadamlar navbat bilan yonadi.
-  3. ⬜ **Shoshilinch chaqiruv** (uchqun, hid, suv toshqini): qizil tugma, atrofida halqa; buyurtma navbatda birinchi, narxga ustama. Backend: buyurtmada `urgent` belgisi.
+  3. ⬜ **Shoshilinch chaqiruv** (uchqun, hid, suv toshqini): qizil tugma, atrofida halqa; buyurtma navbatda birinchi, narxga **+30%** ustama (Samandar, 2026-12-16; mijoz summani oldindan ko'radi). Backend: buyurtmada `urgent` belgisi.
   4. ⬜ **Ko'rik narxi** «Boshqa muammo» uchun: «Usta kelib ko'radi — 50 000 so'm. Ish bajarilsa, ish narxidan ayiriladi.» Matn yozilgach karta chiqadi.
   5. ⬜ **Usta kelish vaqti** holat sahifasida: «Usta yo'lda — ~25 daqiqa», yo'lak va sanoq. Daqiqani usta «Yo'ldaman» bosganda kiritadi (3-bosqich); 1-bosqichda maydon va ko'rinish tayyorlanadi.
 
@@ -178,6 +178,5 @@ Har bosqich bir xil yo'ldan o'tadi:
 1. Platforma foizi necha foiz?
 2. Xizmatlar ro'yxati va narxlari (Toshkent uchun) — Samandar tuzadi.
 3. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
-4. Shoshilinch chaqiruv ustamasi qancha (masalan +30% yoki qat'iy summa)?
-5. Kafolat muddati: 30 kun qoladimi yoki 3 oy?
-6. Ish vaqti (masalan 08:00–20:00) va shoshilinch chaqiruv kechasi ham ishlaydimi?
+4. Kafolat muddati: 30 kun qoladimi yoki 3 oy?
+5. Ish vaqti (masalan 08:00–20:00) va shoshilinch chaqiruv kechasi ham ishlaydimi?
