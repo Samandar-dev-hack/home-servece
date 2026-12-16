@@ -17,11 +17,12 @@ Loyihaning o'z PostgreSQL nusxasi bor: `D:\home-service-db`, port `5433`. Tokzor
 ## Birinchi marta
 
 1. Paketlarni o'rnating: `pnpm install`
-2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_DAILY_BUDGET`. Qiymatlar git'ga tushmaydi.
+2. `.env.example` faylidan nusxa olib, `apps/api/.env` faylini yarating va to'ldiring. Kalitlar: `DATABASE_URL`, `JWT_SECRET`, `PORT`, `BCRYPT_COST`, `THROTTLE_LIMIT`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME`. Qiymatlar git'ga tushmaydi.
 3. Bazani ishga tushiring: `pnpm db:start`
 4. Jadvallarni yarating: `pnpm --filter api exec prisma migrate deploy`
-5. Adminni yarating (`ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`.
-   Admin `ADMIN_EMAIL` va `ADMIN_PASSWORD` bilan kiradi; `ADMIN_PHONE` faqat aloqa raqami.
+5. Adminni yarating (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` qiymatlari `.env` dan olinadi): `pnpm --filter api seed:admin`.
+   Admin `ADMIN_PHONE` va `ADMIN_PASSWORD` bilan kiradi. `ADMIN_PHONE` faqat `+998` raqami bo'lishi mumkin va boshqa
+   hisobda bo'lmasligi kerak.
 
 ### JWT_SECRET yaratish
 
@@ -44,25 +45,14 @@ Testlar faqat bazaning `test` sxemasida ishlaydi. `apps/api/.env.test` faylini `
 
 Bu fayl ham git'ga tushmaydi.
 
-### Email kodlar
+### Kirish
 
-Kirish email va parol bilan bo'ladi. Ro'yxatdan o'tish va parolni tiklashda emailga 6 xonali kod yuboriladi
-(mavzu `Home Service tasdiqlash kodi`). Telefon raqam aloqa uchun so'raladi, kirish uchun ishlatilmaydi. Qaysi yo'l
-bilan yuborilishini `apps/api/.env` dagi `EMAIL_PROVIDER` belgilaydi:
+Kirish telefon raqam va parol bilan bo'ladi, tasdiqlash kodi yo'q: ro'yxatdan o'tishda rol, ism, telefon va parol
+kiritiladi va hisob darhol ochiladi. Bitta raqam bilan faqat bitta hisob ochiladi (`+998 90 123 45 67`,
+`90 123 45 67` va `998901234567` bir xil raqam hisoblanadi). Saytda parolni tiklash yo'q: uni admin tiklaydi (admin paneli
+2-bosqichda). Kirish va ro'yxatdan o'tishga bitta manzildan daqiqasiga `THROTTLE_LIMIT` ta urinish beriladi.
 
-- `EMAIL_PROVIDER=console` (yoki bo'sh): xat hech qayerga ketmaydi, kod `pnpm dev:api` ishlab turgan oynada
-  `EMAIL → ism@example.com : Tasdiqlash kodingiz: 123456. …` qatori bo'lib chiqadi. Sinov uchun shu koddan
-  foydalaning. `NODE_ENV=production` da bu yo'l ishlamaydi: API ishga tushmaydi.
-- `EMAIL_PROVIDER=resend`: haqiqiy xat Resend (resend.com) orqali ketadi. Yana kerak: `RESEND_API_KEY` (Resend
-  hisobidagi API kalit) va `EMAIL_FROM` (jo'natuvchi, masalan `Home Service <kod@sizning-domen.uz>`; domen Resend'da
-  tasdiqlangan bo'lishi kerak). Ular bo'sh bo'lsa, API ishga tushmaydi.
-
-`EMAIL_DAILY_BUDGET`: oxirgi 24 soatda hamma emaillarga jami nechta kod berilishi mumkin (bo'sh bo'lsa `500`). Shu
-songa yetganda yangi kod so'rovlari `EMAIL_UNAVAILABLE` bilan rad etiladi va API oynasiga xato qatori yoziladi; bu
-Resend'ning bepul chegarasini himoya qiladi. Bundan tashqari bitta emailga 10 daqiqada ko'pi bilan 3 ta, 24 soatda
-10 ta xat va 15 ta noto'g'ri kod urinishi bor.
-
-`.env` o'zgargandan keyin API ni qayta ishga tushiring. Testlar hech qachon xat yubormaydi va tarmoqqa chiqmaydi.
+`.env` o'zgargandan keyin API ni qayta ishga tushiring.
 
 ### Baza porti
 
