@@ -1,0 +1,388 @@
+import { INestApplication } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
+import request from 'supertest';
+import { createApp } from '../src/app.factory';
+import { priceOrder } from '../src/orders/pricing';
+import { resetDb } from './helpers/db';
+import { customerA, customerB, masterA, signedIn } from './helpers/auth';
+
+type Agent = ReturnType<typeof request.agent>;
+
+const SUMMARY_KEYS = [
+  'addressText',
+  'baseAmount',
+  'category',
+  'createdAt',
+  'districtId',
+  'id',
+  'priceKind',
+  'serviceKey',
+  'status',
+  'surcharge',
+  'timeSlot',
+  'total',
+  'urgent',
+];
+const DETAIL_KEYS = [
+  ...SUMMARY_KEYS,
+  'canCancel',
+  'cancelReason',
+  'description',
+  'etaMinutes',
+  'etaSetAt',
+  'events',
+  'master',
+  'photos',
+].sort();
+
+describe('order pricing', () => {
+  it('uses the fixed amount without urgency', () => {
+    expect(priceOrder('FIXED', 60000, false)).toEqual({ baseAmount: 60000, surcharge: 0, total: 60000 });
+  });
+
+  it('adds 30% for an urgent call, rounded to 1 000', () => {
+    expect(priceOrder('FIXED', 60000, true)).toEqual({ baseAmount: 60000, surcharge: 18000, total: 78000 });
+    expect(priceOrder('FROM', 125000, true)).toEqual({ baseAmount: 125000, surcharge: 38000, total: 163000 });
+    expect(priceOrder('FROM', 121000, true)).toEqual({ baseAmount: 121000, surcharge: 36000, total: 157000 });
+  });
+
+  it('charges the 50 000 inspection fee when the price is set on site', () => {
+    expect(priceOrder('ON_SITE', null, false)).toEqual({ baseAmount: 50000, surcharge: 0, total: 50000 });
+    expect(priceOrder('ON_SITE', null, true)).toEqual({ baseAmount: 50000, surcharge: 15000, total: 65000 });
+  });
+});
+
+describe('orders', () => {
+  let app: INestApplication;
+  let server: ReturnType<INestApplication['getHttpServer']>;
+  let districtId: number;
+  let otherDistrictId: number;
+  let keySeq = 0;
+  const prisma = new PrismaClient();
+
+  function newKey(): string {
+    keySeq += 1;
+    return `client-key-${keySeq}`;
+  }
+
+  function orderBody(extra: Record<string, unknown> = {}) {
+    return {
+      serviceKey: 'elektrSocket',
+      description: '  Rozetka ishlamayapti  ',
+      urgent: false,
+      timeSlot: 'TODAY',
+      clientKey: newKey(),
+      address: { districtId, street: 'Bunyodkor 12', apartment: '45', landmark: 'Korzinka yonida' },
+      ...extra,
+    };
+  }
+
+  async function place(agent: Agent, extra: Record<string, unknown> = {}) {
+    const res = await agent.post('/api/orders').send(orderBody(extra));
+    if (res.status !== 201) throw new Error(`order failed: ${res.status} ${JSON.stringify(res.body)}`);
+    return res.body.order as { id: number } & Record<string, unknown>;
+  }
+
+  beforeAll(async () => {
+    app = await createApp();
+    await app.init();
+    server = app.getHttpServer();
+    districtId = (await prisma.district.findUniqueOrThrow({ where: { slug: 'chilonzor' } })).id;
+    otherDistrictId = (await prisma.district.findUniqueOrThrow({ where: { slug: 'yunusobod' } })).id;
+  });
+
+  beforeEach(async () => {
+    await resetDb(prisma);
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
+
+  it('creates an order priced on the server with an address snapshot and a NEW event', async () => {
+    const { agent, id } = await signedIn(server, customerA);
+    const res = await agent.post('/api/orders').send(orderBody({ baseAmount: 1, total: 1 }));
+    expect(res.status).toBe(201);
+    const order = res.body.order;
+    expect(Object.keys(order).sort()).toEqual(DETAIL_KEYS);
+    expect(order).toEqual({
+      id: expect.any(Number),
+      serviceKey: 'elektrSocket',
+      category: 'elektr',
+      status: 'NEW',
+      urgent: false,
+      timeSlot: 'TODAY',
+      priceKind: 'FIXED',
+      baseAmount: 60000,
+      surcharge: 0,
+      total: 60000,
+      districtId,
+      addressText: 'Bunyodkor 12, 45 (Korzinka yonida)',
+      createdAt: expect.any(String),
+      description: 'Rozetka ishlamayapti',
+      events: [{ status: 'NEW', createdAt: expect.any(String) }],
+      photos: [],
+      master: null,
+      etaMinutes: null,
+      etaSetAt: null,
+      cancelReason: null,
+      canCancel: true,
+    });
+    expect(new Date(order.createdAt).toISOString()).toBe(order.createdAt);
+    const events = await prisma.orderEvent.findMany({ where: { orderId: order.id } });
+    expect(events).toEqual([expect.objectContaining({ status: 'NEW', actorId: id })]);
+    expect(await prisma.address.count()).toBe(0);
+  });
+
+  it('prices FROM, ON_SITE and urgent orders and forces ASAP when urgent', async () => {
+    const { agent } = await signedIn(server, customerA);
+    const from = await place(agent, { serviceKey: 'santexnikaLeak' });
+    expect(from).toMatchObject({ priceKind: 'FROM', baseAmount: 120000, surcharge: 0, total: 120000, category: 'santexnika' });
+    const onSite = await place(agent, { serviceKey: 'elektrOther', description: 'Uyda chiroq miltillayapti' });
+    expect(onSite).toMatchObject({ priceKind: 'ON_SITE', baseAmount: 50000, surcharge: 0, total: 50000 });
+    const urgent = await place(agent, { urgent: true, timeSlot: 'TOMORROW' });
+    expect(urgent).toMatchObject({ urgent: true, timeSlot: 'ASAP', baseAmount: 60000, surcharge: 18000, total: 78000 });
+    const urgentOnSite = await place(agent, {
+      serviceKey: 'santexnikaOther',
+      urgent: true,
+      timeSlot: undefined,
+      description: 'Quvurdan suv sizyapti',
+    });
+    expect(urgentOnSite).toMatchObject({ timeSlot: 'ASAP', baseAmount: 50000, surcharge: 15000, total: 65000 });
+  });
+
+  it('builds the address text without empty parts', async () => {
+    const { agent } = await signedIn(server, customerA);
+    const order = await place(agent, { address: { districtId, street: 'Navoiy 5', apartment: '', landmark: null } });
+    expect(order.addressText).toBe('Navoiy 5');
+    const withLandmark = await place(agent, { address: { districtId, street: 'Navoiy 5', landmark: 'Bozor' } });
+    expect(withLandmark.addressText).toBe('Navoiy 5 (Bozor)');
+  });
+
+  it('saves the new address when asked and uses a saved address by id', async () => {
+    const { agent } = await signedIn(server, customerA);
+    await place(agent, { address: { districtId, street: 'Navoiy 5', apartment: '3', save: true } });
+    const saved = await agent.get('/api/addresses');
+    expect(saved.body.addresses).toEqual([
+      { id: expect.any(Number), districtId, street: 'Navoiy 5', apartment: '3', landmark: null },
+    ]);
+    const second = await agent.post('/api/addresses').send({ districtId: otherDistrictId, street: 'Amir Temur 1', landmark: 'Metro' });
+    const order = await place(agent, { address: undefined, addressId: second.body.address.id });
+    expect(order).toMatchObject({ districtId: otherDistrictId, addressText: 'Amir Temur 1 (Metro)' });
+    expect(await prisma.address.count()).toBe(2);
+  });
+
+  it('places the order but skips saving an 11th address', async () => {
+    const { agent } = await signedIn(server, customerA);
+    for (let i = 0; i < 10; i += 1) await agent.post('/api/addresses').send({ districtId, street: `Ko'cha ${i}` });
+    const res = await agent.post('/api/orders').send(orderBody({ address: { districtId, street: 'Yangi 1', save: true } }));
+    expect(res.status).toBe(201);
+    expect(Object.keys(res.body.order).sort()).toEqual(DETAIL_KEYS);
+    expect(res.body.order.addressText).toBe('Yangi 1');
+    expect(await prisma.order.count()).toBe(1);
+    expect(await prisma.address.count()).toBe(10);
+    expect(await prisma.address.count({ where: { street: 'Yangi 1' } })).toBe(0);
+  });
+
+  it('returns the same order with 200 for a repeated client key', async () => {
+    const { agent } = await signedIn(server, customerA);
+    const body = orderBody({ address: { districtId, street: 'Navoiy 5', save: true } });
+    const first = await agent.post('/api/orders').send(body);
+    expect(first.status).toBe(201);
+    const again = await agent.post('/api/orders').send(body);
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual(first.body);
+    const parallel = await Promise.all([1, 2, 3].map(() => agent.post('/api/orders').send({ ...body, clientKey: 'parallel-key' })));
+    expect(parallel.map((r) => r.status).sort()).toEqual([200, 200, 201]);
+    expect(new Set(parallel.map((r) => r.body.order.id)).size).toBe(1);
+    expect(await prisma.order.count()).toBe(2);
+    expect(await prisma.orderEvent.count()).toBe(2);
+    expect(await prisma.address.count()).toBe(2);
+    const b = await signedIn(server, customerB);
+    const other = await b.agent.post('/api/orders').send(body);
+    expect(other.status).toBe(201);
+    expect(other.body.order.id).not.toBe(first.body.order.id);
+  });
+
+  it('answers each invalid field with its own code', async () => {
+    const { agent } = await signedIn(server, customerA);
+    const cases: Array<[Record<string, unknown>, number, string]> = [
+      [{ serviceKey: 'nope' }, 400, 'SERVICE_INVALID'],
+      [{ serviceKey: 5 }, 400, 'SERVICE_INVALID'],
+      [{ serviceKey: undefined }, 400, 'SERVICE_INVALID'],
+      [{ serviceKey: 'elektrOther', description: ' qisqa  ' }, 400, 'DESCRIPTION_REQUIRED'],
+      [{ serviceKey: 'elektrOther', description: undefined }, 400, 'DESCRIPTION_REQUIRED'],
+      [{ description: 12 }, 400, 'DESCRIPTION_REQUIRED'],
+      [{ description: 'x'.repeat(1001) }, 400, 'DESCRIPTION_LONG'],
+      [{ timeSlot: 'LATER' }, 400, 'TIME_INVALID'],
+      [{ timeSlot: undefined }, 400, 'TIME_INVALID'],
+      [{ urgent: 'yes' }, 400, 'BAD_REQUEST'],
+      [{ clientKey: 'short' }, 400, 'BAD_REQUEST'],
+      [{ clientKey: 'x'.repeat(65) }, 400, 'BAD_REQUEST'],
+      [{ clientKey: 12345678 }, 400, 'BAD_REQUEST'],
+      [{ address: undefined }, 400, 'ADDRESS_INVALID'],
+      [{ addressId: 1 }, 400, 'ADDRESS_INVALID'],
+      [{ address: 'Navoiy 5' }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'x' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'Navoiy 5', save: 'yes' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId: 999999, street: 'Navoiy 5' } }, 400, 'DISTRICT_INVALID'],
+      [{ address: { districtId: 'x', street: 'Navoiy 5' } }, 400, 'DISTRICT_INVALID'],
+      [{ address: undefined, addressId: 999999 }, 400, 'ADDRESS_INVALID'],
+      [{ address: undefined, addressId: 'abc' }, 400, 'ADDRESS_INVALID'],
+      [{ serviceKey: 'elektrSocket ' }, 400, 'SERVICE_INVALID'],
+      [{ description: 'Rozetka  kuydi' }, 400, 'DESCRIPTION_REQUIRED'],
+      [{ clientKey: 'abcdefgh ' }, 400, 'BAD_REQUEST'],
+      [{ address: { districtId, street: 'Navoiy  5' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'Navoiy 5', apartment: '4 ' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'Navoiy 5', landmark: 'Bozor ' } }, 400, 'ADDRESS_INVALID'],
+    ];
+    for (const [extra, status, code] of cases) {
+      const res = await agent.post('/api/orders').send(orderBody(extra));
+      expect({ extra, status: res.status, code: res.body.code }).toEqual({ extra, status, code });
+      expect(typeof res.body.message).toBe('string');
+    }
+    for (const raw of ['[]', '"text"', 'null']) {
+      const res = await agent.post('/api/orders').set('Content-Type', 'application/json').send(raw);
+      expect(res.status).toBe(400);
+      expect(typeof res.body.code).toBe('string');
+    }
+    expect(await prisma.order.count()).toBe(0);
+  });
+
+  it('does not let a customer order to someone else\'s saved address', async () => {
+    const a = await signedIn(server, customerA);
+    const b = await signedIn(server, customerB);
+    const foreign = await b.agent.post('/api/addresses').send({ districtId, street: 'Begona 3' });
+    const res = await a.agent.post('/api/orders').send(orderBody({ address: undefined, addressId: foreign.body.address.id }));
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ code: 'ADDRESS_INVALID' });
+  });
+
+  it('rejects a service that is switched off', async () => {
+    const { agent } = await signedIn(server, customerA);
+    await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: false } });
+    try {
+      const res = await agent.post('/api/orders').send(orderBody({ serviceKey: 'elektrLamp' }));
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ code: 'SERVICE_INVALID', message: "Xizmat topilmadi. Ro'yxatdan qayta tanlang" });
+    } finally {
+      await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: true } });
+    }
+  });
+
+  it('lists only the caller\'s orders, newest first, as summaries', async () => {
+    const a = await signedIn(server, customerA);
+    const b = await signedIn(server, customerB);
+    const first = await place(a.agent);
+    const second = await place(a.agent, { serviceKey: 'santexnikaTap' });
+    await place(b.agent);
+    const res = await a.agent.get('/api/orders');
+    expect(res.status).toBe(200);
+    expect(res.body.orders.map((o: { id: number }) => o.id)).toEqual([second.id, first.id]);
+    expect(Object.keys(res.body.orders[0]).sort()).toEqual(SUMMARY_KEYS);
+  });
+
+  it('shows one order to its owner only', async () => {
+    const a = await signedIn(server, customerA);
+    const b = await signedIn(server, customerB);
+    const order = await place(a.agent);
+    const own = await a.agent.get(`/api/orders/${order.id}`);
+    expect(own.status).toBe(200);
+    expect(own.body).toEqual({ order });
+    const foreign = await b.agent.get(`/api/orders/${order.id}`);
+    expect(foreign.status).toBe(404);
+    expect(foreign.body).toEqual({ code: 'NOT_FOUND', message: 'Topilmadi' });
+    for (const bad of ['abc', '0', '99999999999', '999999']) {
+      const res = await a.agent.get(`/api/orders/${bad}`);
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({ code: 'NOT_FOUND' });
+    }
+  });
+
+  it('shows the master\'s phone only once the master has accepted', async () => {
+    const a = await signedIn(server, customerA);
+    const master = await signedIn(server, masterA);
+    const order = await place(a.agent);
+    await prisma.order.update({ where: { id: order.id }, data: { masterId: master.id, status: 'ASSIGNED' } });
+    const assigned = await a.agent.get(`/api/orders/${order.id}`);
+    expect(assigned.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null });
+    for (const status of ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER', 'CONFIRMED'] as const) {
+      await prisma.order.update({ where: { id: order.id }, data: { status } });
+      const res = await a.agent.get(`/api/orders/${order.id}`);
+      expect(res.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: '+998901112233' });
+    }
+    const etaSetAt = new Date('2026-12-16T10:00:00.000Z');
+    await prisma.order.update({ where: { id: order.id }, data: { status: 'ON_THE_WAY', etaMinutes: 25, etaSetAt } });
+    const onTheWay = await a.agent.get(`/api/orders/${order.id}`);
+    expect(onTheWay.body.order).toMatchObject({ etaMinutes: 25, etaSetAt: etaSetAt.toISOString(), canCancel: false });
+    await prisma.order.update({ where: { id: order.id }, data: { status: 'CANCELLED' } });
+    const cancelled = await a.agent.get(`/api/orders/${order.id}`);
+    expect(cancelled.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null });
+  });
+
+  it('cancels with a reason in NEW, ASSIGNED and ACCEPTED and writes the history', async () => {
+    const { agent, id } = await signedIn(server, customerA);
+    for (const status of ['NEW', 'ASSIGNED', 'ACCEPTED'] as const) {
+      const order = await place(agent);
+      await prisma.order.update({ where: { id: order.id }, data: { status } });
+      const res = await agent.post(`/api/orders/${order.id}/cancel`).send({ reason: '  Fikrimdan qaytdim  ' });
+      expect(res.status).toBe(200);
+      expect(res.body.order).toMatchObject({ status: 'CANCELLED', cancelReason: 'Fikrimdan qaytdim', canCancel: false });
+      expect(res.body.order.events.map((e: { status: string }) => e.status)).toEqual(['NEW', 'CANCELLED']);
+      const events = await prisma.orderEvent.findMany({ where: { orderId: order.id }, orderBy: { id: 'asc' } });
+      expect(events[1]).toMatchObject({ status: 'CANCELLED', actorId: id, note: 'Fikrimdan qaytdim' });
+    }
+  });
+
+  it('refuses to cancel once the master is on the way, or twice', async () => {
+    const { agent } = await signedIn(server, customerA);
+    for (const status of ['ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER', 'CONFIRMED', 'CANCELLED'] as const) {
+      const order = await place(agent);
+      await prisma.order.update({ where: { id: order.id }, data: { status } });
+      const res = await agent.post(`/api/orders/${order.id}/cancel`).send({ reason: 'Fikrimdan qaytdim' });
+      expect(res.status).toBe(409);
+      expect(res.body).toEqual({
+        code: 'ORDER_CANNOT_CANCEL',
+        message: "Bu buyurtmani endi bekor qilib bo'lmaydi. Admin bilan bog'laning",
+      });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(status);
+    }
+  });
+
+  it('requires a 3 to 300 character reason to cancel', async () => {
+    const { agent } = await signedIn(server, customerA);
+    const order = await place(agent);
+    for (const reason of [' ab ', 'x'.repeat(301), 12, undefined, 'Fikrimdan  qaytdim']) {
+      const res = await agent.post(`/api/orders/${order.id}/cancel`).send({ reason });
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ code: 'CANCEL_REASON_REQUIRED', message: 'Bekor qilish sababini yozing' });
+    }
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('NEW');
+  });
+
+  it('does not let anyone else cancel an order', async () => {
+    const a = await signedIn(server, customerA);
+    const b = await signedIn(server, customerB);
+    const order = await place(a.agent);
+    const res = await b.agent.post(`/api/orders/${order.id}/cancel`).send({ reason: 'Begona bekor' });
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ code: 'NOT_FOUND' });
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('NEW');
+  });
+
+  it('refuses anonymous callers and non-customers', async () => {
+    const anonymous = await request(server).get('/api/orders');
+    expect(anonymous.status).toBe(401);
+    const { agent } = await signedIn(server, masterA);
+    for (const res of [
+      await agent.get('/api/orders'),
+      await agent.post('/api/orders').send(orderBody()),
+      await agent.get('/api/orders/1'),
+      await agent.post('/api/orders/1/cancel').send({ reason: 'Sabab bor' }),
+    ]) {
+      expect(res.status).toBe(403);
+      expect(res.body).toMatchObject({ code: 'FORBIDDEN' });
+    }
+  });
+});

@@ -1,0 +1,75 @@
+import { INestApplication } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
+import request from 'supertest';
+import { createApp } from '../src/app.factory';
+
+const SERVICES = [
+  { key: 'elektrSocket', category: 'elektr', priceKind: 'FIXED', amount: 60000 },
+  { key: 'elektrLamp', category: 'elektr', priceKind: 'FIXED', amount: 100000 },
+  { key: 'elektrBreaker', category: 'elektr', priceKind: 'FIXED', amount: 80000 },
+  { key: 'elektrWiring', category: 'elektr', priceKind: 'FIXED', amount: 100000 },
+  { key: 'elektrLine', category: 'elektr', priceKind: 'FROM', amount: 150000 },
+  { key: 'elektrOther', category: 'elektr', priceKind: 'ON_SITE', amount: null },
+  { key: 'santexnikaTap', category: 'santexnika', priceKind: 'FIXED', amount: 100000 },
+  { key: 'santexnikaLeak', category: 'santexnika', priceKind: 'FROM', amount: 120000 },
+  { key: 'santexnikaToilet', category: 'santexnika', priceKind: 'FROM', amount: 150000 },
+  { key: 'santexnikaHeater', category: 'santexnika', priceKind: 'FROM', amount: 250000 },
+  { key: 'santexnikaClog', category: 'santexnika', priceKind: 'FIXED', amount: 100000 },
+  { key: 'santexnikaOther', category: 'santexnika', priceKind: 'ON_SITE', amount: null },
+];
+
+const DISTRICT_SLUGS = [
+  'bektemir',
+  'chilonzor',
+  'mirobod',
+  'mirzo-ulugbek',
+  'olmazor',
+  'sergeli',
+  'shayxontohur',
+  'uchtepa',
+  'yakkasaroy',
+  'yangihayot',
+  'yashnobod',
+  'yunusobod',
+];
+
+describe('catalog and districts', () => {
+  let app: INestApplication;
+  const prisma = new PrismaClient();
+
+  beforeAll(async () => {
+    app = await createApp();
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await prisma.service.updateMany({ data: { active: true } });
+    await app.close();
+    await prisma.$disconnect();
+  });
+
+  it('lists the 12 services with their prices in order, without signing in', async () => {
+    const res = await request(app.getHttpServer()).get('/api/catalog');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ services: SERVICES });
+  });
+
+  it('hides an inactive service', async () => {
+    await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: false } });
+    const res = await request(app.getHttpServer()).get('/api/catalog');
+    await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: true } });
+    expect(res.body.services.map((s: { key: string }) => s.key)).not.toContain('elektrLamp');
+    expect(res.body.services).toHaveLength(11);
+  });
+
+  it('lists the 12 Tashkent districts in order, without signing in', async () => {
+    const res = await request(app.getHttpServer()).get('/api/districts');
+    expect(res.status).toBe(200);
+    expect(res.body.districts.map((d: { slug: string }) => d.slug)).toEqual(DISTRICT_SLUGS);
+    for (const district of res.body.districts) {
+      expect(Object.keys(district).sort()).toEqual(['id', 'slug']);
+      expect(Number.isInteger(district.id)).toBe(true);
+    }
+    expect(await prisma.district.count({ where: { city: 'toshkent' } })).toBe(12);
+  });
+});

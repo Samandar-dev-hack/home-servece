@@ -19,7 +19,7 @@ describe('database', () => {
     ).rejects.toMatchObject({ code: 'P2002' });
   });
 
-  it('has no email column and no code table any more', async () => {
+  it('has no email column, no code table and the order tables', async () => {
     const columns = await prisma.$queryRaw<{ column_name: string }[]>`
       SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'User'`;
     expect(columns.map((c) => c.column_name).sort()).toEqual(
@@ -27,11 +27,15 @@ describe('database', () => {
     );
     const tables = await prisma.$queryRaw<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name <> '_prisma_migrations'`;
-    expect(tables.map((t) => t.table_name).sort()).toEqual(['MasterProfile', 'User']);
+    expect(tables.map((t) => t.table_name).sort()).toEqual(
+      ['Address', 'District', 'MasterProfile', 'Order', 'OrderEvent', 'OrderPhoto', 'Service', 'User'].sort(),
+    );
     const types = await prisma.$queryRaw<{ typname: string }[]>`
       SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
       WHERE n.nspname = current_schema() AND t.typtype = 'e'`;
-    expect(types.map((t) => t.typname).sort()).toEqual(['MasterStatus', 'Role']);
+    expect(types.map((t) => t.typname).sort()).toEqual(
+      ['MasterStatus', 'OrderStatus', 'PriceKind', 'Role', 'ServiceCategory', 'TimeSlot'].sort(),
+    );
   });
 
   it('starts a master profile as PENDING and deletes it with the user', async () => {
@@ -42,5 +46,11 @@ describe('database', () => {
     expect(u.masterProfile?.status).toBe('PENDING');
     await prisma.user.delete({ where: { id: u.id } });
     expect(await prisma.masterProfile.count()).toBe(0);
+  });
+
+  it('keeps the seeded districts and services when the database is reset', async () => {
+    await resetDb(prisma);
+    expect(await prisma.district.count()).toBe(12);
+    expect(await prisma.service.count()).toBe(12);
   });
 });

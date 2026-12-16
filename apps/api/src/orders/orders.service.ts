@@ -1,0 +1,115 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { AddressInput, addressText } from '../addresses/address.dto';
+import { AddressesService } from '../addresses/addresses.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { DESCRIPTION_MIN, OrderInput, PlaceInput, parseCancelReason } from './order.dto';
+import { orderError } from './order.errors';
+import { CANCELLABLE, ORDER_DETAIL_INCLUDE, OrderDetail, OrderSummary, toDetail, toSummary } from './order.view';
+import { priceOrder } from './pricing';
+
+type ResolvedPlace = { districtId: number; addressText: string; saveAddress: AddressInput | null };
+
+export type PlacedOrder = { created: boolean; order: OrderDetail };
+
+@Injectable()
+export class OrdersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly addresses: AddressesService,
+  ) {}
+
+  async create(customerId: number, input: OrderInput): Promise<PlacedOrder> {
+    const existing = await this.findByClientKey(customerId, input.clientKey);
+    if (existing) return { created: false, order: existing };
+    const service = await this.prisma.service.findFirst({ where: { key: input.serviceKey, active: true } });
+    if (!service) throw orderError('SERVICE_INVALID');
+    if (service.priceKind === 'ON_SITE' && input.description.length < DESCRIPTION_MIN) {
+      throw orderError('DESCRIPTION_REQUIRED');
+    }
+    const place = await this.resolvePlace(customerId, input.place);
+    const price = priceOrder(service.priceKind, service.amount, input.urgent);
+    try {
+      const id = await this.prisma.$transaction(async (tx) => {
+        if (place.saveAddress) await this.addresses.saveIfRoom(tx, customerId, place.saveAddress);
+        const order = await tx.order.create({
+          data: {
+            customerId,
+            serviceKey: service.key,
+            category: service.category,
+            description: input.description,
+            urgent: input.urgent,
+            timeSlot: input.timeSlot,
+            priceKind: service.priceKind,
+            ...price,
+            districtId: place.districtId,
+            addressText: place.addressText,
+            clientKey: input.clientKey,
+            events: { create: { status: 'NEW', actorId: customerId } },
+          },
+          select: { id: true },
+        });
+        return order.id;
+      });
+      return { created: true, order: await this.detail(customerId, id) };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const again = await this.findByClientKey(customerId, input.clientKey);
+        if (again) return { created: false, order: again };
+      }
+      throw error;
+    }
+  }
+
+  async list(customerId: number): Promise<OrderSummary[]> {
+    const orders = await this.prisma.order.findMany({
+      where: { customerId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    return orders.map(toSummary);
+  }
+
+  async detail(customerId: number, id: number): Promise<OrderDetail> {
+    const order = await this.prisma.order.findFirst({ where: { id, customerId }, include: ORDER_DETAIL_INCLUDE });
+    if (!order) throw new NotFoundException();
+    return toDetail(order);
+  }
+
+  async cancel(customerId: number, id: number, body: unknown): Promise<OrderDetail> {
+    const order = await this.prisma.order.findFirst({ where: { id, customerId }, select: { status: true } });
+    if (!order) throw new NotFoundException();
+    if (!CANCELLABLE.includes(order.status)) throw orderError('ORDER_CANNOT_CANCEL');
+    const cancelReason = parseCancelReason(body);
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: { id, customerId, status: { in: [...CANCELLABLE] } },
+        data: { status: 'CANCELLED', cancelReason },
+      });
+      if (count === 0) throw orderError('ORDER_CANNOT_CANCEL');
+      await tx.orderEvent.create({ data: { orderId: id, status: 'CANCELLED', actorId: customerId, note: cancelReason } });
+    });
+    return this.detail(customerId, id);
+  }
+
+  private async findByClientKey(customerId: number, clientKey: string): Promise<OrderDetail | null> {
+    const order = await this.prisma.order.findUnique({
+      where: { customerId_clientKey: { customerId, clientKey } },
+      include: ORDER_DETAIL_INCLUDE,
+    });
+    return order ? toDetail(order) : null;
+  }
+
+  private async resolvePlace(customerId: number, place: PlaceInput): Promise<ResolvedPlace> {
+    if (place.kind === 'saved') {
+      const saved = await this.prisma.address.findFirst({ where: { id: place.addressId, userId: customerId } });
+      if (!saved) throw orderError('ADDRESS_INVALID');
+      return { districtId: saved.districtId, addressText: addressText(saved), saveAddress: null };
+    }
+    await this.addresses.assertDistrict(place.address.districtId);
+    return {
+      districtId: place.address.districtId,
+      addressText: addressText(place.address),
+      saveAddress: place.save ? place.address : null,
+    };
+  }
+}

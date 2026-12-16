@@ -1,0 +1,23 @@
+import { HttpException } from '@nestjs/common';
+
+const ERRORS = {
+  SERVICE_INVALID: { status: 400, message: "Xizmat topilmadi. Ro'yxatdan qayta tanlang" },
+  DESCRIPTION_REQUIRED: { status: 400, message: 'Muammoni kamida 10 ta belgi bilan yozing' },
+  DESCRIPTION_LONG: { status: 400, message: "Tavsif juda uzun: ko'pi bilan 1000 belgi" },
+  DISTRICT_INVALID: { status: 400, message: 'Tumanni tanlang' },
+  ADDRESS_INVALID: { status: 400, message: "Manzilni to'liq yozing: ko'cha va uy" },
+  ADDRESS_LIMIT: { status: 409, message: "Ko'pi bilan 10 ta manzil saqlash mumkin. Keraksizini o'chiring" },
+  TIME_INVALID: { status: 400, message: 'Vaqtni tanlang' },
+  ORDER_CANNOT_CANCEL: { status: 409, message: "Bu buyurtmani endi bekor qilib bo'lmaydi. Admin bilan bog'laning" },
+  CANCEL_REASON_REQUIRED: { status: 400, message: 'Bekor qilish sababini yozing' },
+  PHOTO_INVALID: { status: 400, message: 'Faqat JPG, PNG yoki WEBP rasm yuklang' },
+  PHOTO_LIMIT: { status: 409, message: "Ko'pi bilan 3 ta rasm qo'shish mumkin" },
+  PHOTO_LOCKED: { status: 409, message: "Rasm faqat yangi buyurtmaga qo'shiladi" },
+} as const;
+
+export type OrderErrorCode = keyof typeof ERRORS;
+
+export function orderError(code: OrderErrorCode): HttpException {
+  const { status, message } = ERRORS[code];
+  return new HttpException({ code, message }, status);
+}

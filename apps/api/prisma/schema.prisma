@@ -28,6 +28,10 @@ model User {
   sessionVersion Int            @default(0)
   createdAt      DateTime       @default(now())
   masterProfile  MasterProfile?
+  addresses      Address[]
+  orders         Order[]        @relation("CustomerOrders")
+  masterOrders   Order[]        @relation("MasterOrders")
+  orderEvents    OrderEvent[]
 }
 
 model MasterProfile {
@@ -36,4 +40,122 @@ model MasterProfile {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   status    MasterStatus @default(PENDING)
   createdAt DateTime     @default(now())
+}
+
+enum ServiceCategory {
+  elektr
+  santexnika
+}
+
+enum PriceKind {
+  FIXED
+  FROM
+  ON_SITE
+}
+
+enum TimeSlot {
+  ASAP
+  TODAY
+  TOMORROW
+}
+
+enum OrderStatus {
+  NEW
+  ASSIGNED
+  ACCEPTED
+  ON_THE_WAY
+  IN_PROGRESS
+  DONE_BY_MASTER
+  CONFIRMED
+  CANCELLED
+}
+
+model District {
+  id        Int       @id @default(autoincrement())
+  slug      String    @unique
+  city      String
+  sortOrder Int
+  addresses Address[]
+  orders    Order[]
+}
+
+model Service {
+  id        Int             @id @default(autoincrement())
+  key       String          @unique
+  category  ServiceCategory
+  priceKind PriceKind
+  amount    Int?
+  sortOrder Int
+  active    Boolean         @default(true)
+}
+
+model Address {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  districtId Int
+  district   District @relation(fields: [districtId], references: [id])
+  street     String
+  apartment  String?
+  landmark   String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Order {
+  id           Int             @id @default(autoincrement())
+  customerId   Int
+  customer     User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  masterId     Int?
+  master       User?           @relation("MasterOrders", fields: [masterId], references: [id], onDelete: SetNull)
+  serviceKey   String
+  category     ServiceCategory
+  description  String
+  urgent       Boolean
+  timeSlot     TimeSlot
+  priceKind    PriceKind
+  baseAmount   Int
+  surcharge    Int
+  total        Int
+  districtId   Int
+  district     District        @relation(fields: [districtId], references: [id])
+  addressText  String
+  status       OrderStatus     @default(NEW)
+  etaMinutes   Int?
+  etaSetAt     DateTime?
+  cancelReason String?
+  clientKey    String
+  createdAt    DateTime        @default(now())
+  events       OrderEvent[]
+  photos       OrderPhoto[]
+
+  @@unique([customerId, clientKey])
+  @@index([customerId, createdAt])
+  @@index([masterId])
+}
+
+model OrderEvent {
+  id        Int         @id @default(autoincrement())
+  orderId   Int
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  actorId   Int?
+  actor     User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  note      String?
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+model OrderPhoto {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fileName  String
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
 }
