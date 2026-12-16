@@ -263,8 +263,6 @@ export const ru: Dictionary = {
     districtPlaceholder: 'Выберите район',
     street: 'Улица или махалля',
     house: 'Номер дома',
-    apartment: 'Квартира (необязательно)',
-    landmark: 'Ориентир (необязательно)',
     locate: 'Определить моё местоположение',
     locating: 'Определяем…',
     located: (place: string) => `Определено: ${place}`,
@@ -274,6 +272,7 @@ export const ru: Dictionary = {
     mapCredit: 'Данные карты: © OpenStreetMap',
     mapCreditYandex: 'Данные адреса: © Яндекс',
     saveAddress: 'Сохранить адрес',
+    contactHint: 'Мастер позвонит на этот номер',
     apartmentShort: (value: string) => `кв. ${value}`,
     time: 'Когда приехать?',
     slots: {

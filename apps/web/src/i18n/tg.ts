@@ -263,8 +263,6 @@ export const tg: Dictionary = {
     districtPlaceholder: 'Ноҳияро интихоб кунед',
     street: 'Кӯча ё маҳалла',
     house: 'Рақами хона',
-    apartment: 'Хонадон (ихтиёрӣ)',
-    landmark: 'Нишонаи наздик (ихтиёрӣ)',
     locate: 'Муайян кардани ҷойгиршавӣ',
     locating: 'Муайян шуда истодааст…',
     located: (place: string) => `Муайян шуд: ${place}`,
@@ -274,6 +272,7 @@ export const tg: Dictionary = {
     mapCredit: 'Маълумоти харита: © OpenStreetMap',
     mapCreditYandex: 'Маълумоти суроға: © Яндекс',
     saveAddress: 'Суроғаро нигоҳ доштан',
+    contactHint: 'Усто ба ҳамин рақам занг мезанад',
     apartmentShort: (value: string) => `хонадони ${value}`,
     time: 'Кай биёяд?',
     slots: {

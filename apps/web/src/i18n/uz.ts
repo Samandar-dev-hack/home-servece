@@ -261,8 +261,6 @@ export const uz = {
     districtPlaceholder: 'Tumanni tanlang',
     street: "Ko'cha yoki mahalla",
     house: 'Uy raqami',
-    apartment: 'Xonadon (ixtiyoriy)',
-    landmark: "Mo'ljal (ixtiyoriy)",
     locate: 'Joylashuvimni aniqlash',
     locating: 'Aniqlanmoqda…',
     located: (place: string) => `Aniqlandi: ${place}`,
@@ -272,6 +270,7 @@ export const uz = {
     mapCredit: "Xarita ma'lumotlari: © OpenStreetMap",
     mapCreditYandex: "Manzil ma'lumotlari: © Yandex",
     saveAddress: 'Manzilni saqlash',
+    contactHint: "Usta shu raqamga qo'ng'iroq qiladi",
     apartmentShort: (value: string) => `${value}-xonadon`,
     time: 'Qachon kelsin?',
     slots: {

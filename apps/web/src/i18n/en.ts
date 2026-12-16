@@ -263,8 +263,6 @@ export const en: Dictionary = {
     districtPlaceholder: 'Choose a district',
     street: 'Street or mahalla',
     house: 'House number',
-    apartment: 'Apartment (optional)',
-    landmark: 'Landmark (optional)',
     locate: 'Find my location',
     locating: 'Locating…',
     located: (place: string) => `Found: ${place}`,
@@ -274,6 +272,7 @@ export const en: Dictionary = {
     mapCredit: 'Map data: © OpenStreetMap',
     mapCreditYandex: 'Address data: © Yandex',
     saveAddress: 'Save this address',
+    contactHint: 'The technician will call this number',
     apartmentShort: (value: string) => `apt ${value}`,
     time: 'When should they come?',
     slots: {

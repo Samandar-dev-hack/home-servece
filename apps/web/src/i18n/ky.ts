@@ -263,8 +263,6 @@ export const ky: Dictionary = {
     districtPlaceholder: 'Районду тандаңыз',
     street: 'Көчө же маалла',
     house: 'Үйдүн номери',
-    apartment: 'Батир (милдеттүү эмес)',
-    landmark: 'Багыт (милдеттүү эмес)',
     locate: 'Жайгашкан жеримди аныктоо',
     locating: 'Аныкталууда…',
     located: (place: string) => `Аныкталды: ${place}`,
@@ -274,6 +272,7 @@ export const ky: Dictionary = {
     mapCredit: 'Карта маалыматтары: © OpenStreetMap',
     mapCreditYandex: 'Дарек маалыматтары: © Яндекс',
     saveAddress: 'Даректи сактоо',
+    contactHint: 'Уста ушул номерге чалат',
     apartmentShort: (value: string) => `${value}-батир`,
     time: 'Качан келсин?',
     slots: {

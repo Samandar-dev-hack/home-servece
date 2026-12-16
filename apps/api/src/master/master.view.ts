@@ -144,7 +144,10 @@ export function toMasterOrder(order: MasterOrderRow): MasterOrder {
     addressText: hidden ? null : order.addressText,
     latitude: hidden ? null : order.latitude,
     longitude: hidden ? null : order.longitude,
-    customer: { fullName: order.customer.fullName, phone: hidden ? null : order.customer.phone },
+    customer: {
+      fullName: order.customer.fullName,
+      phone: hidden ? null : (order.contactPhone ?? order.customer.phone),
+    },
     photos: order.photos.map((photo) => ({ id: photo.id })),
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),
     etaMinutes: order.etaMinutes,

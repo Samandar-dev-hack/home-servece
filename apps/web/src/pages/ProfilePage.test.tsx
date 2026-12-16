@@ -103,19 +103,17 @@ describe('profile page', () => {
     expect(calls(fetchMock, 'POST', '/addresses')).toHaveLength(0);
     await user.type(screen.getByLabelText('Uy raqami'), ' 7 ');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText('Xonadon (ixtiyoriy)'), '24');
-    await user.type(screen.getByLabelText("Mo'ljal (ixtiyoriy)"), 'Bank yonida');
+    expect(screen.queryByLabelText(/Xonadon/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Mo'ljal/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Manzilni saqlash' }));
     expect(await screen.findByText('Manzil saqlandi')).toBeInTheDocument();
     expect(bodyOf(calls(fetchMock, 'POST', '/addresses')[0])).toEqual({
       districtId: 12,
       street: 'Amir Temur',
       house: '7',
-      apartment: '24',
-      landmark: 'Bank yonida',
     });
     const list = screen.getByRole('list', { name: 'Saqlangan manzillar' });
-    expect(within(list).getByText('Yunusobod, Amir Temur, 7, 24-xonadon, Bank yonida')).toBeInTheDocument();
+    expect(within(list).getByText('Yunusobod, Amir Temur, 7')).toBeInTheDocument();
     expect(screen.getByLabelText("Ko'cha yoki mahalla")).toHaveValue('');
     expect(screen.getByLabelText('Uy raqami')).toHaveValue('');
   });

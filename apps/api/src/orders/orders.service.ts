@@ -39,6 +39,7 @@ export class OrdersService {
     const service = await this.prisma.service.findFirst({ where: { key: input.serviceKey, active: true } });
     if (!service) throw orderError('SERVICE_INVALID');
     const place = await this.resolvePlace(customerId, input.place);
+    const contactPhone = input.phone ?? (await this.accountPhone(customerId));
     const price = priceOrder(service.priceKind, service.amount, input.urgent);
     try {
       const id = await this.prisma.$transaction(async (tx) => {
@@ -55,6 +56,7 @@ export class OrdersService {
             ...price,
             districtId: place.districtId,
             addressText: place.addressText,
+            contactPhone,
             latitude: place.latitude,
             longitude: place.longitude,
             clientKey: input.clientKey,
@@ -121,6 +123,14 @@ export class OrdersService {
       await tx.orderEvent.create({ data: { orderId: id, status: 'CONFIRMED', actorId: customerId } });
     });
     return this.detail(customerId, id);
+  }
+
+  private async accountPhone(customerId: number): Promise<string> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: customerId },
+      select: { phone: true },
+    });
+    return user.phone;
   }
 
   private async findByClientKey(customerId: number, clientKey: string): Promise<OrderDetail | null> {

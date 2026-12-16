@@ -94,6 +94,7 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     etaMinutes: null,
     etaSetAt: null,
     cancelReason: null,
+    contactPhone: '+998901234567',
     canCancel: true,
     canConfirm: false,
     materialsAmount: null,

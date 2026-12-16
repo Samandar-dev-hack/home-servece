@@ -2,6 +2,8 @@ import { TimeSlot } from '@prisma/client';
 import { AddressInput, parseAddress } from '../addresses/address.dto';
 import { httpError } from '../common/http-errors';
 import { asRecord, isDbId, isPresent, isText } from '../common/parse';
+import { authError } from '../auth/auth.errors';
+import { normalizePhone } from '../auth/phone';
 import { orderError } from './order.errors';
 
 const DESCRIPTION_MAX = 1000;
@@ -21,6 +23,7 @@ export type OrderInput = {
   urgent: boolean;
   timeSlot: TimeSlot;
   clientKey: string;
+  phone: string | null;
   place: PlaceInput;
 };
 
@@ -34,6 +37,13 @@ function parseDescription(value: unknown): string {
   const trimmed = value.trim();
   if (trimmed.length > DESCRIPTION_MAX) throw orderError('DESCRIPTION_LONG');
   return trimmed;
+}
+
+function parsePhone(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  const normalized = isText(value) ? normalizePhone(value) : null;
+  if (normalized === null) throw authError('PHONE_INVALID');
+  return normalized;
 }
 
 function parsePlace(raw: Record<string, unknown>): PlaceInput {
@@ -65,7 +75,8 @@ export function parseOrder(body: unknown): OrderInput {
   if (!isText(clientKey) || clientKey.length < CLIENT_KEY_MIN || clientKey.length > CLIENT_KEY_MAX) {
     throw httpError('BAD_REQUEST');
   }
-  return { serviceKey, description, urgent, timeSlot, clientKey, place: parsePlace(raw) };
+  const phone = parsePhone(raw.phone);
+  return { serviceKey, description, urgent, timeSlot, clientKey, phone, place: parsePlace(raw) };
 }
 
 export function parseCancelReason(body: unknown): string {

@@ -4,6 +4,9 @@
 
 ## 2026-12-17
 
+- Samandar: manzildan xonadon va mo'ljal olib tashlansin, o'rniga avtomatik telefon raqam. Buyurtmada `contactPhone`
+  (migratsiya `20261217170000_order_contact_phone`), bo'sh bo'lsa hisob raqami; usta shu raqamni ko'radi. Testlar:
+  server 212, sayt 232.
 - Samandar: mijozdan muammo tavsifi va rasm kerak emas. Buyurtma 2 qadam (xizmat → manzil, vaqt, narx); serverda
   tavsif ixtiyoriy, `DESCRIPTION_REQUIRED` olib tashlandi. Rasm API qoldi (keyin usta hisobotiga). Testlar: server 208,
   sayt 231.

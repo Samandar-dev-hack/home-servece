@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ADDRESS_LIMIT, useAddresses } from '../addresses/hooks';
+import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
 import { isServiceKey, useCatalog, useDistricts, type CatalogService } from '../catalog/hooks';
@@ -20,8 +21,10 @@ import { FormError } from '../components/FormError';
 import { CheckIcon, WarningIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
+import { useMe } from '../auth/hooks';
+import { Field } from '../components/Field';
 import { useT } from '../i18n/LanguageProvider';
-import { addressLine } from '../orders/format';
+import { addressLine, formatPhone } from '../orders/format';
 import { newClientKey, useCreateOrder } from '../orders/hooks';
 import { timeSlots, type CreateOrderInput, type TimeSlot } from '../orders/types';
 
@@ -108,6 +111,9 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const [problem, setProblem] = useState<AddressProblem | null>(null);
   const [saveAddress, setSaveAddress] = useState(true);
   const [timeSlot, setTimeSlot] = useState<TimeSlot>('ASAP');
+  const me = useMe();
+  const [phone, setPhone] = useState(() => (me.data ? formatPhone(me.data.phone) : ''));
+  const [phoneMissing, setPhoneMissing] = useState(false);
   const addresses = useAddresses();
   const districts = useDistricts();
   const create = useCreateOrder();
@@ -140,7 +146,10 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
       urgent,
       timeSlot: urgent ? 'ASAP' : timeSlot,
       clientKey,
+      phone: phone.trim(),
     };
+    const noPhone = !phone.trim();
+    setPhoneMissing(noPhone);
     if (selected === 'new') {
       const issue = addressProblem(draft);
       setProblem(issue);
@@ -151,6 +160,9 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     } else {
       input.addressId = selected;
     }
+    if (noPhone) {
+      return;
+    }
     create.reset();
     create.mutate(input, {
       onSuccess: (order) =>
@@ -158,6 +170,8 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     });
   };
 
+  const phoneErrorId = `${ids}-phone-error`;
+  const phoneRejected = create.error instanceof ApiError && create.error.code === 'PHONE_INVALID';
   const backTo = `/mijoz/xizmat/${service.category}${initialUrgent ? '?shoshilinch=1' : ''}`;
 
   return (
@@ -271,6 +285,31 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
             )}
           </Card>
         )}
+
+        <div className="flex flex-col gap-1.5">
+          <Field
+            label={t.common.phone}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              if (phoneMissing && event.target.value.trim()) {
+                setPhoneMissing(false);
+              }
+            }}
+            aria-invalid={phoneMissing || phoneRejected || undefined}
+            describedBy={phoneMissing || phoneRejected ? phoneErrorId : undefined}
+            hint={t.order.contactHint}
+          />
+          {phoneMissing && (
+            <p id={phoneErrorId} role="alert" className="m-0 text-sm font-medium text-error">
+              {t.errors.PHONE_INVALID}
+            </p>
+          )}
+        </div>
 
         <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
           <legend className="mb-2 p-0 text-base font-semibold">{t.order.time}</legend>

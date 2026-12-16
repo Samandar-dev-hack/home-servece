@@ -67,6 +67,7 @@ export type OrderDetail = OrderSummary & {
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
+  contactPhone: string | null;
   canCancel: boolean;
   canConfirm: boolean;
   materialsAmount: number | null;
@@ -80,6 +81,7 @@ export type CreateOrderInput = {
   urgent: boolean;
   timeSlot: TimeSlot;
   clientKey: string;
+  phone: string;
   addressId?: number;
   address?: NewAddress & { save?: boolean };
 };

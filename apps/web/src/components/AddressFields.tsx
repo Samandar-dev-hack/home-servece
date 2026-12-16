@@ -13,8 +13,6 @@ export type AddressDraft = {
   districtId: string;
   street: string;
   house: string;
-  apartment: string;
-  landmark: string;
   latitude: number | null;
   longitude: number | null;
 };
@@ -25,8 +23,6 @@ export const emptyAddress: AddressDraft = {
   districtId: '',
   street: '',
   house: '',
-  apartment: '',
-  landmark: '',
   latitude: null,
   longitude: null,
 };
@@ -45,15 +41,11 @@ export function addressProblem(draft: AddressDraft): AddressProblem | null {
 }
 
 export function toNewAddress(draft: AddressDraft): NewAddress {
-  const apartment = draft.apartment.trim();
-  const landmark = draft.landmark.trim();
   const { latitude, longitude } = draft;
   return {
     districtId: Number(draft.districtId),
     street: draft.street.trim(),
     house: draft.house.trim(),
-    ...(apartment ? { apartment } : {}),
-    ...(landmark ? { landmark } : {}),
     ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
   };
 }
@@ -102,10 +94,8 @@ export function AddressFields({
     [],
   );
 
-  const set =
-    (key: 'districtId' | 'street' | 'house' | 'apartment' | 'landmark') =>
-    (event: { target: { value: string } }) =>
-      onChange({ ...value, [key]: event.target.value });
+  const set = (key: 'districtId' | 'street' | 'house') => (event: { target: { value: string } }) =>
+    onChange({ ...value, [key]: event.target.value });
 
   const busy = geo.kind === 'busy';
 
@@ -250,20 +240,6 @@ export function AddressFields({
         required
         aria-invalid={problem === 'HOUSE_REQUIRED' || undefined}
         describedBy={problem === 'HOUSE_REQUIRED' ? errorId : undefined}
-      />
-      <Field
-        label={t.order.apartment}
-        name="apartment"
-        value={value.apartment}
-        onChange={set('apartment')}
-        maxLength={20}
-      />
-      <Field
-        label={t.order.landmark}
-        name="landmark"
-        value={value.landmark}
-        onChange={set('landmark')}
-        maxLength={120}
       />
       {problem && (
         <p id={errorId} role="alert" className="m-0 text-sm font-medium text-error">

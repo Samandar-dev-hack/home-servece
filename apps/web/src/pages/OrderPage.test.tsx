@@ -59,6 +59,7 @@ describe('order page', () => {
     expect(screen.queryByLabelText(/Rasm qo'shish/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Davom etish' })).not.toBeInTheDocument();
     expect(screen.getByText("Hid yoki uchqun bo'lsa — avval avtomatni o'chiring")).toBeInTheDocument();
+    expect(screen.getByLabelText('Telefon raqam')).toHaveValue('+998 90 123 45 67');
   });
 
   it('does not show the electric warning for a plumber', async () => {
@@ -125,6 +126,7 @@ describe('order page', () => {
       urgent: false,
       timeSlot: 'TODAY',
       addressId: 4,
+      phone: '+998 90 123 45 67',
       clientKey: expect.any(String),
     });
     expect(String(body.clientKey).length).toBeGreaterThanOrEqual(8);
@@ -163,7 +165,8 @@ describe('order page', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Uy raqamini yozing');
     expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(0);
     await user.type(screen.getByLabelText('Uy raqami'), '12');
-    await user.type(screen.getByLabelText("Mo'ljal (ixtiyoriy)"), 'Metro yonida');
+    expect(screen.queryByLabelText(/Xonadon/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Mo'ljal/)).not.toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Manzilni saqlash' })).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/11'));
@@ -171,7 +174,8 @@ describe('order page', () => {
       serviceKey: 'elektrSocket',
       urgent: true,
       timeSlot: 'ASAP',
-      address: { districtId: 2, street: 'Bunyodkor', house: '12', landmark: 'Metro yonida', save: true },
+      phone: '+998 90 123 45 67',
+      address: { districtId: 2, street: 'Bunyodkor', house: '12', save: true },
       clientKey: expect.any(String),
     });
   });
@@ -192,7 +196,6 @@ describe('order page', () => {
     expect(await screen.findByText("Aniqlandi: Yunusobod, Amir Temur shoh ko'chasi")).toBeInTheDocument();
     expect(screen.getByLabelText('Uy raqami')).toHaveFocus();
     await user.type(screen.getByLabelText('Uy raqami'), '7A');
-    await user.type(screen.getByLabelText('Xonadon (ixtiyoriy)'), '24');
     await user.click(screen.getByRole('checkbox', { name: 'Manzilni saqlash' }));
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/14'));
@@ -200,7 +203,6 @@ describe('order page', () => {
       districtId: 12,
       street: "Amir Temur shoh ko'chasi",
       house: '7A',
-      apartment: '24',
       latitude: 41.3385,
       longitude: 69.2853,
       save: false,
@@ -255,6 +257,30 @@ describe('order page', () => {
     expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(1);
     release();
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/13'));
+  });
+
+  it('sends another phone number when the customer changes it, and asks for one when it is empty', async () => {
+    const order = orderDetail({ id: 15 });
+    mockApi(fetchMock, {
+      'GET /addresses': { addresses: [savedAddress] },
+      'POST /orders': () => json(201, { order }),
+      'GET /orders/15': { order },
+    });
+    const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await placeStep();
+    await screen.findByRole('radio', { name: /Bunyodkor/ });
+    const phone = screen.getByLabelText('Telefon raqam');
+    expect(phone).toHaveAttribute('type', 'tel');
+    expect(phone).toHaveAttribute('autocomplete', 'tel');
+    await user.clear(phone);
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    expect(screen.getByRole('alert')).toHaveTextContent("Telefon raqam noto'g'ri");
+    expect(phone).toHaveAttribute('aria-invalid', 'true');
+    expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(0);
+    await user.type(phone, '93 111 22 33');
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/15'));
+    expect((bodyOf(calls(fetchMock, 'POST', '/orders')[0]) as { phone: string }).phone).toBe('93 111 22 33');
   });
 
   it('says so when the service is not in the catalog', async () => {

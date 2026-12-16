@@ -152,6 +152,7 @@ model Order {
   districtId      Int
   district        District        @relation(fields: [districtId], references: [id])
   addressText     String
+  contactPhone    String?
   latitude        Float?
   longitude       Float?
   status          OrderStatus     @default(NEW)

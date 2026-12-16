@@ -1,7 +1,13 @@
 import { OrderStatus, Prisma, PriceKind, ServiceCategory, TimeSlot } from '@prisma/client';
 
 export const CANCELLABLE: readonly OrderStatus[] = ['NEW', 'ASSIGNED', 'ACCEPTED'];
-const PHONE_VISIBLE: readonly OrderStatus[] = ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER', 'CONFIRMED'];
+const PHONE_VISIBLE: readonly OrderStatus[] = [
+  'ACCEPTED',
+  'ON_THE_WAY',
+  'IN_PROGRESS',
+  'DONE_BY_MASTER',
+  'CONFIRMED',
+];
 
 export const ORDER_DETAIL_INCLUDE = {
   events: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { status: true, createdAt: true } },
@@ -36,6 +42,7 @@ export type OrderDetail = OrderSummary & {
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
+  contactPhone: string | null;
   canCancel: boolean;
   materialsAmount: number | null;
   masterNote: string | null;
@@ -69,10 +76,13 @@ export function toDetail(order: OrderDetailRow): OrderDetail {
     description: order.description,
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),
     photos: order.photos.map((photo) => ({ id: photo.id })),
-    master: order.master ? { fullName: order.master.fullName, phone: showPhone ? order.master.phone : null } : null,
+    master: order.master
+      ? { fullName: order.master.fullName, phone: showPhone ? order.master.phone : null }
+      : null,
     etaMinutes: order.etaMinutes,
     etaSetAt: order.etaSetAt ? order.etaSetAt.toISOString() : null,
     cancelReason: order.cancelReason,
+    contactPhone: order.contactPhone,
     canCancel: CANCELLABLE.includes(order.status),
     materialsAmount: order.materialsAmount,
     masterNote: order.masterNote,
