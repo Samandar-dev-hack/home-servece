@@ -14,15 +14,10 @@ export class ApiError extends Error {
 
 type RequestOptions = { method?: string; body?: unknown };
 
-export async function api<T>(path: string, init: RequestOptions = {}): Promise<T> {
+async function send<T>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
-      method: init.method ?? 'GET',
-      credentials: 'same-origin',
-      headers: init.body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    });
+    response = await fetch(`/api${path}`, { credentials: 'same-origin', ...init });
   } catch {
     throw new ApiError(0, 'NETWORK', uz.errors.NETWORK);
   }
@@ -48,4 +43,20 @@ export async function api<T>(path: string, init: RequestOptions = {}): Promise<T
   }
 
   return data as T;
+}
+
+export function api<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  return send<T>(path, {
+    method: init.method ?? 'GET',
+    headers: init.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+}
+
+export function apiUpload<T>(path: string, file: Blob): Promise<T> {
+  return send<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  });
 }

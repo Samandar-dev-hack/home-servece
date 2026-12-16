@@ -1,0 +1,121 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { vi, type Mock } from 'vitest';
+import type { SessionUser } from './auth/types';
+import type { CatalogService, District } from './catalog/hooks';
+import type { OrderDetail } from './orders/types';
+import { appRoutes } from './routes';
+
+export function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+export const customer: SessionUser = {
+  id: 1,
+  phone: '+998901234567',
+  fullName: 'Ali Valiyev',
+  role: 'CUSTOMER',
+  masterStatus: null,
+};
+
+export const catalog: CatalogService[] = [
+  { key: 'elektrSocket', category: 'elektr', priceKind: 'FIXED', amount: 60000 },
+  { key: 'elektrLamp', category: 'elektr', priceKind: 'FIXED', amount: 100000 },
+  { key: 'elektrBreaker', category: 'elektr', priceKind: 'FIXED', amount: 80000 },
+  { key: 'elektrWiring', category: 'elektr', priceKind: 'FIXED', amount: 100000 },
+  { key: 'elektrLine', category: 'elektr', priceKind: 'FROM', amount: 150000 },
+  { key: 'elektrOther', category: 'elektr', priceKind: 'ON_SITE', amount: null },
+  { key: 'santexnikaTap', category: 'santexnika', priceKind: 'FIXED', amount: 100000 },
+  { key: 'santexnikaLeak', category: 'santexnika', priceKind: 'FROM', amount: 120000 },
+  { key: 'santexnikaToilet', category: 'santexnika', priceKind: 'FROM', amount: 150000 },
+  { key: 'santexnikaHeater', category: 'santexnika', priceKind: 'FROM', amount: 250000 },
+  { key: 'santexnikaClog', category: 'santexnika', priceKind: 'FIXED', amount: 100000 },
+  { key: 'santexnikaOther', category: 'santexnika', priceKind: 'ON_SITE', amount: null },
+];
+
+export const districts: District[] = [
+  { id: 1, slug: 'bektemir' },
+  { id: 2, slug: 'chilonzor' },
+  { id: 3, slug: 'mirobod' },
+  { id: 12, slug: 'yunusobod' },
+];
+
+export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
+  return {
+    id: 9,
+    serviceKey: 'elektrSocket',
+    category: 'elektr',
+    status: 'NEW',
+    urgent: false,
+    timeSlot: 'TODAY',
+    priceKind: 'FIXED',
+    baseAmount: 60000,
+    surcharge: 0,
+    total: 60000,
+    districtId: 2,
+    addressText: 'Bunyodkor 12, 5-xonadon',
+    createdAt: '2026-12-16T09:05:00.000Z',
+    description: 'Rozetka uchqun chiqaryapti',
+    events: [{ status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z' }],
+    photos: [],
+    master: null,
+    etaMinutes: null,
+    etaSetAt: null,
+    cancelReason: null,
+    canCancel: true,
+    ...overrides,
+  };
+}
+
+export type Handler =(init: RequestInit | undefined) => Response | Promise<Response>;
+
+export function mockApi(fetchMock: Mock, handlers: Record<string, Handler | unknown>, me: SessionUser = customer) {
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    const path = url.replace(/^\/api/, '');
+    const handler = handlers[`${method} ${path}`];
+    if (handler !== undefined) {
+      return typeof handler === 'function' ? (handler as Handler)(init) : json(200, handler);
+    }
+    if (method === 'GET' && path === '/auth/me') {
+      return json(200, { user: me });
+    }
+    if (method === 'GET' && path === '/catalog') {
+      return json(200, { services: catalog });
+    }
+    if (method === 'GET' && path === '/districts') {
+      return json(200, { districts });
+    }
+    return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
+  });
+}
+
+export function calls(fetchMock: Mock, method: string, path: string): RequestInit[] {
+  return fetchMock.mock.calls
+    .filter(([url, init]) => url === `/api${path}` && ((init as RequestInit | undefined)?.method ?? 'GET') === method)
+    .map(([, init]) => init as RequestInit);
+}
+
+export function bodyOf(init: RequestInit): unknown {
+  return JSON.parse(String(init.body));
+}
+
+export function renderAt(path: string) {
+  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+}
+
+export function stubFetch(): Mock {
+  const fetchMock = vi.fn();
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}

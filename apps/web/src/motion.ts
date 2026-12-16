@@ -7,10 +7,14 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function skipCounting(): boolean {
+  return prefersReducedMotion() || document.visibilityState === 'hidden';
+}
+
 export function useCountUp(target: number, duration = 700): number {
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
+  const [value, setValue] = useState(() => (skipCounting() ? target : 0));
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    if (skipCounting()) {
       setValue(target);
       return;
     }

@@ -7,7 +7,12 @@ import CustomerHome from './pages/CustomerHome';
 import Login from './pages/Login';
 import MasterHome from './pages/MasterHome';
 import NotFound from './pages/NotFound';
+import OrderPage from './pages/OrderPage';
+import OrdersPage from './pages/OrdersPage';
+import OrderStatusPage from './pages/OrderStatusPage';
+import ProfilePage from './pages/ProfilePage';
 import Register from './pages/Register';
+import UrgentPage from './pages/UrgentPage';
 import Welcome from './pages/Welcome';
 
 export const appRoutes: RouteObject[] = [
@@ -56,6 +61,46 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequireRole role="CUSTOMER">
             <CategoryPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/mijoz/shoshilinch',
+        element: (
+          <RequireRole role="CUSTOMER">
+            <UrgentPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/mijoz/buyurtma',
+        element: (
+          <RequireRole role="CUSTOMER">
+            <OrderPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/mijoz/buyurtmalar',
+        element: (
+          <RequireRole role="CUSTOMER">
+            <OrdersPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/mijoz/buyurtmalar/:id',
+        element: (
+          <RequireRole role="CUSTOMER">
+            <OrderStatusPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/mijoz/profil',
+        element: (
+          <RequireRole role="CUSTOMER">
+            <ProfilePage />
           </RequireRole>
         ),
       },
