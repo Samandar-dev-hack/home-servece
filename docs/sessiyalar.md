@@ -4,6 +4,10 @@
 
 ## 2026-12-16
 
+- Samandar so'rovi: manzil joylashuv bo'yicha — tuman va ko'cha o'zi, mijoz faqat uy raqamini yozadi. Server: `house`,
+  koordinatalar (migratsiya `20261217090000_address_geo`), `GET /api/geo/reverse` (Nominatim). Sayt: «Joylashuvimni
+  aniqlash». Brauzerda haqiqiy OpenStreetMap bilan sinaldi (Yunusobod, Amir Temur shoh ko'chasi). Testlar: server 147,
+  sayt 172.
 - **1-bosqich tayyor** (reja `e21ef24`): server — katalog, tumanlar, manzillar, buyurtmalar, rasmlar; sayt — buyurtma
   berish, buyurtmalarim, holat sahifasi, profil, bosh sahifa g'oyalari, telefonga o'rnatish. Ikki agent parallel
   qurdi, alohida agent serverni tekshirdi (NUL belgisi, `PHOTO_LOCKED`, bekor qilish matni, 10 manzil chegarasi

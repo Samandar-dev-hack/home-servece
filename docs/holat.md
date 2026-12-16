@@ -34,6 +34,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/catalog/` | `GET /api/catalog` (xizmatlar va narxlar bazadan), `GET /api/districts` (Toshkentning 12 tumani) |
 | `src/addresses/` | Mijoz manzillari: ro'yxat, qo'shish, o'chirish (ko'pi bilan 10) |
 | `src/orders/` | Buyurtma: yaratish (narxni server hisoblaydi, `clientKey` — ikki marta yaratilmaydi), ro'yxat, ko'rish, bekor qilish, rasmlar (`photo-body.ts` — `express.raw`, 5 MB, JPG/PNG/WEBP), xato jadvali `order.errors.ts` |
+| `src/geo/` | `GET /api/geo/reverse` — joylashuvdan tuman va ko'cha (OpenStreetMap Nominatim, server orqali; soniyasiga 1 so'rov, navbat ≤ 5, kesh, foydalanuvchiga daqiqasiga 20) |
 | `src/common/parse.ts` | `parseId`, `isText` (NUL belgisi rad etiladi) va boshqa yordamchilar |
 | `src/prisma/`, `prisma/schema.prisma`, `prisma/migrations/` | Baza; qo'llangan migratsiyalar tahrirlanmaydi |
 | `prisma/seed-admin.ts` | `pnpm --filter api seed:admin` — adminni `.env` dan yaratadi |
@@ -54,6 +55,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/theme/` | Tun/kun ko'rinishi |
 | `src/catalog/` | `categories.ts` (bo'limlar tuzilmasi), `hooks.ts` (`useCatalog`, `useDistricts`), `pricing.ts` (ko'rik 50 000, shoshilinch +30%) |
 | `src/orders/`, `src/addresses/` | Buyurtma va manzil hooklari, turlar, sana/narx formati |
+| `src/components/AddressFields.tsx` | Manzil shakli: «Joylashuvimni aniqlash» (tuman va ko'chani to'ldiradi), uy raqami, xonadon, mo'ljal |
 | `src/pages/OrderPage.tsx` | Buyurtma berish: muammo va rasm → manzil, vaqt, narx → «Buyurtma berish» |
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
 | `src/components/TabBar.tsx`, `CustomerScreen.tsx` | Mijoz sahifalarining pastki menyusi va umumiy ramkasi |
@@ -82,6 +84,9 @@ To'liq: `docs/ishga-tushirish.md`.
   parolni ko'rsatish tugmasi, nuqtali fon; «Kirish» bosilganda parol tekshiruvi animatsiyasi (kamida 0,9 s), to'g'ri
   bo'lsa yashil ✓ va «Parol to'g'ri!», keyin `/salom`; xato bo'lsa karta silkinadi, yuzcha xafa. Ro'yxatdan o'tishda
   ham shunday («Hisob ochilmoqda…»).
+- **Manzil joylashuv bo'yicha** (Samandar so'rovi, 2026-12-16): «Joylashuvimni aniqlash» → tuman va ko'cha o'zi
+  to'ladi, mijoz faqat uy raqamini yozadi; manzil va buyurtmada koordinata saqlanadi, holat sahifasida «Xaritada
+  ochish». Telefon joylashuvni faqat https da beradi (Wi-Fi orqali `http://10.x` da tugma ko'rinmaydi).
 - **1-bosqich — mijoz buyurtmasi** (2026-12-16): katalog va narxlar bazada, 12 tuman, manzillar, buyurtma berish
   (muammo, 1–3 rasm, shoshilinch +30%, ko'rik 50 000, manzil, vaqt, jami), buyurtmalarim, holat sahifasi (tarix,
   usta kelish vaqti, bekor qilish sabab bilan), profil, bosh sahifadagi 5 g'oya, telefonga o'rnatish. Reja
@@ -129,6 +134,8 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
   borligini oshkor qiladi (Samandar qarori kutilmoqda).
 - Qozoq, qirg'iz, tojik (rus, ingliz) matnlarini ona tili egasi tekshiradi.
 - Admin sahifalari telefon ramkasidan chiqariladi (keng jadvallar).
+- **Joylashuvdan manzil:** hozir bepul OpenStreetMap Nominatim (soniyasiga 1 so'rov, ko'p yuk uchun emas). Ishga
+  tushirishdan oldin Yandex Geocoder (kalit bilan) yoki o'zimizning Nominatim'ga o'tish; sayt https bilan bo'lishi shart.
 
 ## Qoidalar (qisqa)
 
