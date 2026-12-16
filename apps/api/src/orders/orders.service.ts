@@ -8,7 +8,13 @@ import { orderError } from './order.errors';
 import { CANCELLABLE, ORDER_DETAIL_INCLUDE, OrderDetail, OrderSummary, toDetail, toSummary } from './order.view';
 import { priceOrder } from './pricing';
 
-type ResolvedPlace = { districtId: number; addressText: string; saveAddress: AddressInput | null };
+type ResolvedPlace = {
+  districtId: number;
+  addressText: string;
+  latitude: number | null;
+  longitude: number | null;
+  saveAddress: AddressInput | null;
+};
 
 export type PlacedOrder = { created: boolean; order: OrderDetail };
 
@@ -44,6 +50,8 @@ export class OrdersService {
             ...price,
             districtId: place.districtId,
             addressText: place.addressText,
+            latitude: place.latitude,
+            longitude: place.longitude,
             clientKey: input.clientKey,
             events: { create: { status: 'NEW', actorId: customerId } },
           },
@@ -103,12 +111,20 @@ export class OrdersService {
     if (place.kind === 'saved') {
       const saved = await this.prisma.address.findFirst({ where: { id: place.addressId, userId: customerId } });
       if (!saved) throw orderError('ADDRESS_INVALID');
-      return { districtId: saved.districtId, addressText: addressText(saved), saveAddress: null };
+      return {
+        districtId: saved.districtId,
+        addressText: addressText(saved),
+        latitude: saved.latitude,
+        longitude: saved.longitude,
+        saveAddress: null,
+      };
     }
     await this.addresses.assertDistrict(place.address.districtId);
     return {
       districtId: place.address.districtId,
       addressText: addressText(place.address),
+      latitude: place.address.latitude,
+      longitude: place.address.longitude,
       saveAddress: place.save ? place.address : null,
     };
   }

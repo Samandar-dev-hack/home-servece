@@ -48,6 +48,27 @@ describe('database', () => {
     expect(await prisma.masterProfile.count()).toBe(0);
   });
 
+  it('gives addresses saved before the house field an empty house and no coordinates', async () => {
+    const user = await prisma.user.create({
+      data: { phone: '+998901234567', passwordHash: 'x', fullName: 'A', role: 'CUSTOMER' },
+    });
+    const district = await prisma.district.findUniqueOrThrow({ where: { slug: 'chilonzor' } });
+    await prisma.$executeRaw`INSERT INTO "Address" ("userId", "districtId", "street") VALUES (${user.id}, ${district.id}, 'Eski 5')`;
+    const row = await prisma.address.findFirstOrThrow({ where: { userId: user.id } });
+    expect(row).toMatchObject({ street: 'Eski 5', house: '', latitude: null, longitude: null });
+    const columns = await prisma.$queryRaw<{ table_name: string; column_name: string; is_nullable: string; data_type: string }[]>`
+      SELECT table_name, column_name, is_nullable, data_type FROM information_schema.columns
+      WHERE table_schema = current_schema() AND column_name IN ('house', 'latitude', 'longitude')
+      ORDER BY table_name, column_name`;
+    expect(columns).toEqual([
+      { table_name: 'Address', column_name: 'house', is_nullable: 'NO', data_type: 'text' },
+      { table_name: 'Address', column_name: 'latitude', is_nullable: 'YES', data_type: 'double precision' },
+      { table_name: 'Address', column_name: 'longitude', is_nullable: 'YES', data_type: 'double precision' },
+      { table_name: 'Order', column_name: 'latitude', is_nullable: 'YES', data_type: 'double precision' },
+      { table_name: 'Order', column_name: 'longitude', is_nullable: 'YES', data_type: 'double precision' },
+    ]);
+  });
+
   it('keeps the seeded districts and services when the database is reset', async () => {
     await resetDb(prisma);
     expect(await prisma.district.count()).toBe(12);

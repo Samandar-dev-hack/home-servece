@@ -37,6 +37,8 @@ export type OrderDetail = OrderSummary & {
   etaSetAt: string | null;
   cancelReason: string | null;
   canCancel: boolean;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export function toSummary(order: OrderRow): OrderSummary {
@@ -69,5 +71,7 @@ export function toDetail(order: OrderDetailRow): OrderDetail {
     etaSetAt: order.etaSetAt ? order.etaSetAt.toISOString() : null,
     cancelReason: order.cancelReason,
     canCancel: CANCELLABLE.includes(order.status),
+    latitude: order.latitude,
+    longitude: order.longitude,
   };
 }

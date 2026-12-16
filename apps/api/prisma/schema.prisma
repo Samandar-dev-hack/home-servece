@@ -96,8 +96,11 @@ model Address {
   districtId Int
   district   District @relation(fields: [districtId], references: [id])
   street     String
+  house      String   @default("")
   apartment  String?
   landmark   String?
+  latitude   Float?
+  longitude  Float?
   createdAt  DateTime @default(now())
 
   @@index([userId])
@@ -121,6 +124,8 @@ model Order {
   districtId   Int
   district     District        @relation(fields: [districtId], references: [id])
   addressText  String
+  latitude     Float?
+  longitude    Float?
   status       OrderStatus     @default(NEW)
   etaMinutes   Int?
   etaSetAt     DateTime?

@@ -4,3 +4,4 @@ import { loadTestEnv } from './load-test-env';
 
 loadTestEnv();
 process.env.UPLOAD_DIR = join(tmpdir(), 'home-service-api-test-uploads');
+process.env.GEOCODER_URL = 'http://127.0.0.1:9';

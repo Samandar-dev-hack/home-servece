@@ -6,9 +6,27 @@ import { AddressInput } from './address.dto';
 
 export const MAX_ADDRESSES = 10;
 
-export type AddressView = { id: number; districtId: number; street: string; apartment: string | null; landmark: string | null };
+export type AddressView = {
+  id: number;
+  districtId: number;
+  street: string;
+  house: string;
+  apartment: string | null;
+  landmark: string | null;
+  latitude: number | null;
+  longitude: number | null;
+};
 
-const ADDRESS_SELECT = { id: true, districtId: true, street: true, apartment: true, landmark: true } as const;
+const ADDRESS_SELECT = {
+  id: true,
+  districtId: true,
+  street: true,
+  house: true,
+  apartment: true,
+  landmark: true,
+  latitude: true,
+  longitude: true,
+} as const;
 
 @Injectable()
 export class AddressesService {

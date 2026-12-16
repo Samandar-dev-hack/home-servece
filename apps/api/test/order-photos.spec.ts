@@ -37,7 +37,7 @@ describe('order photos', () => {
       urgent: false,
       timeSlot: 'ASAP',
       clientKey: `photo-key-${keySeq}`,
-      address: { districtId, street: 'Navoiy 5' },
+      address: { districtId, street: 'Navoiy', house: '5' },
     });
     if (res.status !== 201) throw new Error(`order failed: ${res.status}`);
     return res.body.order.id;
