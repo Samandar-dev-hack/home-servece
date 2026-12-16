@@ -1,0 +1,19 @@
+# Sessiyalar
+
+> Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
+
+## 2026-12-16
+
+- SMS kod bilan tasdiqlash qurildi (server + sayt, tekshirildi, brauzerda sinaldi) — `b646063`, `d24f99c`.
+- Kirish kartasi ekran o'rtasiga tushirildi — `83631a0`.
+- Samandar qarori: SMS o'rniga email bilan kirish — reja `ab52310`; server qismi yozilmoqda.
+- Kompyuter qayta yonganda git'dagi `refs/remotes/origin/main` buzilgan edi — o'chirib, qayta `fetch` qilindi.
+- Loyiha holati fayli (`docs/holat.md`) va shu jurnal boshlandi: keyingi sessiyalar kodni boshidan o'qimasdan shu
+  fayldan boshlaydi.
+
+## 2026-12-15
+
+- Loyiha boshlandi: topshiriq, logo va dizayn, yo'l xaritasi.
+- 0-bosqich (kirish, uch rol, bosh sahifalar) — reja `docs/rejalar/2026-12-15-bosqich-0-asos.md`, natija
+  `2026-12-15-bosqich-0-natija.md`.
+- Mijozda Elektrik va Santexnik bo'limlari; 6 til va tun/kun; telefon ramkasi; `pnpm dev:telefon`.
