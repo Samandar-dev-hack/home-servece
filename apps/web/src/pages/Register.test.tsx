@@ -129,12 +129,12 @@ describe('Register', () => {
 
   it('shows the server error on the first step and stays there', async () => {
     fetchMock.mockResolvedValueOnce(
-      json(409, { code: 'PHONE_TAKEN', message: "Bu raqam ro'yxatdan o'tgan" }),
+      json(409, { code: 'EMAIL_TAKEN', message: "Bu email ro'yxatdan o'tgan" }),
     );
     renderPage();
     await fillForm();
     await user.click(screen.getByRole('button', { name: 'Kod yuborish' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent("Bu raqam ro'yxatdan o'tgan");
+    expect(await screen.findByRole('alert')).toHaveTextContent("Bu email ro'yxatdan o'tgan");
     expect(screen.queryByLabelText('SMS kod')).not.toBeInTheDocument();
   });
 

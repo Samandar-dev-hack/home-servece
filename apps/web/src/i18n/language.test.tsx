@@ -20,7 +20,7 @@ function json(status: number, body: unknown) {
 function mockAnonymous() {
   fetchMock.mockImplementation(async (url: string) =>
     url === '/api/auth/login'
-      ? json(401, { code: 'BAD_CREDENTIALS', message: "Telefon yoki parol noto'g'ri" })
+      ? json(401, { code: 'BAD_CREDENTIALS', message: "Email yoki parol noto'g'ri" })
       : json(401, { code: 'UNAUTHENTICATED', message: 'Avval tizimga kiring' }),
   );
 }

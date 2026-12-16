@@ -3,12 +3,13 @@ import { ApiError } from './client';
 
 export const errorCodes = [
   'NETWORK',
+  'EMAIL_INVALID',
   'PHONE_INVALID',
   'NAME_INVALID',
   'PASSWORD_SHORT',
   'PASSWORD_LONG',
   'ROLE_INVALID',
-  'PHONE_TAKEN',
+  'EMAIL_TAKEN',
   'BAD_CREDENTIALS',
   'UNAUTHENTICATED',
   'TOO_MANY_ATTEMPTS',
@@ -21,10 +22,10 @@ export const errorCodes = [
   'CODE_EXPIRED',
   'CODE_ATTEMPTS',
   'CODE_RESEND_WAIT',
-  'SMS_LIMIT',
-  'SMS_FAILED',
-  'SMS_DAILY_LIMIT',
-  'SMS_UNAVAILABLE',
+  'EMAIL_LIMIT',
+  'EMAIL_FAILED',
+  'EMAIL_DAILY_LIMIT',
+  'EMAIL_UNAVAILABLE',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

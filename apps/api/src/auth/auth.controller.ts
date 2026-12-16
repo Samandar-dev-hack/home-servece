@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { parseCode, parseLogin, parsePhone, parseRegister, parseReset } from './auth.dto';
+import { parseCode, parseEmail, parseLogin, parseRegister, parseReset } from './auth.dto';
 import { AuthGuard, SESSION_COOKIE } from './auth.guard';
 import { AuthService, CodeSent, Session } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -65,7 +65,7 @@ export class AuthController {
   @HttpCode(202)
   @UseGuards(AuthThrottlerGuard)
   passwordStart(@Body() body: unknown): Promise<CodeSent> {
-    return this.auth.passwordStart(parsePhone(body));
+    return this.auth.passwordStart(parseEmail(body));
   }
 
   @Post('password/reset')

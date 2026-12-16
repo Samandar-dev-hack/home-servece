@@ -1,11 +1,19 @@
 import { z } from 'zod';
 import { AuthErrorCode, authError } from './auth.errors';
+import { normalizeEmail } from './email';
 import { normalizePhone } from './phone';
 
 export const MAX_PASSWORD_BYTES = 72;
 const MIN_PASSWORD_CHARS = 8;
 const CODE_PATTERN = /^[0-9]{6}$/;
-const REGISTER_CODES: readonly string[] = ['PHONE_INVALID', 'NAME_INVALID', 'PASSWORD_SHORT', 'PASSWORD_LONG', 'ROLE_INVALID'];
+const REGISTER_CODES: readonly string[] = [
+  'EMAIL_INVALID',
+  'PHONE_INVALID',
+  'NAME_INVALID',
+  'PASSWORD_SHORT',
+  'PASSWORD_LONG',
+  'ROLE_INVALID',
+];
 
 function fail(code: AuthErrorCode) {
   return { error: code };
@@ -14,6 +22,15 @@ function fail(code: AuthErrorCode) {
 function isRegisterCode(value: unknown): value is AuthErrorCode {
   return typeof value === 'string' && REGISTER_CODES.includes(value);
 }
+
+const email = z.string(fail('EMAIL_INVALID')).transform((value, ctx) => {
+  const normalized = normalizeEmail(value);
+  if (normalized === null) {
+    ctx.addIssue({ code: 'custom', message: 'EMAIL_INVALID' });
+    return z.NEVER;
+  }
+  return normalized;
+});
 
 const phone = z.string(fail('PHONE_INVALID')).transform((value, ctx) => {
   const normalized = normalizePhone(value);
@@ -36,7 +53,7 @@ const password = z
 
 const role = z.enum(['CUSTOMER', 'MASTER'], fail('ROLE_INVALID'));
 
-const registerSchema = z.object({ phone, fullName, password, role });
+const registerSchema = z.object({ email, phone, fullName, password, role });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -44,17 +61,17 @@ export function parseRegister(body: unknown): RegisterInput {
   const result = registerSchema.safeParse(body ?? {});
   if (!result.success) {
     const code = result.error.issues[0]?.message;
-    throw authError(isRegisterCode(code) ? code : 'PHONE_INVALID');
+    throw authError(isRegisterCode(code) ? code : 'EMAIL_INVALID');
   }
   return result.data;
 }
 
-export type LoginInput = { phone: string | null; password: string | null };
+export type LoginInput = { email: string | null; password: string | null };
 
 export function parseLogin(body: unknown): LoginInput {
   const raw = asObject(body);
   return {
-    phone: typeof raw.phone === 'string' ? normalizePhone(raw.phone) : null,
+    email: typeof raw.email === 'string' ? normalizeEmail(raw.email) : null,
     password: typeof raw.password === 'string' ? raw.password : null,
   };
 }
@@ -63,9 +80,9 @@ function asObject(body: unknown): Record<string, unknown> {
   return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
 }
 
-function requirePhone(value: unknown): string {
-  const normalized = typeof value === 'string' ? normalizePhone(value) : null;
-  if (normalized === null) throw authError('PHONE_INVALID');
+function requireEmail(value: unknown): string {
+  const normalized = typeof value === 'string' ? normalizeEmail(value) : null;
+  if (normalized === null) throw authError('EMAIL_INVALID');
   return normalized;
 }
 
@@ -80,20 +97,20 @@ function requirePassword(value: unknown): string {
   throw authError(result.error.issues[0]?.message === 'PASSWORD_LONG' ? 'PASSWORD_LONG' : 'PASSWORD_SHORT');
 }
 
-export type PhoneInput = { phone: string };
-export type CodeInput = { phone: string; code: string };
-export type ResetInput = { phone: string; code: string; password: string };
+export type EmailInput = { email: string };
+export type CodeInput = { email: string; code: string };
+export type ResetInput = { email: string; code: string; password: string };
 
-export function parsePhone(body: unknown): PhoneInput {
-  return { phone: requirePhone(asObject(body).phone) };
+export function parseEmail(body: unknown): EmailInput {
+  return { email: requireEmail(asObject(body).email) };
 }
 
 export function parseCode(body: unknown): CodeInput {
   const raw = asObject(body);
-  return { phone: requirePhone(raw.phone), code: requireCode(raw.code) };
+  return { email: requireEmail(raw.email), code: requireCode(raw.code) };
 }
 
 export function parseReset(body: unknown): ResetInput {
   const raw = asObject(body);
-  return { phone: requirePhone(raw.phone), code: requireCode(raw.code), password: requirePassword(raw.password) };
+  return { email: requireEmail(raw.email), code: requireCode(raw.code), password: requirePassword(raw.password) };
 }

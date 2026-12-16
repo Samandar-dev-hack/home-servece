@@ -4,10 +4,10 @@ import { Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import { SmsSender } from '../sms/sms-sender';
-import { CodeInput, LoginInput, MAX_PASSWORD_BYTES, PhoneInput, RegisterInput, ResetInput } from './auth.dto';
+import { EmailSender } from '../email/email-sender';
+import { CodeInput, EmailInput, LoginInput, MAX_PASSWORD_BYTES, RegisterInput, ResetInput } from './auth.dto';
 import { authError } from './auth.errors';
-import { CODE_TTL_SECONDS, PhoneCodeService, RESEND_SECONDS, smsText } from './phone-code.service';
+import { CODE_SUBJECT, CODE_TTL_SECONDS, EmailCodeService, RESEND_SECONDS, codeText } from './email-code.service';
 import { SessionUser, toSessionUser } from './session-user';
 
 export type CodeSent = { expiresIn: number; resendIn: number };
@@ -30,45 +30,46 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
-    private readonly codes: PhoneCodeService,
-    private readonly sms: SmsSender,
+    private readonly codes: EmailCodeService,
+    private readonly mail: EmailSender,
   ) {
     this.cost = Number.parseInt(process.env.BCRYPT_COST ?? '12', 10);
     this.dummyHash = bcrypt.hashSync(randomUUID(), this.cost);
   }
 
   async registerStart(input: RegisterInput): Promise<RegistrationStarted> {
-    const taken = await this.prisma.user.findUnique({ where: { phone: input.phone }, select: { id: true } });
-    if (taken) throw authError('PHONE_TAKEN');
-    await this.codes.assertCanIssue(input.phone);
+    const taken = await this.prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+    if (taken) throw authError('EMAIL_TAKEN');
+    await this.codes.assertCanIssue(input.email);
     const passwordHash = await bcrypt.hash(input.password, this.cost);
     const nonce = randomBytes(32).toString('base64url');
-    const { id, code } = await this.codes.issue(input.phone, 'REGISTER', {
+    const { id, code } = await this.codes.issue(input.email, 'REGISTER', {
       activate: false,
       nonce,
-      pending: { fullName: input.fullName, role: input.role, passwordHash },
+      pending: { fullName: input.fullName, role: input.role, passwordHash, phone: input.phone },
     });
     try {
-      await this.sms.send(input.phone, smsText(code));
+      await this.mail.send(input.email, CODE_SUBJECT, codeText(code));
     } catch (error) {
       await this.codes.markFailed(id);
-      this.logger.error(`SMS yuborilmadi (ro'yxatdan o'tish): ${failureText(error, code)}`);
-      throw authError('SMS_FAILED');
+      this.logger.error(`Xat yuborilmadi (ro'yxatdan o'tish): ${failureText(error, code)}`);
+      throw authError('EMAIL_FAILED');
     }
-    await this.codes.activate(id, input.phone, 'REGISTER');
+    await this.codes.activate(id, input.email, 'REGISTER');
     return { sent: CODE_SENT, nonce };
   }
 
   async registerVerify(input: CodeInput, nonce: string | null): Promise<Session> {
-    const row = await this.codes.check(input.phone, 'REGISTER', input.code, nonce);
-    const { fullName, role, passwordHash } = row;
-    if (!fullName || !passwordHash || (role !== 'CUSTOMER' && role !== 'MASTER')) throw authError('CODE_EXPIRED');
+    const row = await this.codes.check(input.email, 'REGISTER', input.code, nonce);
+    const { fullName, role, passwordHash, phone } = row;
+    if (!fullName || !passwordHash || !phone || (role !== 'CUSTOMER' && role !== 'MASTER')) throw authError('CODE_EXPIRED');
     try {
       const created = await this.prisma.$transaction(async (tx) => {
         await this.codes.consume(tx, row);
         return tx.user.create({
           data: {
-            phone: row.phone,
+            email: row.email,
+            phone,
             passwordHash,
             fullName,
             role,
@@ -79,29 +80,29 @@ export class AuthService {
       });
       return { user: toSessionUser(created), token: await this.sign(created) };
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw authError('PHONE_TAKEN');
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw authError('EMAIL_TAKEN');
       throw error;
     }
   }
 
-  async passwordStart(input: PhoneInput): Promise<CodeSent> {
-    const user = await this.prisma.user.findUnique({ where: { phone: input.phone }, select: { id: true } });
-    const { code } = await this.codes.issue(input.phone, 'RESET_PASSWORD', { activate: true });
+  async passwordStart(input: EmailInput): Promise<CodeSent> {
+    const user = await this.prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+    const { code } = await this.codes.issue(input.email, 'RESET_PASSWORD', { activate: true });
     if (user) {
       Promise.resolve()
-        .then(() => this.sms.send(input.phone, smsText(code)))
+        .then(() => this.mail.send(input.email, CODE_SUBJECT, codeText(code)))
         .catch((error: unknown) => {
-          this.logger.error(`SMS yuborilmadi (parolni tiklash): ${failureText(error, code)}`);
+          this.logger.error(`Xat yuborilmadi (parolni tiklash): ${failureText(error, code)}`);
         });
     }
     return CODE_SENT;
   }
 
   async passwordReset(input: ResetInput): Promise<Session> {
-    const row = await this.codes.check(input.phone, 'RESET_PASSWORD', input.code);
+    const row = await this.codes.check(input.email, 'RESET_PASSWORD', input.code);
     const passwordHash = await bcrypt.hash(input.password, this.cost);
     const updated = await this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUnique({ where: { phone: row.phone }, select: { id: true } });
+      const user = await tx.user.findUnique({ where: { email: row.email }, select: { id: true } });
       if (!user) throw authError('CODE_INVALID');
       await this.codes.consume(tx, row);
       return tx.user.update({
@@ -114,8 +115,8 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<Session> {
-    const found = input.phone
-      ? await this.prisma.user.findUnique({ where: { phone: input.phone }, include: { masterProfile: true } })
+    const found = input.email
+      ? await this.prisma.user.findUnique({ where: { email: input.email }, include: { masterProfile: true } })
       : null;
     const password = input.password ?? '';
     const matches = await bcrypt.compare(password, found?.passwordHash ?? this.dummyHash);

@@ -33,10 +33,10 @@ describe('errorText', () => {
   });
 
   it('shows a known code in the current language', () => {
-    const error = new ApiError(401, 'BAD_CREDENTIALS', "Telefon yoki parol noto'g'ri");
+    const error = new ApiError(401, 'BAD_CREDENTIALS', "Email yoki parol noto'g'ri");
     expect(errorText(error, ru)).toBe(ru.errors.BAD_CREDENTIALS);
-    expect(errorText(error, ru)).not.toBe("Telefon yoki parol noto'g'ri");
-    expect(errorText(error, uz)).toBe("Telefon yoki parol noto'g'ri");
+    expect(errorText(error, ru)).not.toBe("Email yoki parol noto'g'ri");
+    expect(errorText(error, uz)).toBe("Email yoki parol noto'g'ri");
   });
 
   it('shows the network text in the current language', () => {
