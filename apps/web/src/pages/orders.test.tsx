@@ -149,10 +149,7 @@ describe('order status page', () => {
     });
     renderAt('/mijoz/buyurtmalar/9');
     const link = await screen.findByRole('link', { name: /Xaritada ochish/ });
-    expect(link).toHaveAttribute(
-      'href',
-      'https://www.openstreetmap.org/?mlat=41.3385&mlon=69.2853#map=18/41.3385/69.2853',
-    );
+    expect(link).toHaveAttribute('href', 'https://yandex.uz/maps/?pt=69.2853,41.3385&z=18&l=map');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });

@@ -120,6 +120,21 @@ describe('profile page', () => {
     expect(screen.getByLabelText('Uy raqami')).toHaveValue('');
   });
 
+  it('credits Yandex when the address came from Yandex', async () => {
+    const getCurrentPosition = stubGeolocation();
+    getCurrentPosition.mockImplementation(positionAt(41.3385, 69.2853));
+    mockApi(fetchMock, {
+      ...savingAddresses(),
+      [REVERSE]: { districtId: 12, street: 'улица Амира Темура', source: 'yandex' },
+    });
+    renderAt('/mijoz/profil');
+    await screen.findByText("Hali saqlangan manzil yo'q");
+    await user.click(screen.getByRole('button', { name: 'Joylashuvimni aniqlash' }));
+    await screen.findByText('Aniqlandi: Yunusobod, улица Амира Темура');
+    expect(screen.getByText("Manzil ma'lumotlari: © Yandex")).toBeInTheDocument();
+    expect(screen.queryByText(/OpenStreetMap/)).not.toBeInTheDocument();
+  });
+
   it('fills the district and the street from the location and leaves the house to the user', async () => {
     const getCurrentPosition = stubGeolocation();
     getCurrentPosition.mockImplementation(positionAt(41.3385, 69.2853));
@@ -129,10 +144,11 @@ describe('profile page', () => {
     });
     renderAt('/mijoz/profil');
     await screen.findByText("Hali saqlangan manzil yo'q");
-    expect(screen.getByText("Xarita ma'lumotlari: © OpenStreetMap")).toBeInTheDocument();
+    expect(screen.queryByText(/OpenStreetMap|Yandex/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Joylashuvimni aniqlash' }));
 
     const found = await screen.findByText("Aniqlandi: Yunusobod, Amir Temur shoh ko'chasi");
+    expect(screen.getByText("Xarita ma'lumotlari: © OpenStreetMap")).toBeInTheDocument();
     expect(found.closest('[role="status"]')).not.toBeNull();
     expect(getCurrentPosition).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), {
       enableHighAccuracy: true,

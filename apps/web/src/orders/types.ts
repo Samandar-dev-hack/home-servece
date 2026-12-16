@@ -39,7 +39,9 @@ export type NewAddress = {
   longitude?: number;
 };
 
-export type ReversePlace = { districtId: number | null; street: string | null };
+export type GeoSource = 'osm' | 'yandex';
+
+export type ReversePlace = { districtId: number | null; street: string | null; source?: GeoSource };
 
 export type OrderSummary = {
   id: number;

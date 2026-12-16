@@ -139,7 +139,14 @@ export function AddressFields({
           latitude,
           longitude,
         });
-        setGeo({ kind: 'found', latitude, longitude, districtId: place.districtId, street: place.street });
+        setGeo({
+          kind: 'found',
+          latitude,
+          longitude,
+          districtId: place.districtId,
+          street: place.street,
+          source: place.source ?? 'osm',
+        });
         houseRef.current?.focus();
       },
       (error) => {
@@ -175,7 +182,6 @@ export function AddressFields({
             <PinIcon className={busy ? 'motion-safe:animate-pulse' : ''} />
             {busy ? t.order.locating : t.order.locate}
           </Button>
-          <p className="m-0 text-center text-xs text-muted">{t.order.mapCredit}</p>
           <div role="status" className="flex flex-col gap-1">
             {foundText && (
               <p className="pop m-0 flex items-start gap-2 text-sm leading-snug font-semibold text-ok">
@@ -185,6 +191,11 @@ export function AddressFields({
             )}
             {found && found.districtId === null && (
               <p className="m-0 text-sm leading-snug font-medium text-ink">{t.order.pickDistrict}</p>
+            )}
+            {found && (
+              <p className="m-0 text-xs text-muted">
+                {found.source === 'yandex' ? t.order.mapCreditYandex : t.order.mapCredit}
+              </p>
             )}
           </div>
           {geoError && (

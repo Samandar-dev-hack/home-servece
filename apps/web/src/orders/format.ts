@@ -49,7 +49,7 @@ export function addressLine(address: Address, districts: District[] | undefined,
 }
 
 export function mapLink(latitude: number, longitude: number): string {
-  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`;
+  return `https://yandex.uz/maps/?pt=${longitude},${latitude}&z=18&l=map`;
 }
 
 export function initialsOf(fullName: string): string {
