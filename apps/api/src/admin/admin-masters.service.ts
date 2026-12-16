@@ -8,7 +8,8 @@ const STATUSES: readonly MasterStatus[] = ['PENDING', 'APPROVED', 'REJECTED'];
 
 export function parseMasterStatus(value: unknown): MasterStatus {
   if (value === undefined) return 'PENDING';
-  if (typeof value !== 'string' || !(STATUSES as readonly string[]).includes(value)) throw httpError('BAD_REQUEST');
+  if (typeof value !== 'string' || !(STATUSES as readonly string[]).includes(value))
+    throw httpError('BAD_REQUEST');
   return value as MasterStatus;
 }
 
@@ -26,12 +27,36 @@ export class AdminMastersService {
   }
 
   async decide(userId: number, status: MasterStatus): Promise<AdminMasterView> {
-    const { count } = await this.prisma.masterProfile.updateMany({
-      where: { userId, user: { role: 'MASTER' } },
-      data: { status },
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.masterProfile.updateMany({
+        where: { userId, user: { role: 'MASTER' } },
+        data: { status },
+      });
+      if (count === 0) throw new NotFoundException();
+      if (status === 'APPROVED') return;
+      const active = await tx.order.findMany({
+        where: { masterId: userId, status: { in: ['ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'] } },
+        select: { id: true },
+      });
+      if (active.length === 0) return;
+      const ids = active.map((order) => order.id);
+      await tx.order.updateMany({
+        where: { id: { in: ids } },
+        data: { status: 'NEW', masterId: null, etaMinutes: null, etaSetAt: null },
+      });
+      await tx.orderEvent.createMany({
+        data: ids.map((orderId) => ({
+          orderId,
+          status: 'NEW' as const,
+          actorId: null,
+          note: 'master-rejected',
+        })),
+      });
     });
-    if (count === 0) throw new NotFoundException();
-    const profile = await this.prisma.masterProfile.findUniqueOrThrow({ where: { userId }, include: ADMIN_MASTER_INCLUDE });
+    const profile = await this.prisma.masterProfile.findUniqueOrThrow({
+      where: { userId },
+      include: ADMIN_MASTER_INCLUDE,
+    });
     return toAdminMaster(profile);
   }
 }

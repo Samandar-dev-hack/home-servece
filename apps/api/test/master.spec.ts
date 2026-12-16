@@ -30,7 +30,17 @@ const AVAILABLE_KEYS = [
   'total',
   'urgent',
 ].sort();
-const SUMMARY_KEYS = ['category', 'createdAt', 'districtId', 'id', 'serviceKey', 'status', 'timeSlot', 'total', 'urgent'];
+const SUMMARY_KEYS = [
+  'category',
+  'createdAt',
+  'districtId',
+  'id',
+  'serviceKey',
+  'status',
+  'timeSlot',
+  'total',
+  'urgent',
+];
 const ORDER_KEYS = [
   ...SUMMARY_KEYS,
   'addressText',
@@ -66,7 +76,11 @@ describe('master', () => {
   let keySeq = 0;
   const prisma = new PrismaClient();
 
-  async function place(agent: Agent, extra: Record<string, unknown> = {}, address: Record<string, unknown> = {}) {
+  async function place(
+    agent: Agent,
+    extra: Record<string, unknown> = {},
+    address: Record<string, unknown> = {},
+  ) {
     keySeq += 1;
     const res = await agent.post('/api/orders').send({
       serviceKey: 'elektrSocket',
@@ -135,9 +149,15 @@ describe('master', () => {
         expect(res.status).toBe(403);
         expect(res.body).toMatchObject({ code: 'FORBIDDEN' });
       }
-      const upload = await customer.agent.post('/api/master/documents').set('Content-Type', 'image/jpeg').send(JPEG);
+      const upload = await customer.agent
+        .post('/api/master/documents')
+        .set('Content-Type', 'image/jpeg')
+        .send(JPEG);
       expect(upload.status).toBe(403);
-      const anonymousUpload = await request(server).post('/api/master/documents').set('Content-Type', 'image/jpeg').send(JPEG);
+      const anonymousUpload = await request(server)
+        .post('/api/master/documents')
+        .set('Content-Type', 'image/jpeg')
+        .send(JPEG);
       expect(anonymousUpload.status).toBe(401);
       expect(anonymousUpload.body).toEqual({ code: 'UNAUTHENTICATED', message: 'Avval tizimga kiring' });
     });
@@ -149,7 +169,14 @@ describe('master', () => {
       const res = await agent.get('/api/master/profile');
       expect(res.status).toBe(200);
       expect(res.body).toEqual({
-        profile: { status: 'PENDING', categories: [], districtIds: [], about: '', documents: [], appliedAt: null },
+        profile: {
+          status: 'PENDING',
+          categories: [],
+          districtIds: [],
+          about: '',
+          documents: [],
+          appliedAt: null,
+        },
       });
     });
 
@@ -171,7 +198,9 @@ describe('master', () => {
           appliedAt: expect.any(String),
         },
       });
-      const again = await agent.put('/api/master/profile').send({ categories: ['elektr'], districtIds: [olmazor] });
+      const again = await agent
+        .put('/api/master/profile')
+        .send({ categories: ['elektr'], districtIds: [olmazor] });
       expect(again.body.profile).toMatchObject({ categories: ['elektr'], districtIds: [olmazor], about: '' });
       expect(again.body.profile.appliedAt).toBe(res.body.profile.appliedAt);
       expect(await prisma.masterDistrict.count()).toBe(1);
@@ -181,13 +210,30 @@ describe('master', () => {
     it('rejects invalid categories, districts and about', async () => {
       const { agent } = await signedIn(server, masterA);
       const good = { categories: ['elektr'], districtIds: [chilonzor], about: 'Usta' };
-      for (const categories of [[], ['gaz'], ['elektr', 'elektr'], 'elektr', ['elektr', 'santexnika', 'gaz'], undefined, [1]]) {
+      for (const categories of [
+        [],
+        ['gaz'],
+        ['elektr', 'elektr'],
+        'elektr',
+        ['elektr', 'santexnika', 'gaz'],
+        undefined,
+        [1],
+      ]) {
         const res = await agent.put('/api/master/profile').send({ ...good, categories });
         expect(res.status).toBe(400);
         expect(res.body).toEqual({ code: 'CATEGORY_INVALID', message: "Kamida bitta bo'limni tanlang" });
       }
       const thirteen = Array.from({ length: 13 }, (_, i) => i + 1);
-      for (const districtIds of [[], [999999], [chilonzor, chilonzor], thirteen, [String(chilonzor)], undefined, [0], [1.5]]) {
+      for (const districtIds of [
+        [],
+        [999999],
+        [chilonzor, chilonzor],
+        thirteen,
+        [String(chilonzor)],
+        undefined,
+        [0],
+        [1.5],
+      ]) {
         const res = await agent.put('/api/master/profile').send({ ...good, districtIds });
         expect(res.status).toBe(400);
         expect(res.body).toEqual({ code: 'DISTRICTS_INVALID', message: 'Kamida bitta tumanni tanlang' });
@@ -197,21 +243,29 @@ describe('master', () => {
         expect(res.status).toBe(400);
         expect(res.body).toMatchObject({ code: 'BAD_REQUEST' });
       }
-      expect((await agent.put('/api/master/profile').send({ ...good, about: `  ${'x'.repeat(500)}  ` })).status).toBe(200);
+      expect(
+        (await agent.put('/api/master/profile').send({ ...good, about: `  ${'x'.repeat(500)}  ` })).status,
+      ).toBe(200);
       const all = await prisma.district.findMany({ select: { id: true } });
-      const everywhere = await agent.put('/api/master/profile').send({ ...good, districtIds: all.map((d) => d.id) });
+      const everywhere = await agent
+        .put('/api/master/profile')
+        .send({ ...good, districtIds: all.map((d) => d.id) });
       expect(everywhere.status).toBe(200);
       expect(everywhere.body.profile.districtIds).toHaveLength(12);
     });
 
-    it('sends a rejected application back to pending and keeps an approved master approved', async () => {
+    it('sends a rejected application back to pending and keeps an approved master approved when no category is added', async () => {
       const { agent, id } = await signedIn(server, masterA);
-      const first = await agent.put('/api/master/profile').send({ categories: ['elektr'], districtIds: [chilonzor] });
+      const first = await agent
+        .put('/api/master/profile')
+        .send({ categories: ['elektr'], districtIds: [chilonzor] });
       await prisma.masterProfile.update({
         where: { userId: id },
         data: { status: 'REJECTED', appliedAt: new Date('2026-12-01T00:00:00.000Z') },
       });
-      const reapplied = await agent.put('/api/master/profile').send({ categories: ['elektr'], districtIds: [chilonzor] });
+      const reapplied = await agent
+        .put('/api/master/profile')
+        .send({ categories: ['elektr'], districtIds: [chilonzor] });
       expect(reapplied.body.profile.status).toBe('PENDING');
       expect(reapplied.body.profile.appliedAt).not.toBe('2026-12-01T00:00:00.000Z');
       expect(new Date(reapplied.body.profile.appliedAt).getTime()).toBeGreaterThanOrEqual(
@@ -221,10 +275,10 @@ describe('master', () => {
       await prisma.masterProfile.update({ where: { userId: id }, data: { status: 'APPROVED' } });
       const updated = await agent
         .put('/api/master/profile')
-        .send({ categories: ['elektr', 'santexnika'], districtIds: [yunusobod], about: 'Yangi' });
+        .send({ categories: ['elektr'], districtIds: [yunusobod], about: 'Yangi' });
       expect(updated.body.profile).toMatchObject({
         status: 'APPROVED',
-        categories: ['elektr', 'santexnika'],
+        categories: ['elektr'],
         districtIds: [yunusobod],
         about: 'Yangi',
         appliedAt: reapplied.body.profile.appliedAt,
@@ -254,7 +308,9 @@ describe('master', () => {
       const fourth = await upload(agent);
       expect(fourth.status).toBe(409);
       expect(fourth.body).toEqual({ code: 'DOCUMENT_LIMIT', message: "Ko'pi bilan 3 ta hujjat rasmi" });
-      expect((await agent.get('/api/master/profile')).body.profile.documents).toEqual(ids.map((docId) => ({ id: docId })));
+      expect((await agent.get('/api/master/profile')).body.profile.documents).toEqual(
+        ids.map((docId) => ({ id: docId })),
+      );
     });
 
     it('keeps the limit when documents arrive at the same time', async () => {
@@ -328,8 +384,14 @@ describe('master', () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA, ['elektr'], [chilonzor, olmazor]);
       const other = await approvedMaster(masterB);
-      const visible = await place(customer.agent, { description: 'Rozetka ishlamayapti' }, { latitude: 41.31, longitude: 69.2 });
-      await prisma.orderPhoto.create({ data: { orderId: visible, fileName: 'x.jpg', mime: 'image/jpeg', size: 1 } });
+      const visible = await place(
+        customer.agent,
+        { description: 'Rozetka ishlamayapti' },
+        { latitude: 41.31, longitude: 69.2 },
+      );
+      await prisma.orderPhoto.create({
+        data: { orderId: visible, fileName: 'x.jpg', mime: 'image/jpeg', size: 1 },
+      });
       const inOlmazor = await place(customer.agent, {}, { districtId: olmazor });
       await place(customer.agent, {}, { districtId: yunusobod });
       await place(customer.agent, { serviceKey: 'santexnikaTap' });
@@ -372,7 +434,9 @@ describe('master', () => {
       const urgentNoPoint = await place(customer.agent, { urgent: true });
       const res = await master.agent.get('/api/master/orders/available?lat=41.3&lon=69.2');
       expect(res.status).toBe(200);
-      expect(res.body.orders.map((o: { id: number; distanceKm: number | null }) => [o.id, o.distanceKm])).toEqual([
+      expect(
+        res.body.orders.map((o: { id: number; distanceKm: number | null }) => [o.id, o.distanceKm]),
+      ).toEqual([
         [urgentFar, 8.4],
         [urgentNoPoint, null],
         [near, 1.1],
@@ -519,9 +583,15 @@ describe('master', () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA);
       const orderId = await takenBy(master, customer);
-      const onTheWay = await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes: 30 });
+      const onTheWay = await master.agent
+        .post(`/api/master/orders/${orderId}/on-the-way`)
+        .send({ etaMinutes: 30 });
       expect(onTheWay.status).toBe(200);
-      expect(onTheWay.body.order).toMatchObject({ status: 'ON_THE_WAY', etaMinutes: 30, etaSetAt: expect.any(String) });
+      expect(onTheWay.body.order).toMatchObject({
+        status: 'ON_THE_WAY',
+        etaMinutes: 30,
+        etaSetAt: expect.any(String),
+      });
       const seen = await customer.agent.get(`/api/orders/${orderId}`);
       expect(seen.body.order).toMatchObject({ status: 'ON_THE_WAY', etaMinutes: 30, canCancel: false });
       const started = await master.agent.post(`/api/master/orders/${orderId}/start`);
@@ -548,7 +618,11 @@ describe('master', () => {
       const events = await prisma.orderEvent.findMany({ where: { orderId }, orderBy: { id: 'asc' } });
       expect(events.slice(1).every((event) => event.actorId === master.id)).toBe(true);
       const view = await customer.agent.get(`/api/orders/${orderId}`);
-      expect(view.body.order).toMatchObject({ canConfirm: true, materialsAmount: 45000, masterNote: 'Rozetka almashtirildi' });
+      expect(view.body.order).toMatchObject({
+        canConfirm: true,
+        materialsAmount: 45000,
+        masterNote: 'Rozetka almashtirildi',
+      });
       const confirmed = await customer.agent.post(`/api/orders/${orderId}/confirm`);
       expect(confirmed.status).toBe(200);
       expect(confirmed.body.order.status).toBe('CONFIRMED');
@@ -560,9 +634,15 @@ describe('master', () => {
       const master = await approvedMaster(masterA);
       const orderId = await takenBy(master, customer);
       await prisma.order.update({ where: { id: orderId }, data: { status: 'IN_PROGRESS' } });
-      const res = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({ note: '   ', materialsAmount: null });
+      const res = await master.agent
+        .post(`/api/master/orders/${orderId}/finish`)
+        .send({ note: '   ', materialsAmount: null });
       expect(res.status).toBe(200);
-      expect(res.body.order).toMatchObject({ status: 'DONE_BY_MASTER', masterNote: null, materialsAmount: null });
+      expect(res.body.order).toMatchObject({
+        status: 'DONE_BY_MASTER',
+        masterNote: null,
+        materialsAmount: null,
+      });
     });
 
     it('answers a step from the wrong status with ORDER_WRONG_STATUS', async () => {
@@ -577,7 +657,9 @@ describe('master', () => {
         expect(res.status).toBe(409);
         expect(res.body).toEqual(wrong);
       }
-      expect((await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes: 15 })).status).toBe(200);
+      expect(
+        (await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes: 15 })).status,
+      ).toBe(200);
       for (const res of [
         await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes: 15 }),
         await master.agent.post(`/api/master/orders/${orderId}/release`).send({ reason: 'Vaqtim yetmaydi' }),
@@ -586,8 +668,13 @@ describe('master', () => {
         expect(res.body).toEqual(wrong);
       }
       const cancelledId = await takenBy(master, customer);
-      expect((await customer.agent.post(`/api/orders/${cancelledId}/cancel`).send({ reason: 'Fikrimdan qaytdim' })).status).toBe(200);
-      const afterCancel = await master.agent.post(`/api/master/orders/${cancelledId}/on-the-way`).send({ etaMinutes: 15 });
+      expect(
+        (await customer.agent.post(`/api/orders/${cancelledId}/cancel`).send({ reason: 'Fikrimdan qaytdim' }))
+          .status,
+      ).toBe(200);
+      const afterCancel = await master.agent
+        .post(`/api/master/orders/${cancelledId}/on-the-way`)
+        .send({ etaMinutes: 15 });
       expect(afterCancel.status).toBe(409);
       expect(afterCancel.body).toEqual(wrong);
       expect((await prisma.order.findUniqueOrThrow({ where: { id: cancelledId } })).status).toBe('CANCELLED');
@@ -600,7 +687,10 @@ describe('master', () => {
       for (const etaMinutes of [4, 181, 30.5, '30', undefined, null]) {
         const res = await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes });
         expect(res.status).toBe(400);
-        expect(res.body).toEqual({ code: 'ETA_INVALID', message: 'Necha daqiqada yetib borishingizni tanlang' });
+        expect(res.body).toEqual({
+          code: 'ETA_INVALID',
+          message: 'Necha daqiqada yetib borishingizni tanlang',
+        });
       }
       for (const reason of ['ab', ' ', 'x'.repeat(301), 5, undefined, 'Sabab\u0000bor']) {
         const res = await master.agent.post(`/api/master/orders/${orderId}/release`).send({ reason });
@@ -619,7 +709,9 @@ describe('master', () => {
         expect(res.body).toMatchObject({ code: 'BAD_REQUEST' });
       }
       expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe('IN_PROGRESS');
-      const edge = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({ materialsAmount: 100_000_000 });
+      const edge = await master.agent
+        .post(`/api/master/orders/${orderId}/finish`)
+        .send({ materialsAmount: 100_000_000 });
       expect(edge.status).toBe(200);
     });
 
@@ -628,7 +720,9 @@ describe('master', () => {
       const a = await approvedMaster(masterA);
       const b = await approvedMaster(masterB);
       const orderId = await takenBy(a, customer);
-      const res = await a.agent.post(`/api/master/orders/${orderId}/release`).send({ reason: '  Mashinam buzildi  ' });
+      const res = await a.agent
+        .post(`/api/master/orders/${orderId}/release`)
+        .send({ reason: '  Mashinam buzildi  ' });
       expect(res.status).toBe(204);
       expect(res.text).toBe('');
       expect(res.body).toEqual({});
@@ -638,16 +732,24 @@ describe('master', () => {
       expect(last).toMatchObject({ status: 'NEW', actorId: a.id, note: 'Mashinam buzildi' });
       expect((await a.agent.get(`/api/master/orders/${orderId}`)).status).toBe(404);
       expect((await a.agent.get('/api/master/orders')).body.orders).toEqual([]);
-      expect((await b.agent.get('/api/master/orders/available')).body.orders.map((o: { id: number }) => o.id)).toEqual([orderId]);
-      expect((await a.agent.post(`/api/master/orders/${orderId}/release`).send({ reason: 'Yana voz' })).status).toBe(404);
+      expect(
+        (await b.agent.get('/api/master/orders/available')).body.orders.map((o: { id: number }) => o.id),
+      ).toEqual([orderId]);
+      expect(
+        (await a.agent.post(`/api/master/orders/${orderId}/release`).send({ reason: 'Yana voz' })).status,
+      ).toBe(404);
       expect((await b.agent.post(`/api/master/orders/${orderId}/take`)).status).toBe(200);
-      expect((await customer.agent.get(`/api/orders/${orderId}`)).body.order.master.fullName).toBe('Bobur Aliyev');
+      expect((await customer.agent.get(`/api/orders/${orderId}`)).body.order.master.fullName).toBe(
+        'Bobur Aliyev',
+      );
       expect((await a.agent.get(`/api/master/orders/${orderId}`)).status).toBe(404);
       expect((await a.agent.get('/api/master/orders')).body.orders).toEqual([]);
-      expect((await b.agent.get('/api/master/orders')).body.orders.map((o: { id: number }) => o.id)).toEqual([orderId]);
+      expect((await b.agent.get('/api/master/orders')).body.orders.map((o: { id: number }) => o.id)).toEqual([
+        orderId,
+      ]);
     });
 
-    it('hides another master\'s order', async () => {
+    it("hides another master's order", async () => {
       const customer = await signedIn(server, customerA);
       const a = await approvedMaster(masterA);
       const b = await approvedMaster(masterB);
@@ -666,14 +768,17 @@ describe('master', () => {
       expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe('ACCEPTED');
     });
 
-    it('lists the master\'s own orders with active ones first, then the newest', async () => {
+    it("lists the master's own orders with active ones first, then the newest", async () => {
       const customer = await signedIn(server, customerA);
       const customer2 = await signedIn(server, customerB);
       const master = await approvedMaster(masterA);
       const doneOld = await takenBy(master, customer);
       const active = await takenBy(master, customer2);
       const doneNew = await takenBy(master, customer);
-      await prisma.order.updateMany({ where: { id: { in: [doneOld, doneNew] } }, data: { status: 'CONFIRMED' } });
+      await prisma.order.updateMany({
+        where: { id: { in: [doneOld, doneNew] } },
+        data: { status: 'CONFIRMED' },
+      });
       const res = await master.agent.get('/api/master/orders');
       expect(res.status).toBe(200);
       expect(res.body.orders.map((o: { id: number }) => o.id)).toEqual([active, doneNew, doneOld]);
@@ -688,9 +793,14 @@ describe('master', () => {
       const b = await approvedMaster(masterB);
       const elsewhere = await approvedMaster(masterC, ['elektr'], [yunusobod]);
       const pending = await signedIn(server, { ...masterA, phone: '+998909998877' });
-      await pending.agent.put('/api/master/profile').send({ categories: ['elektr'], districtIds: [chilonzor] });
+      await pending.agent
+        .put('/api/master/profile')
+        .send({ categories: ['elektr'], districtIds: [chilonzor] });
       const orderId = await place(customer.agent);
-      const photo = await customer.agent.post(`/api/orders/${orderId}/photos`).set('Content-Type', 'image/jpeg').send(JPEG);
+      const photo = await customer.agent
+        .post(`/api/orders/${orderId}/photos`)
+        .set('Content-Type', 'image/jpeg')
+        .send(JPEG);
       const url = `/api/orders/${orderId}/photos/${photo.body.photo.id}`;
       expect((await a.agent.get(url)).status).toBe(200);
       expect((await b.agent.get(url)).status).toBe(200);
@@ -704,7 +814,10 @@ describe('master', () => {
       expect(lost.status).toBe(404);
       expect(lost.body).toEqual({ code: 'NOT_FOUND', message: 'Topilmadi' });
       expect((await customer.agent.get(url)).status).toBe(200);
-      const upload = await a.agent.post(`/api/orders/${orderId}/photos`).set('Content-Type', 'image/jpeg').send(JPEG);
+      const upload = await a.agent
+        .post(`/api/orders/${orderId}/photos`)
+        .set('Content-Type', 'image/jpeg')
+        .send(JPEG);
       expect(upload.status).toBe(403);
     });
   });

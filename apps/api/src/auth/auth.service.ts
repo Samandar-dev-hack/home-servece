@@ -40,7 +40,8 @@ export class AuthService {
       });
       return { user: toSessionUser(created), token: await this.sign(created) };
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw authError('PHONE_TAKEN');
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+        throw authError('PHONE_TAKEN');
       throw error;
     }
   }
@@ -54,6 +55,21 @@ export class AuthService {
     const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
     if (!found || !matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
     return { user: toSessionUser(found), token: await this.sign(found) };
+  }
+
+  async logout(token: unknown): Promise<void> {
+    if (typeof token !== 'string' || token === '') return;
+    let payload: { sub?: unknown; sv?: unknown };
+    try {
+      payload = await this.jwt.verifyAsync<{ sub?: unknown; sv?: unknown }>(token);
+    } catch {
+      return;
+    }
+    if (typeof payload.sub !== 'number' || typeof payload.sv !== 'number') return;
+    await this.prisma.user.updateMany({
+      where: { id: payload.sub, sessionVersion: payload.sv },
+      data: { sessionVersion: { increment: 1 } },
+    });
   }
 
   private sign(user: Pick<User, 'id' | 'role' | 'sessionVersion'>): Promise<string> {

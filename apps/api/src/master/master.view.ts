@@ -70,10 +70,10 @@ export type MasterOrder = MasterOrderSummary & {
   baseAmount: number;
   surcharge: number;
   description: string;
-  addressText: string;
+  addressText: string | null;
   latitude: number | null;
   longitude: number | null;
-  customer: { fullName: string; phone: string };
+  customer: { fullName: string; phone: string | null };
   photos: Array<{ id: number }>;
   events: Array<{ status: OrderStatus; createdAt: string }>;
   etaMinutes: number | null;
@@ -134,16 +134,17 @@ export function toMasterSummary(order: OrderRow): MasterOrderSummary {
 }
 
 export function toMasterOrder(order: MasterOrderRow): MasterOrder {
+  const hidden = order.status === 'CANCELLED';
   return {
     ...toMasterSummary(order),
     priceKind: order.priceKind,
     baseAmount: order.baseAmount,
     surcharge: order.surcharge,
     description: order.description,
-    addressText: order.addressText,
-    latitude: order.latitude,
-    longitude: order.longitude,
-    customer: { fullName: order.customer.fullName, phone: order.customer.phone },
+    addressText: hidden ? null : order.addressText,
+    latitude: hidden ? null : order.latitude,
+    longitude: hidden ? null : order.longitude,
+    customer: { fullName: order.customer.fullName, phone: hidden ? null : order.customer.phone },
     photos: order.photos.map((photo) => ({ id: photo.id })),
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),
     etaMinutes: order.etaMinutes,

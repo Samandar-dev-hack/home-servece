@@ -289,13 +289,13 @@ describe('orders', () => {
       [{ address: { districtId, street: 'Navoiy', house: '5', latitude: 41.3, longitude: 200 } }, 400, 'BAD_REQUEST'],
       [{ address: undefined, addressId: 999999 }, 400, 'ADDRESS_INVALID'],
       [{ address: undefined, addressId: 'abc' }, 400, 'ADDRESS_INVALID'],
-      [{ serviceKey: 'elektrSocket ' }, 400, 'SERVICE_INVALID'],
-      [{ description: 'Rozetka  kuydi' }, 400, 'DESCRIPTION_REQUIRED'],
-      [{ clientKey: 'abcdefgh ' }, 400, 'BAD_REQUEST'],
-      [{ address: { districtId, street: 'Navoiy  5', house: '5' } }, 400, 'ADDRESS_INVALID'],
-      [{ address: { districtId, street: 'Navoiy', house: '5', apartment: '4 ' } }, 400, 'ADDRESS_INVALID'],
-      [{ address: { districtId, street: 'Navoiy', house: '5', landmark: 'Bozor ' } }, 400, 'ADDRESS_INVALID'],
-      [{ address: { districtId, street: 'Navoiy', house: '5 ' } }, 400, 'HOUSE_REQUIRED'],
+      [{ serviceKey: 'elektrSocket\u0000' }, 400, 'SERVICE_INVALID'],
+      [{ description: 'Rozetka\u0000 kuydi' }, 400, 'DESCRIPTION_REQUIRED'],
+      [{ clientKey: 'abcdefgh\u0000' }, 400, 'BAD_REQUEST'],
+      [{ address: { districtId, street: 'Navoiy\u0000 5', house: '5' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'Navoiy', house: '5', apartment: '4\u0000' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'Navoiy', house: '5', landmark: 'Bozor\u0000' } }, 400, 'ADDRESS_INVALID'],
+      [{ address: { districtId, street: 'Navoiy', house: '5\u0000' } }, 400, 'HOUSE_REQUIRED'],
     ];
     for (const [extra, status, code] of cases) {
       const res = await agent.post('/api/orders').send(orderBody(extra));
@@ -464,7 +464,7 @@ describe('orders', () => {
   it('requires a 3 to 300 character reason to cancel', async () => {
     const { agent } = await signedIn(server, customerA);
     const order = await place(agent);
-    for (const reason of [' ab ', 'x'.repeat(301), 12, undefined, 'Fikrimdan  qaytdim']) {
+    for (const reason of [' ab ', 'x'.repeat(301), 12, undefined, 'Fikrimdan\u0000 qaytdim']) {
       const res = await agent.post(`/api/orders/${order.id}/cancel`).send({ reason });
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ code: 'CANCEL_REASON_REQUIRED', message: 'Bekor qilish sababini yozing' });

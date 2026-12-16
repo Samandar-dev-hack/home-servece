@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { parseLogin, parseRegister } from './auth.dto';
 import { AuthGuard, SESSION_COOKIE } from './auth.guard';
 import { AuthService, Session } from './auth.service';
@@ -29,20 +29,27 @@ export class AuthController {
 
   @Post('register')
   @UseGuards(AuthThrottlerGuard)
-  async register(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ user: SessionUser }> {
+  async register(
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: SessionUser }> {
     return openSession(res, await this.auth.register(parseRegister(body)));
   }
 
   @Post('login')
   @HttpCode(200)
   @UseGuards(AuthThrottlerGuard)
-  async login(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ user: SessionUser }> {
+  async login(
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: SessionUser }> {
     return openSession(res, await this.auth.login(parseLogin(body)));
   }
 
   @Post('logout')
   @HttpCode(204)
-  logout(@Res({ passthrough: true }) res: Response): void {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    await this.auth.logout(req.cookies?.[SESSION_COOKIE]);
     res.clearCookie(SESSION_COOKIE, cookieOptions());
   }
 

@@ -5,14 +5,17 @@ import { ProfileInput } from './master.dto';
 import { masterError } from './master.errors';
 import { MasterProfileView, PROFILE_INCLUDE, toProfile } from './master.view';
 
-type LockedProfile = { id: number; status: MasterStatus; appliedAt: Date | null };
+type LockedProfile = { id: number; status: MasterStatus; appliedAt: Date | null; categories: string[] };
 
 @Injectable()
 export class MasterProfileService {
   constructor(private readonly prisma: PrismaService) {}
 
   async get(userId: number): Promise<MasterProfileView> {
-    const profile = await this.prisma.masterProfile.findUnique({ where: { userId }, include: PROFILE_INCLUDE });
+    const profile = await this.prisma.masterProfile.findUnique({
+      where: { userId },
+      include: PROFILE_INCLUDE,
+    });
     if (!profile) throw new NotFoundException();
     return toProfile(profile);
   }
@@ -22,9 +25,10 @@ export class MasterProfileService {
     if (known !== input.districtIds.length) throw masterError('DISTRICTS_INVALID');
     await this.prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<LockedProfile[]>`
-        SELECT "id", "status", "appliedAt" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
+        SELECT "id", "status", "appliedAt", "categories"::text[] AS "categories" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       if (!locked) throw new NotFoundException();
-      const reapplied = locked.status === 'REJECTED';
+      const widened = input.categories.some((category) => !locked.categories.includes(category));
+      const reapplied = locked.status === 'REJECTED' || (locked.status === 'APPROVED' && widened);
       await tx.masterProfile.update({
         where: { id: locked.id },
         data: {
