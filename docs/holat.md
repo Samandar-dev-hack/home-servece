@@ -112,7 +112,8 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. 2-bosqich — admin: usta arizalarini tasdiqlash, buyurtmani ustaga belgilash, xizmat va narxlarni boshqarish,
+1. 2-bosqich — admin: usta arizalarini tasdiqlash, olinmagan buyurtmani ustaga belgilash (asosan usta o'zi oladi —
+   Samandar qarori, 3-bosqich), xizmat va narxlarni boshqarish,
    parolni tiklash, ish vaqti sozlamasi.
 2. Saytda parolni tiklash yo'li yo'q — 2-bosqichda admin paneliga «parolni tiklash» qo'shiladi.
 

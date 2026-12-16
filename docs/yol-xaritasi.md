@@ -23,7 +23,7 @@ turkumlarga bo'lingan, server mobil ilova uchun ham ishlaydi.
 |---|---|---|---|
 | Mijoz | Saytda o'zi: ism, telefon, parol | Darrov `/mijoz` | Buyurtma beradi, kuzatadi, tasdiqlaydi, baho qo'yadi |
 | Usta | Saytda o'zi: ism, telefon, parol, keyin mutaxassislik, tuman va hujjatlar | `/usta` — admin tasdiqlaguncha «tekshirilmoqda» | Buyurtmani qabul qiladi, bajaradi, hisobot yozadi |
-| Admin | Saytda ocholmaydi — alohida buyruq bilan yaratiladi | `/admin` | Ustalarni tasdiqlaydi, buyurtmani ustaga belgilaydi, narx va hisob-kitobni yuritadi |
+| Admin | Saytda ocholmaydi — alohida buyruq bilan yaratiladi | `/admin` | Ustalarni tasdiqlaydi, hech kim olmagan buyurtmani ustaga belgilaydi, narx va hisob-kitobni yuritadi |
 | Tashkilot (keyin) | Admin ochib beradi | — | Bir nechta manzil, ustalar ro'yxati, oylik hisob-kitob |
 
 **Kirish qoidalari**
@@ -108,7 +108,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
   5. ✅ **Usta kelish vaqti** holat sahifasida: «Usta yo'lda — ~25 daqiqa», yo'lak va sanoq. Daqiqani usta «Yo'ldaman» bosganda kiritadi (3-bosqich); 1-bosqichda maydon va ko'rinish tayyorlanadi.
 
 ### 2-bosqich — admin
-- **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ buyurtmani ustaga belgilash · ⬜ xizmat va narxlarni boshqarish · ✅ parolni tiklash (SMS kod bilan, 2026-12-16)
+- **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ olinmagan buyurtmani ustaga qo'lda belgilash (15 daqiqa ogohlantirishi) · ⬜ xizmat va narxlarni boshqarish · ✅ parolni tiklash (SMS kod bilan, 2026-12-16)
 - **Frontend:** ⬜ umumiy ko'rinish · ⬜ buyurtmalar · ⬜ ustalar · ⬜ mijozlar · ⬜ xizmatlar va narxlar
 - **Dizayn:** ⬜ admin ekranlari (5 ta)
 
@@ -117,7 +117,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
   va shunga qarab qaror qiladi. Qabul qilishdan oldin: tuman va ustadan masofa («~3,2 km», ustaning joylashuvi
   bo'yicha, ruxsat bersa), xaritada taxminiy joy. Qabul qilgandan keyin: to'liq manzil, «Yandex Xaritada ochish» va
   «Yo'l ko'rsatish» (Yandex Xarita/Navigator, ustaning joyidan yo'nalish). Kalit kerak emas — oddiy havola.
-- **Backend:** ⬜ ariza va hujjat yuklash · ⬜ qabul yoki rad, 15 daqiqa qoidasi · ⬜ holat o'zgarishlari · ⬜ ish hisoboti va materiallar · ⬜ smeta
+- **Backend:** ⬜ ariza va hujjat yuklash (bo'lim va tumanlar) · ⬜ **yangi buyurtmalar ro'yxati masofa bilan, usta o'zi oladi** (birinchi olgan oladi) · ⬜ voz kechish (sabab bilan) · ⬜ admin belgilaganini qabul yoki rad · ⬜ holat o'zgarishlari · ⬜ ish hisoboti va materiallar · ⬜ smeta
 - **Frontend:** ⬜ ariza · ⬜ buyurtmalar · ⬜ buyurtma tafsiloti · ⬜ ish hisoboti · ⬜ smeta · ⬜ mijozda smetani tasdiqlash
 - **Dizayn:** ⬜ usta ekranlari (8 ta)
 

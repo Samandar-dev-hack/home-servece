@@ -4,6 +4,8 @@
 
 ## 2026-12-16
 
+- Samandar qarori: **buyurtmani usta o'zi tanlaydi** (yaqinlik bo'yicha), admin faqat 15 daqiqada olinmaganini
+  belgilaydi. `loyiha-rejasi.md` (qarorlar, holatlar, qoidalar) va `yol-xaritasi.md` (2- va 3-bosqich) yangilandi.
 - Samandar aniqlashtirdi: Yandex kaliti kerak emas; maqsad — usta buyurtma manzilini xaritada ko'rib, o'ziga yaqinligini
   bilishi. 3-bosqichga yozildi (masofa, Yandex Xarita va yo'l ko'rsatish havolasi, aniq manzil qabul qilgandan keyin).
   Yandex Geocoder kodi kalitsiz OpenStreetMap bilan ishlayveradi.

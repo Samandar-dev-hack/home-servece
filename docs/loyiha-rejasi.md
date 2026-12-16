@@ -7,7 +7,7 @@
 ## 1. Bu nima va nima uchun
 
 Home Service — uyida elektr bilan muammo chiqqan odam (mijoz) va tekshirilgan elektrik (usta) uchrashadigan sayt.
-Mijoz muammosini yozadi va rasmini yuboradi, admin ustani belgilaydi, usta keladi va ishni bajaradi, mijoz
+Mijoz muammosini yozadi va rasmini yuboradi, yaqin usta buyurtmani o'zi oladi, usta keladi va ishni bajaradi, mijoz
 tasdiqlaydi va baho qo'yadi.
 
 Birinchi versiya Toshkent shahrida, kam sonli usta bilan ishlaydigan haqiqiy xizmat sifatida rejalashtirilgan.
@@ -31,7 +31,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 | Narx | Har xizmatning belgilangan narxi bor, mijoz buyurtmadan oldin ko'radi; katta ishga usta smeta yozadi | Taklif |
 | To'lov | Onlayn to'lov yo'q. Mijoz ustaga to'laydi, admin belgilaydi | Taklif |
 | Platforma daromadi | Har buyurtmadan foiz, ustaning platformaga qarzi sifatida yoziladi | Taklif |
-| Usta belgilash | Admin qo'lda belgilaydi | Taklif |
+| Usta belgilash | **Usta o'zi tanlaydi** (2026-12-16): yangi buyurtmalarni o'z bo'limi va tumanlari bo'yicha, masofasi bilan ko'radi va birinchi qabul qilgan oladi; hech kim olmasa admin qo'lda belgilaydi | Samandar qarori |
 | Qamrov | Toshkent shahri, tumanlar ro'yxati bilan | Samandar qarori |
 | Til | 6 til: o'zbek (asosiy), qozoq, qirg'iz, tojik, rus, ingliz — bayroqli til tugmasi; tun/kun ko'rinishi (2026-12-15) | Samandar qarori |
 | Poydevor: til | Saytdagi hamma matn tarjima faylida turadi; xato javobida o'zgarmas `code` bor | Taklif |
@@ -58,7 +58,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 
 **Admin**
 - Ustalarni tekshiradi, tasdiqlaydi yoki rad etadi.
-- Yangi buyurtmalarni ko'radi va ustaga belgilaydi.
+- Hech kim olmagan buyurtmani ko'radi va kerak bo'lsa ustaga qo'lda belgilaydi.
 - Xizmatlar va narxlar ro'yxatini boshqaradi.
 - To'lovni belgilaydi, ustalarning platformaga qarzini ko'radi.
 - Shikoyat va past baholarni ko'radi.
@@ -75,11 +75,17 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 ## 5. Buyurtma holatlari
 
 ```
-Yangi → Usta belgilandi → Usta qabul qildi → Usta yo'lda → Ish bajarilmoqda → Usta tugatdi → Mijoz tasdiqladi
+Yangi → Usta qabul qildi → Usta yo'lda → Ish bajarilmoqda → Usta tugatdi → Mijoz tasdiqladi
+        ↘ (hech kim olmasa) admin belgiladi → Usta belgilandi → Usta qabul qildi → …
 ```
 
-- Usta rad etsa, buyurtma «Yangi» holatiga qaytadi va admin boshqa ustani belgilaydi.
-- Usta 15 daqiqada javob bermasa, admin ogohlantirish ko'radi.
+- Yangi buyurtmani tasdiqlangan, shu bo'lim (elektr/santexnika) ustasi o'z tumanlarida ko'radi; ro'yxat masofa bo'yicha
+  (yaqini tepada). Ikki usta bir vaqtda bossa ham buyurtmani faqat bittasi oladi, ikkinchisiga «Buyurtmani boshqa usta
+  oldi» chiqadi.
+- Usta olgan buyurtmadan voz kechsa (sabab bilan, usta yo'lga chiqmaguncha), buyurtma «Yangi» ga qaytadi va boshqa
+  ustalarga yana ko'rinadi.
+- Yangi buyurtmani 15 daqiqada hech kim olmasa, admin ogohlantirish ko'radi va ustani qo'lda belgilashi mumkin;
+  belgilangan usta qabul qiladi yoki rad etadi.
 - «Bekor qilindi» holatiga faqat sabab bilan o'tiladi. Usta yo'lga chiqqandan keyin mijoz o'zi bekor qila olmaydi,
   adminga murojaat qiladi.
 - Har holat o'zgarishi tarixga yoziladi: kim, qachon.
@@ -153,7 +159,7 @@ Uch yo'l ko'rib chiqildi:
 |---|---|---|
 | 0 | Papka, repo, baza, ro'yxatdan o'tish va kirish | Uch rol bilan kirish mumkin, har biri o'z sahifasini ko'radi |
 | 1 | Mijoz: buyurtma berish va holat sahifasi | Mijoz rasm bilan buyurtma beradi va uni ro'yxatda ko'radi |
-| 2 | Admin: buyurtmalar, usta belgilash, ustalarni tasdiqlash, xizmat va narxlar | Admin yangi buyurtmani tasdiqlangan ustaga belgilaydi |
+| 2 | Admin: buyurtmalar, olinmagan buyurtmani qo'lda belgilash, ustalarni tasdiqlash, xizmat va narxlar | Admin ustani tasdiqlaydi; 15 daqiqada olinmagan buyurtmani belgilay oladi |
 | 3 | Usta: buyurtmalar, qabul yoki rad, holatlar, ish hisoboti, smeta | Usta buyurtmani boshidan oxirigacha olib boradi |
 | 4 | Yakun: mijoz tasdig'i, baho, kafolat chaqiruvi, foiz hisobi | Bitta buyurtma to'liq yopiladi va ustaning qarzi ko'rinadi |
 | 5 | Sinov va serverga chiqarish | Uch rol bilan to'liq sinov o'tadi |
