@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { dictionaries } from '../i18n';
-import { defaultLanguage, isLanguageCode, type LanguageCode } from '../i18n/languages';
+import { savedLanguage, useDictionary } from '../i18n/LanguageProvider';
+import type { LanguageCode } from '../i18n/languages';
 import { readSetting } from '../storage';
 
 const WIDE_QUERY = '(min-width: 600px) and (hover: hover) and (pointer: fine)';
@@ -33,11 +33,6 @@ function useWide(): boolean {
     return () => query.removeEventListener('change', update);
   }, []);
   return wide;
-}
-
-function savedLanguage(): LanguageCode {
-  const saved = readSetting('hs.lang');
-  return isLanguageCode(saved) ? saved : defaultLanguage;
 }
 
 function useSavedLanguage(): [LanguageCode, () => void] {
@@ -86,7 +81,8 @@ export function PhoneShell() {
   const [language, refreshLanguage] = useSavedLanguage();
   const scale = useScale();
   const [src] = useState(currentUrl);
-  const caption = dictionaries[language].phoneView;
+  const [, t] = useDictionary(language);
+  const caption = t.phoneView;
 
   const syncOuter = (frame: HTMLIFrameElement | null) => {
     try {

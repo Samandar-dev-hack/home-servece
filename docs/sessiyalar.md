@@ -4,6 +4,11 @@
 
 ## 2026-12-17
 
+- Samandar: «barcha skill'lardan foydalan». Uchta tekshiruv skill bilan: `security-review` (jiddiy zaiflik yo'q, 4 ta
+  kichik — tuzatildi `da372ed`), `ponytail-audit` (kech rasmlar, geokoder navbati, indeks — `106c915`),
+  `frontend-standard` (12 band: tun rejimi kontrasti, gradient matni, input chegaralari, fokus halqasi, xatoni maydonga
+  bog'lash, sahifa sarlavhalari va fokus, rol bo'yicha yuklash 543→363 kB, Intl sana, narx zaxirasi, dialog inert,
+  theme-color). Hammasi TDD bilan. Testlar: server 207, sayt 233.
 - Samandar: manzil bosilganda Yandex taksi. Usta buyurtma sahifasida manzil Yandex Go havolasi (borish joyi —
   buyurtma nuqtasi), qo'shimcha «Yandex Go'da taksi» tugmasi. Kalit kerak emas.
 - Samandar: narxlar ko'rinishi yaxshi emas → Anthropic'ning canvas-design skill'i GitHub'dan `~/.claude/skills/` ga

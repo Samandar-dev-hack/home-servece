@@ -2,24 +2,20 @@ import { isDistrictSlug, type District } from '../catalog/hooks';
 import type { Dictionary } from '../i18n';
 import type { Address } from './types';
 
-function two(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-export function formatDate(iso: string): string {
+function format(iso: string, language: string, options: Intl.DateTimeFormatOptions): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  return `${two(date.getDate())}.${two(date.getMonth() + 1)}.${date.getFullYear()}, ${two(date.getHours())}:${two(date.getMinutes())}`;
+  return new Intl.DateTimeFormat(language, { hourCycle: 'h23', ...options }).format(date);
 }
 
-export function formatTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  return `${two(date.getHours())}:${two(date.getMinutes())}`;
+export function formatDate(iso: string, language: string): string {
+  return format(iso, language, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+export function formatTime(iso: string, language: string): string {
+  return format(iso, language, { hour: '2-digit', minute: '2-digit' });
 }
 
 export function formatPhone(phone: string): string {

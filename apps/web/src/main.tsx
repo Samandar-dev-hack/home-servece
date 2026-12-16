@@ -7,6 +7,8 @@ import '@fontsource-variable/space-grotesk';
 import './app.css';
 import { PhoneFrameGate } from './components/PhoneShell';
 import { Splash } from './components/Splash';
+import { loadDictionary } from './i18n';
+import { savedLanguage } from './i18n/LanguageProvider';
 import { appRoutes } from './routes';
 
 const queryClient = new QueryClient();
@@ -21,10 +23,14 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <PhoneFrameGate>
-      <App />
-    </PhoneFrameGate>
-  </StrictMode>,
-);
+function start() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <PhoneFrameGate>
+        <App />
+      </PhoneFrameGate>
+    </StrictMode>,
+  );
+}
+
+loadDictionary(savedLanguage()).then(start, start);

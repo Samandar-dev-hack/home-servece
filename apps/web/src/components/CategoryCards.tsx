@@ -7,8 +7,8 @@ import { Chevron } from './icons';
 
 const cardStyles: Record<CategorySlug, { card: string; subtitle: string; icon: string; chevron: string }> = {
   elektr: {
-    card: 'bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]',
-    subtitle: 'text-on-brand/90',
+    card: 'bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]',
+    subtitle: 'text-on-brand',
     icon: 'bg-accent text-on-accent',
     chevron: 'text-on-brand',
   },
@@ -33,7 +33,9 @@ export function CategoryCards({ urgent = false, offset = 0 }: { urgent?: boolean
             style={{ '--i': index + offset } as CSSProperties}
             className={`press rise box-border flex min-h-[72px] w-full items-center gap-3.5 rounded-[22px] p-3.5 no-underline ${styles.card}`}
           >
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] ${styles.icon}`}>
+            <span
+              className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] ${styles.icon}`}
+            >
               <CategoryIcon slug={category.slug} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

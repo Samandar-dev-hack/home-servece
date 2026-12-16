@@ -11,9 +11,12 @@
   --color-ground: #f2f6ff;
   --color-surface: #ffffff;
   --color-line: #d6e0f5;
+  --color-line-strong: #7486ad;
   --color-muted: #52628a;
   --color-ok: #17754a;
+  --color-on-ok: #ffffff;
   --color-error: #b91c1c;
+  --color-on-error: #ffffff;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
   --font-sans: 'Inter Variable', sans-serif;
 }
@@ -30,9 +33,12 @@
   --color-ground: #0b1220;
   --color-surface: #151e33;
   --color-line: #26324d;
+  --color-line-strong: #5f7096;
   --color-muted: #9aa8c7;
   --color-ok: #4ade80;
+  --color-on-ok: #0b1b3f;
   --color-error: #f87171;
+  --color-on-error: #0b1b3f;
 }
 
 :root[data-accent='zumrad'] {
@@ -103,6 +109,17 @@
 
 .swatch[aria-checked='true'] {
   transform: scale(1.12);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
 }
 
 html,

@@ -6,16 +6,19 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { CustomerScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
-import { useT } from '../i18n/LanguageProvider';
+import { useLocale, useT } from '../i18n/LanguageProvider';
 import { formatDate } from '../orders/format';
 import { useOrders } from '../orders/hooks';
 
 export default function OrdersPage() {
   const t = useT();
+  const locale = useLocale();
   const orders = useOrders();
   return (
-    <CustomerScreen>
-      <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">{t.orders.title}</h1>
+    <CustomerScreen title={t.orders.title}>
+      <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
+        {t.orders.title}
+      </h1>
       {orders.isPending ? (
         <Loading />
       ) : orders.isError ? (
@@ -66,13 +69,15 @@ export default function OrdersPage() {
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 text-base leading-snug font-semibold">
-                      {isServiceKey(order.serviceKey) ? t.categories.services[order.serviceKey] : order.serviceKey}
+                      {isServiceKey(order.serviceKey)
+                        ? t.categories.services[order.serviceKey]
+                        : order.serviceKey}
                     </span>
                     <StatusChip status={order.status} />
                   </span>
                   <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
                     <span className="flex items-center gap-2">
-                      {formatDate(order.createdAt)}
+                      {formatDate(order.createdAt, locale)}
                       {order.urgent && (
                         <span className="rounded-full bg-error/10 px-2 py-0.5 text-xs font-semibold text-error">
                           {t.orders.urgent}

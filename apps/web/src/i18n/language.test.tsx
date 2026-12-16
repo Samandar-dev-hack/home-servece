@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from '../auth/types';
 import { appRoutes } from '../routes';
-import { dictionaries } from './index';
+import { dictionaries } from '../testing';
 import { languages } from './languages';
 
 const fetchMock = vi.fn();
@@ -60,10 +60,7 @@ describe('language switcher', () => {
     mockAnonymous();
     renderAt('/kirish');
     expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: "Til: O'zbekcha" })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: "Til: O'zbekcha" })).toHaveAttribute('aria-expanded', 'false');
     expect(document.documentElement.lang).toBe('uz');
   });
 
@@ -93,7 +90,8 @@ describe('language switcher', () => {
     const first = renderAt('/kirish');
     const trigger = await openSwitcher();
     await user.click(screen.getByRole('button', { name: 'Русский' }));
-    expect(screen.getByRole('heading', { name: 'Вход' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Вход' })).toBeInTheDocument();
+    expect(document.title).toBe('Вход · Home Service');
     expect(screen.getByRole('button', { name: 'Войти' })).toBeInTheDocument();
     expect(screen.getByLabelText('Номер телефона')).toHaveAttribute('type', 'tel');
     expect(screen.queryByText('Kirish')).not.toBeInTheDocument();
@@ -116,10 +114,8 @@ describe('language switcher', () => {
     await openSwitcher();
     await user.click(within(screen.getByRole('list')).getByRole('button', { name }));
     const dictionary = dictionaries[code];
-    expect(screen.getByRole('heading', { name: dictionary.login.title })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: `${dictionary.language.label}: ${name}` }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: dictionary.login.title })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `${dictionary.language.label}: ${name}` })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe(code);
   });
 
@@ -184,12 +180,10 @@ describe('language switcher', () => {
     renderAt('/kirish');
     await openSwitcher();
     await user.click(screen.getByRole('button', { name: 'Русский' }));
-    await user.type(screen.getByLabelText('Номер телефона'), '90 123 45 67');
+    await user.type(await screen.findByLabelText('Номер телефона'), '90 123 45 67');
     await user.type(screen.getByLabelText('Пароль'), 'xato-parol');
     await user.click(screen.getByRole('button', { name: 'Войти' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      dictionaries.ru.errors.BAD_CREDENTIALS,
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(dictionaries.ru.errors.BAD_CREDENTIALS);
   });
 
   it('sits next to the logout button on inner pages', async () => {
@@ -205,7 +199,7 @@ describe('language switcher', () => {
     expect(within(header).getByRole('button', { name: "Tungi ko'rinish" })).toBeInTheDocument();
     await user.click(within(header).getByRole('button', { name: "Til: O'zbekcha" }));
     await user.click(screen.getByRole('button', { name: 'English' }));
-    expect(screen.getByText('Hello, Ali Valiyev')).toBeInTheDocument();
+    expect(await screen.findByText('Hello, Ali Valiyev')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Electrician/ })).toBeInTheDocument();
   });

@@ -6,16 +6,17 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { MasterScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
-import { useT } from '../i18n/LanguageProvider';
+import { useLocale, useT } from '../i18n/LanguageProvider';
 import { useMasterOrders } from '../master/hooks';
 import { districtName, formatDate } from '../orders/format';
 
 export default function MasterOrdersPage() {
   const t = useT();
+  const locale = useLocale();
   const orders = useMasterOrders();
   const districts = useDistricts();
   return (
-    <MasterScreen>
+    <MasterScreen title={t.master.orders.title}>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.master.orders.title}
       </h1>
@@ -62,7 +63,7 @@ export default function MasterOrdersPage() {
                   <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
                     <span className="flex flex-wrap items-center gap-2">
                       {districtName(order.districtId, districts.data, t)}
-                      <span>{formatDate(order.createdAt)}</span>
+                      <span>{formatDate(order.createdAt, locale)}</span>
                       {order.urgent && (
                         <span className="rounded-full bg-error/10 px-2 py-0.5 text-xs font-semibold text-error">
                           {t.orders.urgent}

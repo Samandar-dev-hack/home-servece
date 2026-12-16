@@ -219,7 +219,7 @@ export function AddressFields({
           onChange={set('districtId')}
           aria-invalid={problem === 'DISTRICT_INVALID' || undefined}
           aria-describedby={problem === 'DISTRICT_INVALID' ? errorId : undefined}
-          className="box-border h-14 w-full rounded-[14px] border border-line bg-surface/75 px-3.5 text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+          className="box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-3.5 text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
         >
           <option value="">{t.order.districtPlaceholder}</option>
           {districts?.map((district) => (

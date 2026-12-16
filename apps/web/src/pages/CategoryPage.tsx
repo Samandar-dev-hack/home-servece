@@ -51,7 +51,7 @@ function PriceTag({ service, urgent }: { service: CatalogService; urgent: boolea
           className="flex w-[108px] shrink-0 flex-col items-center justify-center rounded-[14px] bg-brand py-1.5 text-on-brand shadow-[0_10px_20px_-12px_var(--color-brand)]"
         >
           <span className="font-display text-[19px] leading-tight font-bold tabular-nums">{shown}</span>
-          <span className="text-[11px] leading-tight opacity-85">{t.categories.price.unit}</span>
+          <span className="text-[11px] leading-tight">{t.categories.price.unit}</span>
         </span>
       )}
     </>
@@ -92,7 +92,7 @@ export default function CategoryPage() {
   );
   const titleId = `category-${category.slug}`;
   return (
-    <CustomerScreen>
+    <CustomerScreen title={t.categories.titles[category.titleKey]}>
       <BackLink to={urgent ? '/mijoz/shoshilinch' : '/mijoz'}>{t.categories.back}</BackLink>
       <h1 id={titleId} className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.categories.titles[category.titleKey]}

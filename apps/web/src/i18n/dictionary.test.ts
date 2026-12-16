@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dictionaries, type Dictionary } from './index';
+import { dictionaries } from '../testing';
+import type { Dictionary } from './index';
 import { languages } from './languages';
 import { uz } from './uz';
 
@@ -48,18 +49,15 @@ describe('Dictionary', () => {
     expect(dictionaries[code].customer.greeting('Ali Valiyev')).toContain('Ali Valiyev');
   });
 
-  it.each(languages.map((language) => language.code))(
-    '%s never mentions SMS, email or a code',
-    (code) => {
-      const dictionary = dictionaries[code];
-      expect(Object.keys(dictionary)).not.toContain('code');
-      expect(Object.keys(dictionary)).not.toContain('reset');
-      for (const [path, value] of leaves(dictionary)) {
-        expect(path).not.toMatch(/email|forgot|phoneHint|^errors\.CODE_/i);
-        expect(value, path).not.toMatch(/sms|e-?mail|@|почт|пошт/i);
-      }
-    },
-  );
+  it.each(languages.map((language) => language.code))('%s never mentions SMS, email or a code', (code) => {
+    const dictionary = dictionaries[code];
+    expect(Object.keys(dictionary)).not.toContain('code');
+    expect(Object.keys(dictionary)).not.toContain('reset');
+    for (const [path, value] of leaves(dictionary)) {
+      expect(path).not.toMatch(/email|forgot|phoneHint|^errors\.CODE_/i);
+      expect(value, path).not.toMatch(/sms|e-?mail|@|почт|пошт/i);
+    }
+  });
 
   it('uses the Uzbek texts from the phone sign-in plan', () => {
     expect(uz.login.title).toBe('Kirish');

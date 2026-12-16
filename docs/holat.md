@@ -47,13 +47,15 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | Joy | Nima |
 |---|---|
 | `src/main.tsx`, `src/routes.tsx`, `src/AppProviders.tsx` | Kirish nuqtasi, yo'llar, til va tema provayderlari |
+| `src/areas/{customer,master,admin}.ts` | Rol bo'yicha sahifalar alohida yuklanadi (lazy); kirish, ro'yxat, salom asosiy faylda |
+| `src/components/PageTitle.tsx`, `RouteFocus.tsx` | Har sahifaning tarjima qilingan `<title>` i; sahifa almashganda fokus `h1` ga |
 | `src/components/PhoneShell.tsx` | Kompyuterda telefon ramkasi (sichqonchali ekran ≥ 600 px) |
 | `src/components/Splash.tsx`, `Backdrop.tsx`, `Confetti.tsx`, `src/motion.ts`, `src/app.css` | Ochilish ekrani, ko'k-sariq tuman va 3D sharlar, konfetti, `glass`/`rise`/`press` uslublari, narx sanash; «harakatni kamaytirish»da o'chadi |
 | `src/pages/Welcome.tsx`, `src/auth/welcome.ts` | `/salom` — kirish va ro'yxatdan o'tishdan keyin kutib olish |
 | `src/components/AuthLayout.tsx`, `Mascot.tsx`, `CheckOrbit.tsx`, `Field.tsx`, `Button.tsx` | Kirish kartasi: ko'zli yuzcha (matnga qaraydi, parolda ko'zini yumadi, xatoda xafa), parol tekshiruvi (aylanuvchi katakchalar → yashil ✓), suzuvchi maydon nomlari, parolni ko'rsatish, xatoda karta silkinadi |
 | `src/auth/` | `useMe`, `useLogin`, `useRegister`, `useLogout`, `RequireRole`, rol bo'yicha bosh sahifa |
 | `src/api/client.ts`, `src/api/errors.ts` | `api()` va xato kodini tanlangan tildagi matnga aylantirish |
-| `src/i18n/` | 6 til lug'ati (`uz` asosiy, `kk`, `ky`, `tg`, `ru`, `en`), til tugmasi |
+| `src/i18n/` | 6 til lug'ati (`uz` asosiy faylda, qolganlari tanlanganda `import()` bilan yuklanadi), til tugmasi |
 | `src/theme/` | Tun/kun ko'rinishi va 6 ta ilova rangi (`data-accent`: ko'k, zumrad, binafsha, olovrang, pushti, firuza; `hs.accent`) |
 | `src/components/AccentPicker.tsx` | Rang tanlagich — bosh sahifa, bo'lim sahifasi va profillarning pastida |
 | `src/catalog/` | `categories.ts` (bo'limlar tuzilmasi), `hooks.ts` (`useCatalog`, `useDistricts`), `pricing.ts` (ko'rik 50 000, shoshilinch +30%) |
@@ -136,6 +138,11 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 3. Ish vaqti — `yol-xaritasi.md` 8-bo'lim. (Hal bo'ldi: shoshilinch ustamasi +30%, kafolat 30 kun.)
 
 ## Ishga tushirishdan oldin (5-bosqich)
+
+- **Admin buyurtmani bekor qila olishi kerak** (audit): usta «Yo'ldaman» bosib kelmasa, buyurtmani hech kim bekor
+  qila olmaydi va u ustaning 3 ta faol buyurtma chegarasini band qiladi — 2-bosqichdagi admin buyurtmalar ekranida.
+- Qolgan audit takliflari (kichik): usta so'rovlarida profil ikki marta o'qiladi; buyurtma ro'yxatlarida `take` chegarasi
+  yo'q; `OrderPage` ni ikki qadam komponentiga bo'lish; fayl turi/hajm qoidalari ikki joyda takrorlanadi.
 
 - **Migratsiyalar** `20261216120000_email_login` (hamma foydalanuvchilarni o'chiradi) va `20261216150000_phone_login`
   (takroriy telefonli hisoblardan eng eskisidan boshqasini o'chiradi) — server bazasi birinchi marta noldan yaratiladi,

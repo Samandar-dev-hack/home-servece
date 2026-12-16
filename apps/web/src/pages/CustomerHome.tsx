@@ -28,7 +28,7 @@ export default function CustomerHome() {
   const lit = useTakingTurns(steps.length, 1400);
   const trust = [t.home.trust.price, t.home.trust.material, t.home.trust.checked];
   return (
-    <CustomerScreen>
+    <CustomerScreen title={t.nav.home}>
       <div className="flex flex-col gap-1">
         <p className="m-0 text-sm leading-snug text-muted">{t.customer.greeting(me.data?.fullName ?? '')}</p>
         <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
@@ -57,7 +57,7 @@ export default function CustomerHome() {
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="font-display text-lg leading-snug font-semibold">{t.home.urgent}</span>
-          <span className="text-sm leading-snug text-white/90">{t.home.urgentHint}</span>
+          <span className="text-sm leading-snug text-white">{t.home.urgentHint}</span>
         </span>
         <Chevron />
       </Link>

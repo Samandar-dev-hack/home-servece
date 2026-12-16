@@ -47,7 +47,7 @@ export function Field({ label, hint, describedBy, revealable = false, type, plac
           type={revealable && shown ? 'text' : type}
           placeholder={placeholder ?? ' '}
           aria-describedby={description || undefined}
-          className={`peer box-border h-14 w-full rounded-[14px] border border-line bg-surface/75 px-4 pt-5 pb-1 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-transparent focus:border-brand-ink focus:ring-2 focus:ring-brand/30 focus:placeholder:text-muted ${revealable ? 'pr-12' : ''}`}
+          className={`peer box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-4 pt-5 pb-1 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-transparent focus:border-brand-ink focus:ring-2 focus:ring-brand/30 focus:placeholder:text-muted ${revealable ? 'pr-12' : ''}`}
           {...input}
         />
         <label

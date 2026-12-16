@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
+import manifest from '../../public/manifest.webmanifest?raw';
 import { appRoutes } from '../routes';
 
 const fetchMock = vi.fn();
@@ -59,6 +60,21 @@ describe('day/night toggle', () => {
     expect(toggle).toHaveAccessibleName("Tungi ko'rinish");
   });
 
+  it('paints the phone status bar dark at night and back in the app colour by day', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+    prefersDark(false);
+    renderLogin();
+    const toggle = await screen.findByRole('button', { name: "Tungi ko'rinish" });
+    expect(meta.content.toLowerCase()).toBe('#1a56ff');
+    await user.click(toggle);
+    expect(meta.content.toLowerCase()).toBe('#0b1220');
+    await user.click(toggle);
+    expect(meta.content.toLowerCase()).toBe('#1a56ff');
+    meta.remove();
+  });
+
   it('follows the phone setting when nothing is saved', async () => {
     prefersDark(true);
     renderLogin();
@@ -86,6 +102,17 @@ describe('day/night toggle', () => {
     localStorage.setItem('hs.theme', 'dark');
     renderLogin();
     expect(await screen.findByRole('button', { name: 'Намуди рӯзона' })).toBeInTheDocument();
+  });
+});
+
+describe('installable page', () => {
+  it('lets the page use the whole screen around the notch', () => {
+    const viewport = /<meta name="viewport" content="([^"]*)"/.exec(indexHtml)?.[1];
+    expect(viewport).toContain('viewport-fit=cover');
+  });
+
+  it('gives the app a stable id', () => {
+    expect(JSON.parse(manifest).id).toBe('/');
   });
 });
 

@@ -7,6 +7,17 @@ export const accents = ['kok', 'zumrad', 'binafsha', 'olovrang', 'pushti', 'firu
 
 export type Accent = (typeof accents)[number];
 
+const brandColors: Record<Accent, string> = {
+  kok: '#1a56ff',
+  zumrad: '#0c7c5f',
+  binafsha: '#6d4aff',
+  olovrang: '#c2410c',
+  pushti: '#c2255c',
+  firuza: '#0e7490',
+};
+
+const NIGHT_BAR = '#0b1220';
+
 const STORAGE_KEY = 'hs.theme';
 const ACCENT_KEY = 'hs.accent';
 
@@ -49,6 +60,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.accent = accent;
   }, [accent]);
+
+  useEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? NIGHT_BAR : brandColors[accent]);
+  }, [theme, accent]);
 
   const value = useMemo<ThemeState>(
     () => ({

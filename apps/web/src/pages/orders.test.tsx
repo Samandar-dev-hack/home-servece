@@ -41,11 +41,12 @@ describe('my orders', () => {
     });
     renderAt('/mijoz/buyurtmalar');
     expect(await screen.findByRole('heading', { name: 'Buyurtmalarim', level: 1 })).toBeInTheDocument();
+    expect(document.title).toBe('Buyurtmalarim · Home Service');
     const first = await screen.findByRole('link', { name: /Rozetka yoki kalit almashtirish/ });
     expect(first).toHaveAttribute('href', '/mijoz/buyurtmalar/9');
     expect(first).toHaveTextContent("Usta yo'lda");
     expect(first).toHaveTextContent('Shoshilinch');
-    expect(first).toHaveTextContent('16.12.2026');
+    expect(first).toHaveTextContent('16-dek, 2026');
     expect(first.textContent?.replace(/ /g, ' ')).toContain("78 000 so'm");
     const second = screen.getByRole('link', { name: /Quvur oqishi/ });
     expect(second).toHaveAttribute('href', '/mijoz/buyurtmalar/7');

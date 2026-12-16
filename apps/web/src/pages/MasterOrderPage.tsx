@@ -14,7 +14,7 @@ import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
 import { WorkReport } from '../components/WorkReport';
-import { useT } from '../i18n/LanguageProvider';
+import { useLocale, useT } from '../i18n/LanguageProvider';
 import {
   digitsOnly,
   ETA_CHOICES,
@@ -115,7 +115,7 @@ function FinishStep({ run, busy }: { run: (step: MasterAction) => void; busy: bo
           }}
           aria-describedby={`${ids}-materials-hint`}
           aria-invalid={invalid || undefined}
-          className="box-border h-14 w-full rounded-[14px] border border-line bg-surface/75 px-4 text-lg font-semibold text-ink tabular-nums outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+          className="box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-4 text-lg font-semibold text-ink tabular-nums outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
         />
         <p id={`${ids}-materials-hint`} className="m-0 text-sm text-muted">
           {t.master.order.materialsHint}
@@ -134,7 +134,7 @@ function FinishStep({ run, busy }: { run: (step: MasterAction) => void; busy: bo
           onChange={(event) => setNote(event.target.value)}
           rows={3}
           maxLength={MAX_NOTE}
-          className="box-border w-full resize-none rounded-[14px] border border-line bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+          className="box-border w-full resize-none rounded-[14px] border border-line-strong bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
         />
       </div>
       <FormError message={invalid ? t.errors.MATERIALS_INVALID : undefined} />
@@ -215,8 +215,10 @@ function ActionPanel({
 
 export default function MasterOrderPage() {
   const t = useT();
+  const locale = useLocale();
   const { id } = useParams();
   const orderId = Number(id);
+  const title = t.orders.number(String(id ?? ''));
   const navigate = useNavigate();
   const arrival = useLocation().state as { taken?: boolean } | null;
   const order = useMasterOrder(orderId);
@@ -236,7 +238,7 @@ export default function MasterOrderPage() {
 
   if (notFound) {
     return (
-      <MasterScreen>
+      <MasterScreen title={title}>
         {back}
         <p className="m-0 font-display text-xl font-semibold">{t.orders.notFound}</p>
       </MasterScreen>
@@ -244,7 +246,7 @@ export default function MasterOrderPage() {
   }
   if (order.isPending) {
     return (
-      <MasterScreen>
+      <MasterScreen title={title}>
         {back}
         <Loading />
       </MasterScreen>
@@ -252,7 +254,7 @@ export default function MasterOrderPage() {
   }
   if (order.isError && !order.data) {
     return (
-      <MasterScreen>
+      <MasterScreen title={title}>
         {back}
         <LoadError error={order.error} onRetry={() => order.refetch()} />
       </MasterScreen>
@@ -286,7 +288,7 @@ export default function MasterOrderPage() {
   };
 
   return (
-    <MasterScreen>
+    <MasterScreen title={title}>
       {back}
       <div className="flex flex-col gap-1">
         <h1
@@ -296,7 +298,7 @@ export default function MasterOrderPage() {
         >
           {t.orders.number(String(data.id))}
         </h1>
-        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt)}</p>
+        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, locale)}</p>
       </div>
 
       <div role="status" className="flex flex-col gap-2 empty:hidden">
@@ -304,7 +306,7 @@ export default function MasterOrderPage() {
         {announce && <p className="pop m-0 text-base font-semibold text-ok">{announce}</p>}
       </div>
 
-      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
+      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
         <div className="flex items-center gap-3">
           <span
             className={`flex size-11 shrink-0 items-center justify-center rounded-[13px] ${
@@ -314,7 +316,7 @@ export default function MasterOrderPage() {
             <CategoryIcon slug={data.category} size={22} />
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="m-0 text-sm text-on-brand/85">{t.categories.titles[data.category]}</p>
+            <p className="m-0 text-sm text-on-brand">{t.categories.titles[data.category]}</p>
             <p className="m-0 font-display text-xl leading-snug font-semibold">
               {isServiceKey(data.serviceKey) ? t.categories.services[data.serviceKey] : data.serviceKey}
             </p>

@@ -83,7 +83,9 @@ function Steps({ step }: { step: 2 | 3 }) {
 }
 
 function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`glass box-border flex flex-col gap-3 rounded-[22px] p-4 ${className}`}>{children}</div>;
+  return (
+    <div className={`glass box-border flex flex-col gap-3 rounded-[22px] p-4 ${className}`}>{children}</div>
+  );
 }
 
 export default function OrderPage() {
@@ -160,7 +162,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const onSite = service.priceKind === 'ON_SITE';
   const price = quote(service, urgent);
   const saved = addresses.data ?? [];
-  const selected = choice ?? (saved[0]?.id ?? 'new');
+  const selected = choice ?? saved[0]?.id ?? 'new';
   const canSave = saved.length < ADDRESS_LIMIT;
   const slots = urgent ? (['ASAP'] as const) : timeSlots;
   const serviceName = isServiceKey(service.key) ? t.categories.services[service.key] : service.key;
@@ -243,7 +245,10 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
       { input, photos: photos.map((photo) => photo.file) },
       {
         onSuccess: ({ order, photosFailed }) =>
-          navigate(`/mijoz/buyurtmalar/${order.id}`, { replace: true, state: { created: true, photosFailed } }),
+          navigate(`/mijoz/buyurtmalar/${order.id}`, {
+            replace: true,
+            state: { created: true, photosFailed },
+          }),
       },
     );
   };
@@ -256,7 +261,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const backTo = `/mijoz/xizmat/${service.category}${initialUrgent ? '?shoshilinch=1' : ''}`;
 
   return (
-    <CustomerScreen tabs={false}>
+    <CustomerScreen title={serviceName} tabs={false}>
       <BackLink to={backTo}>{t.categories.titles[service.category]}</BackLink>
       <div className="flex items-center gap-3">
         <span
@@ -301,7 +306,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
               required={onSite}
               aria-invalid={descriptionMissing || undefined}
               aria-describedby={`${descriptionHintId}${descriptionMissing ? ` ${descriptionErrorId}` : ''}`}
-              className="box-border min-h-28 w-full resize-y rounded-[14px] border border-line bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+              className="box-border min-h-28 w-full resize-y rounded-[14px] border border-line-strong bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
             />
             <p id={descriptionHintId} className="m-0 flex justify-between gap-3 text-sm text-muted">
               <span>{onSite ? t.order.descriptionRequired : t.order.descriptionOptional}</span>
@@ -318,9 +323,9 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
 
           <div role="status">
             {onSite && descriptionReady && (
-              <div className="pop flex flex-col gap-1 rounded-[18px] border border-[#f2d45c] bg-[#fff6cc] p-3.5 text-[#5c4500]">
+              <div className="pop flex flex-col gap-1 rounded-[18px] border border-accent/70 bg-accent/15 p-3.5 text-ink">
                 <p className="m-0 text-base font-semibold">{t.order.feeTitle(formatAmount(price.total))}</p>
-                <p className="m-0 text-sm text-[#7a5c00]">{t.order.feeNote}</p>
+                <p className="m-0 text-sm text-ink">{t.order.feeNote}</p>
               </div>
             )}
           </div>
@@ -353,7 +358,10 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
             {photos.length > 0 && (
               <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
                 {photos.map((photo, index) => (
-                  <li key={photo.id} className="pop relative aspect-square overflow-hidden rounded-[14px] bg-brand-tint">
+                  <li
+                    key={photo.id}
+                    className="pop relative aspect-square overflow-hidden rounded-[14px] bg-brand-tint"
+                  >
                     {photo.url ? (
                       <img
                         src={photo.url}
@@ -371,7 +379,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
                       aria-label={t.order.removePhoto(String(index + 1))}
                       className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full border-0 bg-transparent p-0"
                     >
-                      <span className="flex size-7 items-center justify-center rounded-full bg-ink/70 text-white">
+                      <span className="flex size-7 items-center justify-center rounded-full bg-[#0b1b3f]/70 text-white">
                         <CloseIcon size={14} />
                       </span>
                     </button>
@@ -408,7 +416,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
             <span
               aria-hidden="true"
               className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-300 ${
-                urgent ? 'bg-[#dc2626]' : 'bg-line'
+                urgent ? 'bg-[#dc2626]' : 'bg-line-strong'
               }`}
             >
               <span
@@ -439,25 +447,25 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
             {addresses.isError && <LoadError error={addresses.error} onRetry={() => addresses.refetch()} />}
             {saved.length > 0 &&
               addressOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className={`box-border flex min-h-14 cursor-pointer items-center gap-3 rounded-[16px] border px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
-                      selected === option.value ? 'border-brand-ink bg-brand-tint' : 'glass'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name={`${ids}-address`}
-                      checked={selected === option.value}
-                      onChange={() => {
-                        setChoice(option.value);
-                        setProblem(null);
-                      }}
-                      className="size-5 shrink-0 accent-brand"
-                    />
-                    <span className="min-w-0 text-base">{option.text}</span>
-                  </label>
-                ))}
+                <label
+                  key={option.value}
+                  className={`box-border flex min-h-14 cursor-pointer items-center gap-3 rounded-[16px] border px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
+                    selected === option.value ? 'border-brand-ink bg-brand-tint' : 'glass'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`${ids}-address`}
+                    checked={selected === option.value}
+                    onChange={() => {
+                      setChoice(option.value);
+                      setProblem(null);
+                    }}
+                    className="size-5 shrink-0 accent-brand"
+                  />
+                  <span className="min-w-0 text-base">{option.text}</span>
+                </label>
+              ))}
           </fieldset>
 
           {selected === 'new' && !addresses.isPending && (
@@ -490,23 +498,26 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
           <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
             <legend className="mb-2 p-0 text-base font-semibold">{t.order.time}</legend>
             <div className="flex flex-wrap gap-2">
-              {slots.map((slot) => (
-                <label
-                  key={slot}
-                  className={`box-border flex h-11 cursor-pointer items-center rounded-full px-4 text-base font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2 ${
-                    timeSlot === slot || urgent ? 'bg-brand text-on-brand' : 'glass text-ink'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={`${ids}-time`}
-                    checked={urgent ? slot === 'ASAP' : timeSlot === slot}
-                    onChange={() => setTimeSlot(slot)}
-                    className="sr-only"
-                  />
-                  {t.order.slots[slot]}
-                </label>
-              ))}
+              {slots.map((slot) => {
+                const chosen = urgent ? slot === 'ASAP' : timeSlot === slot;
+                return (
+                  <label
+                    key={slot}
+                    className={`box-border flex h-11 cursor-pointer items-center rounded-full px-4 text-base font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2 ${
+                      chosen ? 'bg-brand text-on-brand' : 'glass text-ink'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`${ids}-time`}
+                      checked={chosen}
+                      onChange={() => setTimeSlot(slot)}
+                      className="sr-only"
+                    />
+                    {t.order.slots[slot]}
+                  </label>
+                );
+              })}
             </div>
             {urgent && <p className="m-0 text-sm text-muted">{t.order.urgentAsap}</p>}
           </fieldset>
@@ -519,12 +530,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
             <Button variant="outline" onClick={() => setStep(2)} disabled={create.isPending}>
               {t.order.back}
             </Button>
-            <Button
-              variant="primary"
-              onClick={submit}
-              busy={create.isPending}
-              disabled={create.isPending}
-            >
+            <Button variant="primary" onClick={submit} busy={create.isPending} disabled={create.isPending}>
               {create.isPending ? t.order.sending : t.order.submit}
             </Button>
           </div>

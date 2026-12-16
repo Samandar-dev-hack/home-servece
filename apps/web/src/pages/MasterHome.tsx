@@ -4,6 +4,7 @@ import { useDistricts } from '../catalog/hooks';
 import { MasterScreen } from '../components/CustomerScreen';
 import { WarningIcon } from '../components/icons';
 import { MasterSummary } from '../components/MasterSummary';
+import { PageTitle } from '../components/PageTitle';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import { useMasterProfile } from '../master/hooks';
@@ -17,8 +18,13 @@ const outlineLink =
 const primaryLink =
   'press sheen relative box-border flex h-12 w-full items-center justify-center overflow-hidden rounded-[14px] bg-accent px-5 text-base font-semibold text-on-accent no-underline shadow-[0_10px_24px_-12px_rgb(199_154_0/0.8)]';
 
-function Title({ children }: { children: ReactNode }) {
-  return <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">{children}</h1>;
+function Title({ children }: { children: string }) {
+  return (
+    <>
+      <PageTitle>{children}</PageTitle>
+      <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">{children}</h1>
+    </>
+  );
 }
 
 function PendingView({ profile }: { profile: MasterProfile }) {
@@ -27,7 +33,7 @@ function PendingView({ profile }: { profile: MasterProfile }) {
   return (
     <MasterScreen>
       <Title>{t.master.pendingTitle}</Title>
-      <section className="rise box-border flex items-start gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
+      <section className="rise box-border flex items-start gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
         <span
           aria-hidden="true"
           className="mt-1.5 size-3 shrink-0 rounded-full bg-accent motion-safe:animate-pulse"

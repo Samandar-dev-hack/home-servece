@@ -2,22 +2,26 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
+import { PageTitle } from './PageTitle';
 import { MasterTabBar, TabBar } from './TabBar';
 
 export function Screen({
   children,
+  title,
   bar,
   headerLogout = true,
 }: {
   children: ReactNode;
+  title?: string;
   bar?: ReactNode;
   headerLogout?: boolean;
 }) {
   return (
     <>
+      {title && <PageTitle>{title}</PageTitle>}
       <Backdrop />
       <main
-        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-5 font-sans text-ink ${
+        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${
           bar ? 'pb-32' : 'pb-8'
         }`}
       >
@@ -31,15 +35,17 @@ export function Screen({
 
 export function CustomerScreen({
   children,
+  title,
   tabs = true,
   headerLogout = true,
 }: {
   children: ReactNode;
+  title?: string;
   tabs?: boolean;
   headerLogout?: boolean;
 }) {
   return (
-    <Screen bar={tabs ? <TabBar /> : undefined} headerLogout={headerLogout}>
+    <Screen title={title} bar={tabs ? <TabBar /> : undefined} headerLogout={headerLogout}>
       {children}
     </Screen>
   );
@@ -47,13 +53,15 @@ export function CustomerScreen({
 
 export function MasterScreen({
   children,
+  title,
   headerLogout = true,
 }: {
   children: ReactNode;
+  title?: string;
   headerLogout?: boolean;
 }) {
   return (
-    <Screen bar={<MasterTabBar />} headerLogout={headerLogout}>
+    <Screen title={title} bar={<MasterTabBar />} headerLogout={headerLogout}>
       {children}
     </Screen>
   );

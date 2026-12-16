@@ -55,14 +55,14 @@ export default function ProfilePage() {
   };
 
   return (
-    <CustomerScreen headerLogout={false}>
+    <CustomerScreen title={t.profile.title} headerLogout={false}>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.profile.title}
       </h1>
 
       {user && (
         <section className="glass rise box-border flex items-center gap-3.5 rounded-[22px] p-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_70%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-xl font-bold text-white">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_85%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-xl font-bold text-white">
             {initialsOf(user.fullName)}
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">

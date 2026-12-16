@@ -14,7 +14,7 @@ export function urgentSurcharge(base: number): number {
 }
 
 export function quote(service: { priceKind: PriceKind; amount: number | null }, urgent: boolean): Quote {
-  const base = service.priceKind === 'ON_SITE' ? INSPECTION_FEE : (service.amount ?? 0);
+  const base = service.priceKind === 'ON_SITE' ? INSPECTION_FEE : (service.amount ?? INSPECTION_FEE);
   const surcharge = urgent ? urgentSurcharge(base) : 0;
   return { kind: service.priceKind, base, surcharge, total: base + surcharge };
 }

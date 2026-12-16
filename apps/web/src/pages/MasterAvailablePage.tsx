@@ -79,7 +79,7 @@ export default function MasterAvailablePage() {
   }, [notApproved, queryClient]);
 
   return (
-    <MasterScreen>
+    <MasterScreen title={t.master.available.title}>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.master.available.title}
       </h1>

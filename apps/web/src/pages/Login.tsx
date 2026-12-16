@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { errorText } from '../api/errors';
 import { useLogin } from '../auth/hooks';
@@ -6,12 +6,16 @@ import { clearWelcome, markWelcome } from '../auth/welcome';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
-import { FormError } from '../components/FormError';
+import { fieldError, FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
 import { pause } from '../motion';
 
+const phoneErrors = ['PHONE_INVALID', 'BAD_CREDENTIALS'];
+const passwordErrors = ['PASSWORD_SHORT', 'PASSWORD_LONG', 'BAD_CREDENTIALS'];
+
 export default function Login() {
   const t = useT();
+  const errorId = useId();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
@@ -58,6 +62,7 @@ export default function Login() {
           placeholder={t.common.phonePlaceholder}
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
+          {...fieldError(login.error, phoneErrors, errorId)}
         />
         <Field
           label={t.common.password}
@@ -67,8 +72,9 @@ export default function Login() {
           revealable
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          {...fieldError(login.error, passwordErrors, errorId)}
         />
-        <FormError message={message} />
+        <FormError id={errorId} message={message} />
         <Button
           variant="primary"
           type="submit"

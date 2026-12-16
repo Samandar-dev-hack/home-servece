@@ -13,7 +13,7 @@ import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
 import { WorkReport } from '../components/WorkReport';
-import { useT } from '../i18n/LanguageProvider';
+import { useLocale, useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate, formatTime, initialsOf, mapLink } from '../orders/format';
 import { useCancelOrder, useConfirmOrder, useOrder } from '../orders/hooks';
 import type { OrderDetail, OrderStatus } from '../orders/types';
@@ -30,10 +30,10 @@ const flow: OrderStatus[] = [
 
 type Step = { status: OrderStatus; state: 'done' | 'now' | 'next' | 'cancelled'; time: string };
 
-function timelineOf(order: OrderDetail): Step[] {
+function timelineOf(order: OrderDetail, locale: string): Step[] {
   const timeOf = (status: OrderStatus) => {
     const event = [...order.events].reverse().find((item) => item.status === status);
-    return event ? formatTime(event.createdAt) : '';
+    return event ? formatTime(event.createdAt, locale) : '';
   };
   if (order.status === 'CANCELLED') {
     const reached = new Set(order.events.map((event) => event.status));
@@ -54,8 +54,9 @@ function timelineOf(order: OrderDetail): Step[] {
 
 function Timeline({ order }: { order: OrderDetail }) {
   const t = useT();
+  const locale = useLocale();
   const id = useId();
-  const steps = timelineOf(order);
+  const steps = timelineOf(order, locale);
   return (
     <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
       <h2 id={id} className="m-0 text-base font-semibold">
@@ -66,12 +67,12 @@ function Timeline({ order }: { order: OrderDetail }) {
           const last = index === steps.length - 1;
           const marker =
             step.state === 'done'
-              ? 'bg-ok text-white'
+              ? 'bg-ok text-on-ok'
               : step.state === 'now'
                 ? 'step-now bg-brand text-on-brand'
                 : step.state === 'cancelled'
-                  ? 'bg-error text-white'
-                  : 'border-2 border-line bg-surface';
+                  ? 'bg-error text-on-error'
+                  : 'border-2 border-line-strong bg-surface';
           return (
             <li
               key={step.status}
@@ -136,9 +137,9 @@ function EtaCard({ minutes, setAt }: { minutes: number; setAt: string | null }) 
     <section
       role="status"
       aria-label={t.orders.etaLabel}
-      className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]"
+      className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]"
     >
-      <p className="m-0 text-sm text-on-brand/85">{t.orders.etaLabel}</p>
+      <p className="m-0 text-sm text-on-brand">{t.orders.etaLabel}</p>
       <p className="m-0 font-display text-[28px] leading-none font-bold tracking-tight">
         {left > 0 ? t.orders.eta(String(left)) : t.orders.arriving}
       </p>
@@ -231,8 +232,10 @@ type ArrivalState = { created?: boolean; photosFailed?: boolean } | null;
 
 export default function OrderStatusPage() {
   const t = useT();
+  const locale = useLocale();
   const { id } = useParams();
   const orderId = Number(id);
+  const title = t.orders.number(String(id ?? ''));
   const order = useOrder(orderId);
   const districts = useDistricts();
   const location = useLocation();
@@ -250,7 +253,7 @@ export default function OrderStatusPage() {
 
   if (notFound) {
     return (
-      <CustomerScreen>
+      <CustomerScreen title={title}>
         {back}
         <p className="m-0 font-display text-xl font-semibold">{t.orders.notFound}</p>
       </CustomerScreen>
@@ -258,7 +261,7 @@ export default function OrderStatusPage() {
   }
   if (order.isPending) {
     return (
-      <CustomerScreen>
+      <CustomerScreen title={title}>
         {back}
         <Loading />
       </CustomerScreen>
@@ -266,7 +269,7 @@ export default function OrderStatusPage() {
   }
   if (order.isError && !order.data) {
     return (
-      <CustomerScreen>
+      <CustomerScreen title={title}>
         {back}
         <LoadError error={order.error} onRetry={() => order.refetch()} />
       </CustomerScreen>
@@ -280,7 +283,7 @@ export default function OrderStatusPage() {
   const cannotCancelNote = !data.canCancel && (data.status === 'ON_THE_WAY' || data.status === 'IN_PROGRESS');
 
   return (
-    <CustomerScreen>
+    <CustomerScreen title={title}>
       {back}
       <div className="flex flex-col gap-1">
         <h1
@@ -290,7 +293,7 @@ export default function OrderStatusPage() {
         >
           {t.orders.number(String(data.id))}
         </h1>
-        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt)}</p>
+        <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, locale)}</p>
       </div>
 
       {arrival?.created && (
@@ -303,7 +306,7 @@ export default function OrderStatusPage() {
         </div>
       )}
 
-      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
+      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
         <div className="flex items-center gap-3">
           <span
             className={`flex size-11 shrink-0 items-center justify-center rounded-[13px] ${
@@ -313,7 +316,7 @@ export default function OrderStatusPage() {
             <CategoryIcon slug={data.category} size={22} />
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="m-0 text-sm text-on-brand/85">{t.categories.titles[data.category]}</p>
+            <p className="m-0 text-sm text-on-brand">{t.categories.titles[data.category]}</p>
             <p className="m-0 font-display text-xl leading-snug font-semibold">
               {isServiceKey(data.serviceKey) ? t.categories.services[data.serviceKey] : data.serviceKey}
             </p>
@@ -327,7 +330,7 @@ export default function OrderStatusPage() {
             </span>
           )}
         </div>
-        {data.status === 'NEW' && <p className="m-0 text-sm text-on-brand/90">{t.orders.searching}</p>}
+        {data.status === 'NEW' && <p className="m-0 text-sm text-on-brand">{t.orders.searching}</p>}
       </section>
 
       {data.status === 'ON_THE_WAY' && data.etaMinutes !== null && (

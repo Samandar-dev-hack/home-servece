@@ -41,11 +41,26 @@ export function ReasonDialog({
   const ids = useId();
   const [reason, setReason] = useState('');
   const [tooShort, setTooShort] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     reasonRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    const hidden = Array.from(document.body.children).filter(
+      (element) => element !== overlay && !element.hasAttribute('inert'),
+    );
+    hidden.forEach((element) => element.setAttribute('inert', ''));
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      hidden.forEach((element) => element.removeAttribute('inert'));
+      document.body.style.overflow = overflow;
+    };
   }, []);
 
   const close = () => {
@@ -90,9 +105,11 @@ export function ReasonDialog({
   };
 
   const message = tooShort ? requiredText : error ? errorText(error, t) : undefined;
+  const errorId = `${ids}-error`;
 
   return createPortal(
     <div
+      ref={overlayRef}
       className="fixed inset-0 z-40 flex items-end justify-center bg-[#0b1b3f]/45 p-3 font-sans text-ink"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -126,10 +143,11 @@ export function ReasonDialog({
             rows={3}
             maxLength={MAX_REASON}
             aria-invalid={tooShort || undefined}
-            className="box-border w-full resize-none rounded-[14px] border border-line bg-surface px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+            aria-describedby={message ? errorId : undefined}
+            className="box-border w-full resize-none rounded-[14px] border border-line-strong bg-surface px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
           />
         </div>
-        <FormError message={message} />
+        <FormError id={errorId} message={message} />
         <div className="grid grid-cols-2 gap-3">
           <Button variant="outline" onClick={close} disabled={pending}>
             {closeLabel}

@@ -5,9 +5,19 @@ import { vi, type Mock } from 'vitest';
 import type { SessionUser } from './auth/types';
 import type { AdminMaster } from './admin/hooks';
 import type { CatalogService, District } from './catalog/hooks';
+import type { Dictionary } from './i18n';
+import { en } from './i18n/en';
+import { kk } from './i18n/kk';
+import { ky } from './i18n/ky';
+import type { LanguageCode } from './i18n/languages';
+import { ru } from './i18n/ru';
+import { tg } from './i18n/tg';
+import { uz } from './i18n/uz';
 import type { AvailableOrder, MasterOrder, MasterProfile } from './master/types';
 import type { OrderDetail } from './orders/types';
 import { appRoutes } from './routes';
+
+export const dictionaries: Record<LanguageCode, Dictionary> = { uz, kk, ky, tg, ru, en };
 
 export function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {

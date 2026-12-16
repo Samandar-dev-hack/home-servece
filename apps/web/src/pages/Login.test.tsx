@@ -61,6 +61,22 @@ describe('Login', () => {
     expect(screen.queryByText('Boshqa server matni')).not.toBeInTheDocument();
   });
 
+  it('ties the error to the phone and password fields', async () => {
+    fetchMock.mockResolvedValueOnce(json(401, { code: 'BAD_CREDENTIALS', message: 'x' }));
+    renderPage();
+    const phone = screen.getByLabelText('Telefon raqam');
+    const password = screen.getByLabelText('Parol');
+    expect(phone).not.toHaveAttribute('aria-invalid');
+    expect(password).not.toHaveAttribute('aria-invalid');
+    await fillAndSubmit();
+    const alert = await screen.findByRole('alert');
+    expect(alert.id).not.toBe('');
+    for (const field of [phone, password]) {
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(field).toHaveAccessibleDescription("Telefon yoki parol noto'g'ri");
+    }
+  });
+
   it('remembers the user and leaves the page after a successful login', async () => {
     fetchMock.mockResolvedValueOnce(
       json(200, {

@@ -103,6 +103,24 @@ describe('order page', () => {
     await goToPlace();
   });
 
+  it('highlights only the time chip that is chosen', async () => {
+    mockApi(fetchMock, { 'GET /addresses': { addresses: [savedAddress] } });
+    renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await screen.findByLabelText('Muammo tavsifi');
+    await goToPlace();
+    const chip = (name: string) => screen.getByRole('radio', { name }).closest('label')!;
+    await user.click(screen.getByRole('radio', { name: 'Ertaga' }));
+    expect(chip('Ertaga')).toHaveClass('bg-brand');
+    expect(chip('Tezroq')).not.toHaveClass('bg-brand');
+    expect(chip('Bugun')).not.toHaveClass('bg-brand');
+    await user.click(screen.getByRole('button', { name: 'Orqaga' }));
+    await user.click(await screen.findByRole('switch', { name: /Shoshilinch/ }));
+    await goToPlace();
+    expect(screen.queryByRole('radio', { name: 'Ertaga' })).not.toBeInTheDocument();
+    expect(chip('Tezroq')).toHaveClass('bg-brand');
+    expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
+  });
+
   it('keeps what was typed when going back a step', async () => {
     mockApi(fetchMock, { 'GET /addresses': { addresses: [] } });
     renderAt('/mijoz/buyurtma?xizmat=elektrSocket');

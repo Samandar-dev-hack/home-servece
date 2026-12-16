@@ -37,6 +37,16 @@ describe('pricing', () => {
     });
   });
 
+  it('falls back to the inspection fee like the server when a priced service has no amount', () => {
+    expect(quote({ priceKind: 'FIXED', amount: null }, false)).toEqual({
+      kind: 'FIXED',
+      base: INSPECTION_FEE,
+      surcharge: 0,
+      total: INSPECTION_FEE,
+    });
+    expect(quote({ priceKind: 'FROM', amount: null }, true).total).toBe(65000);
+  });
+
   it('keeps a starting price as a starting price', () => {
     expect(quote({ priceKind: 'FROM', amount: 150000 }, true).total).toBe(195000);
     expect(priceText('FROM', 195000, uz).replace(/ /g, ' ')).toBe("195 000 so'mdan");

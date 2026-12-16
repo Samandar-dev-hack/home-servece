@@ -12,7 +12,7 @@ const styles = {
   outline: 'border-[1.5px] border-brand-ink bg-surface text-brand-ink',
 };
 
-const doneStyle = 'border-0 bg-ok text-white shadow-[0_10px_24px_-12px_rgb(23_117_74/0.9)]';
+const doneStyle = 'border-0 bg-ok text-on-ok shadow-[0_10px_24px_-12px_rgb(23_117_74/0.9)]';
 
 const disabledStyles = {
   ground: 'disabled:opacity-60',

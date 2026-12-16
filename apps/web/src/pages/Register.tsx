@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { errorText } from '../api/errors';
 import { useRegister, type RegisterInput } from '../auth/hooks';
@@ -6,15 +6,20 @@ import { clearWelcome, markWelcome } from '../auth/welcome';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
-import { FormError } from '../components/FormError';
+import { fieldError, FormError } from '../components/FormError';
 import { PasswordStrength } from '../components/PasswordStrength';
 import { useT } from '../i18n/LanguageProvider';
 import { pause } from '../motion';
 
 type RegisterRole = RegisterInput['role'];
 
+const nameErrors = ['NAME_INVALID'];
+const phoneErrors = ['PHONE_INVALID', 'PHONE_TAKEN'];
+const passwordErrors = ['PASSWORD_SHORT', 'PASSWORD_LONG'];
+
 export default function Register() {
   const t = useT();
+  const errorId = useId();
   const [role, setRole] = useState<RegisterRole>('CUSTOMER');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -83,6 +88,7 @@ export default function Register() {
           autoComplete="name"
           value={fullName}
           onChange={(event) => setFullName(event.target.value)}
+          {...fieldError(register.error, nameErrors, errorId)}
         />
         <Field
           label={t.common.phone}
@@ -92,6 +98,7 @@ export default function Register() {
           placeholder={t.common.phonePlaceholder}
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
+          {...fieldError(register.error, phoneErrors, errorId)}
         />
         <Field
           label={t.common.password}
@@ -102,9 +109,10 @@ export default function Register() {
           hint={t.register.passwordHint}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          {...fieldError(register.error, passwordErrors, errorId)}
         />
         <PasswordStrength password={password} />
-        <FormError message={message} />
+        <FormError id={errorId} message={message} />
         <Button
           variant="primary"
           type="submit"

@@ -80,16 +80,16 @@ describe('phone frame on wide screens', () => {
     expect(container.querySelector('iframe')).toBeNull();
   });
 
-  it('writes the caption in the saved language and follows changes', () => {
+  it('writes the caption in the saved language and follows changes', async () => {
     stubViewport(true);
     localStorage.setItem('hs.lang', 'ru');
     renderGate();
-    expect(screen.getByTitle('Вид телефона')).toBeInTheDocument();
+    expect(await screen.findByTitle('Вид телефона')).toBeInTheDocument();
     act(() => {
       localStorage.setItem('hs.lang', 'en');
       window.dispatchEvent(new StorageEvent('storage', { key: 'hs.lang', newValue: 'en' }));
     });
-    expect(screen.getByTitle('Phone view')).toBeInTheDocument();
+    expect(await screen.findByTitle('Phone view')).toBeInTheDocument();
   });
 
   it('keeps the outer html lang in step with hs.lang', () => {

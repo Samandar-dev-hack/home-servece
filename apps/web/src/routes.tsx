@@ -1,32 +1,58 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Outlet, type RouteObject } from 'react-router';
 import { AppProviders } from './AppProviders';
 import { HomeRedirect, RedirectIfLoggedIn, RequireRole, RequireSession } from './auth/RequireRole';
-import { MasterLocationProvider } from './master/location';
-import AdminHome from './pages/AdminHome';
-import AdminMastersPage from './pages/AdminMastersPage';
-import CategoryPage from './pages/CategoryPage';
-import CustomerHome from './pages/CustomerHome';
+import { Loading } from './components/QueryState';
+import { RouteFocus } from './components/RouteFocus';
 import Login from './pages/Login';
-import MasterApplicationPage from './pages/MasterApplicationPage';
-import MasterAvailableOrderPage from './pages/MasterAvailableOrderPage';
-import MasterHome, { RequireApproved } from './pages/MasterHome';
-import MasterOrderPage from './pages/MasterOrderPage';
-import MasterOrdersPage from './pages/MasterOrdersPage';
-import MasterProfilePage from './pages/MasterProfilePage';
 import NotFound from './pages/NotFound';
-import OrderPage from './pages/OrderPage';
-import OrdersPage from './pages/OrdersPage';
-import OrderStatusPage from './pages/OrderStatusPage';
-import ProfilePage from './pages/ProfilePage';
 import Register from './pages/Register';
-import UrgentPage from './pages/UrgentPage';
 import Welcome from './pages/Welcome';
+
+function lazyFrom<M extends Record<string, ComponentType<any>>>(load: () => Promise<M>) {
+  return <K extends keyof M>(name: K) => lazy(async () => ({ default: (await load())[name] }));
+}
+
+const customer = lazyFrom(() => import('./areas/customer'));
+const master = lazyFrom(() => import('./areas/master'));
+const admin = lazyFrom(() => import('./areas/admin'));
+
+const CategoryPage = customer('CategoryPage');
+const CustomerHome = customer('CustomerHome');
+const OrderPage = customer('OrderPage');
+const OrdersPage = customer('OrdersPage');
+const OrderStatusPage = customer('OrderStatusPage');
+const ProfilePage = customer('ProfilePage');
+const UrgentPage = customer('UrgentPage');
+
+const MasterLocationProvider = master('MasterLocationProvider');
+const MasterApplicationPage = master('MasterApplicationPage');
+const MasterAvailableOrderPage = master('MasterAvailableOrderPage');
+const MasterHome = master('MasterHome');
+const RequireApproved = master('RequireApproved');
+const MasterOrderPage = master('MasterOrderPage');
+const MasterOrdersPage = master('MasterOrdersPage');
+const MasterProfilePage = master('MasterProfilePage');
+
+const AdminHome = admin('AdminHome');
+const AdminMastersPage = admin('AdminMastersPage');
+
+function PageLoading() {
+  return (
+    <main className="mx-auto w-full max-w-[420px] px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans">
+      <Loading />
+    </main>
+  );
+}
 
 export const appRoutes: RouteObject[] = [
   {
     element: (
       <AppProviders>
-        <Outlet />
+        <RouteFocus />
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </AppProviders>
     ),
     children: [

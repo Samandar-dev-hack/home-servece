@@ -115,7 +115,7 @@ export default function AdminMastersPage() {
   const decide = useDecideMaster();
   const shown = decide.isSuccess ? { name: decide.data.fullName, decision: decide.variables.decision } : null;
   return (
-    <Screen>
+    <Screen title={t.admin.mastersTitle}>
       <BackLink to="/admin">{t.admin.back}</BackLink>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.admin.mastersTitle}

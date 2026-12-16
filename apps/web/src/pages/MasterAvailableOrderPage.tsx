@@ -43,6 +43,7 @@ export default function MasterAvailableOrderPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const orderId = Number(id);
+  const title = t.orders.number(String(id ?? ''));
   const location = useMasterLocation();
   const orders = useAvailableOrders(location.position);
   const districts = useDistricts();
@@ -58,7 +59,7 @@ export default function MasterAvailableOrderPage() {
 
   if (orders.isPending) {
     return (
-      <MasterScreen>
+      <MasterScreen title={title}>
         {back}
         <Loading />
       </MasterScreen>
@@ -66,7 +67,7 @@ export default function MasterAvailableOrderPage() {
   }
   if (orders.isError && !orders.data) {
     return (
-      <MasterScreen>
+      <MasterScreen title={title}>
         {back}
         <LoadError error={orders.error} onRetry={() => orders.refetch()} />
       </MasterScreen>
@@ -74,7 +75,7 @@ export default function MasterAvailableOrderPage() {
   }
   if (!order) {
     return (
-      <MasterScreen>
+      <MasterScreen title={title}>
         {back}
         <p className="m-0 font-display text-xl leading-snug font-semibold">{t.master.available.gone}</p>
       </MasterScreen>
@@ -102,16 +103,16 @@ export default function MasterAvailableOrderPage() {
   const place = districtName(order.districtId, districts.data, t);
 
   return (
-    <MasterScreen>
+    <MasterScreen title={title}>
       {back}
       <div className="flex flex-col gap-1">
         <h1 className="m-0 font-display text-[24px] leading-tight font-bold tracking-tight">
           {t.orders.number(String(order.id))}
         </h1>
-        <p className="m-0 text-sm text-muted">{formatDate(order.createdAt)}</p>
+        <p className="m-0 text-sm text-muted">{formatDate(order.createdAt, language)}</p>
       </div>
 
-      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
+      <section className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-5 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
         <div className="flex items-center gap-3">
           <span
             className={`flex size-11 shrink-0 items-center justify-center rounded-[13px] ${
@@ -121,7 +122,7 @@ export default function MasterAvailableOrderPage() {
             <CategoryIcon slug={order.category} size={22} />
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="m-0 text-sm text-on-brand/85">{t.categories.titles[order.category]}</p>
+            <p className="m-0 text-sm text-on-brand">{t.categories.titles[order.category]}</p>
             <p className="m-0 font-display text-xl leading-snug font-semibold">
               {isServiceKey(order.serviceKey) ? t.categories.services[order.serviceKey] : order.serviceKey}
             </p>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { readSetting, writeSetting } from '../storage';
-import { dictionaries, type Dictionary } from './index';
+import { loadDictionary, loadedDictionary, type Dictionary } from './index';
+import { uz } from './uz';
 import { defaultLanguage, isLanguageCode, type LanguageCode } from './languages';
 
 const STORAGE_KEY = 'hs.lang';
@@ -13,13 +14,39 @@ type LanguageState = {
 
 const LanguageContext = createContext<LanguageState | null>(null);
 
-function savedLanguage(): LanguageCode {
+export function savedLanguage(): LanguageCode {
   const saved = readSetting(STORAGE_KEY);
   return isLanguageCode(saved) ? saved : defaultLanguage;
 }
 
+export function useDictionary(wanted: LanguageCode): [LanguageCode, Dictionary] {
+  const [shown, setShown] = useState<LanguageCode>(() =>
+    loadedDictionary(wanted) ? wanted : defaultLanguage,
+  );
+  useEffect(() => {
+    if (loadedDictionary(wanted)) {
+      setShown(wanted);
+      return;
+    }
+    let current = true;
+    loadDictionary(wanted).then(
+      () => {
+        if (current) {
+          setShown(wanted);
+        }
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [wanted]);
+  return [shown, loadedDictionary(shown) ?? uz];
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<LanguageCode>(savedLanguage);
+  const [wanted, setWanted] = useState<LanguageCode>(savedLanguage);
+  const [language, t] = useDictionary(wanted);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -28,13 +55,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const value = useMemo<LanguageState>(
     () => ({
       language,
-      t: dictionaries[language],
+      t,
       setLanguage: (code) => {
         writeSetting(STORAGE_KEY, code);
-        setLanguage(code);
+        setWanted(code);
       },
     }),
-    [language],
+    [language, t],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
@@ -49,5 +76,9 @@ export function useLanguage(): LanguageState {
 }
 
 export function useT(): Dictionary {
-  return useContext(LanguageContext)?.t ?? dictionaries[defaultLanguage];
+  return useContext(LanguageContext)?.t ?? uz;
+}
+
+export function useLocale(): LanguageCode {
+  return useContext(LanguageContext)?.language ?? defaultLanguage;
 }

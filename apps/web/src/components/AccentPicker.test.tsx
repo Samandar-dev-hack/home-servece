@@ -17,6 +17,18 @@ function renderPicker() {
 describe('AccentPicker', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('data-accent');
+    document.querySelector('meta[name="theme-color"]')?.remove();
+  });
+
+  it('paints the phone status bar in the chosen colour', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = '#000000';
+    document.head.append(meta);
+    renderPicker();
+    expect(meta.content.toLowerCase()).toBe('#1a56ff');
+    await user.click(screen.getByRole('radio', { name: 'Zumrad' }));
+    expect(meta.content.toLowerCase()).toBe('#0c7c5f');
   });
 
   it('offers six colours with blue chosen by default', () => {

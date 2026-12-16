@@ -9,7 +9,7 @@ export function CheckOrbit({ done }: { done: boolean }) {
   if (done) {
     return (
       <div aria-hidden="true" className="mx-auto flex size-[76px] items-center justify-center">
-        <span className="pop flex size-14 items-center justify-center rounded-[18px] bg-ok text-white shadow-[0_0_0_6px_rgb(23_117_74/0.18),0_14px_30px_-10px_rgb(23_117_74/0.8)]">
+        <span className="pop flex size-14 items-center justify-center rounded-[18px] bg-ok text-on-ok shadow-[0_0_0_6px_rgb(23_117_74/0.18),0_14px_30px_-10px_rgb(23_117_74/0.8)]">
           <svg
             viewBox="0 0 24 24"
             width="30"

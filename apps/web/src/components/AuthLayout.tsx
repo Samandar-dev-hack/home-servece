@@ -6,6 +6,7 @@ import { CheckOrbit } from './CheckOrbit';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import { Mascot, type MascotMood } from './Mascot';
+import { PageTitle } from './PageTitle';
 import { ThemeToggle } from './ThemeToggle';
 
 export type AuthPhase = 'idle' | 'checking' | 'done';
@@ -42,8 +43,9 @@ export function AuthLayout({ title, children, phase = 'idle', status, mood, shak
 
   return (
     <>
+      <PageTitle>{title}</PageTitle>
       <Backdrop withSpheres withDots />
-      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 py-6 font-sans text-ink">
+      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 font-sans text-ink">
         <div className="relative flex h-11 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <Logo />

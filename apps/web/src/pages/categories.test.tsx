@@ -52,6 +52,26 @@ describe('customer categories', () => {
     expect(plumbing).toHaveAccessibleName(/^Santexnik\s?Kran, quvur, unitaz, suv isitgich$/);
   });
 
+  it('names the browser tab after the page', async () => {
+    mockApi(fetchMock, {});
+    renderAt('/mijoz/xizmat/elektr');
+    expect(await screen.findByRole('heading', { name: 'Elektrik', level: 1 })).toBeInTheDocument();
+    expect(document.title).toBe('Elektrik · Home Service');
+  });
+
+  it('moves focus to the heading of the page it opens', async () => {
+    mockApi(fetchMock, {});
+    renderAt('/mijoz');
+    const electric = await screen.findByRole('link', { name: /^Elektrik/ });
+    expect(document.title).toBe('Bosh sahifa · Home Service');
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveFocus();
+    await user.click(electric);
+    const heading = await screen.findByRole('heading', { name: 'Elektrik', level: 1 });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    expect(document.title).toBe('Elektrik · Home Service');
+  });
+
   it('opens the plumbing page with its six services and prices from the server', async () => {
     mockApi(fetchMock, {});
     renderAt('/mijoz');

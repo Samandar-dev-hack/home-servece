@@ -112,12 +112,50 @@ describe('Register', () => {
     expect(screen.getByRole('button', { name: "Ro'yxatdan o'tish" })).toBeEnabled();
   });
 
+  it('marks only the phone field when the phone is taken', async () => {
+    fetchMock.mockResolvedValueOnce(json(409, { code: 'PHONE_TAKEN', message: 'x' }));
+    renderPage();
+    await fillForm();
+    await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
+    await screen.findByRole('alert');
+    const phone = screen.getByLabelText('Telefon raqam');
+    expect(phone).toHaveAttribute('aria-invalid', 'true');
+    expect(phone).toHaveAccessibleDescription("Bu raqam ro'yxatdan o'tgan");
+    expect(screen.getByLabelText('Parol')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText('Ism va familiya')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('marks the password field when the password is too short, keeping its hint', async () => {
+    fetchMock.mockResolvedValueOnce(json(400, { code: 'PASSWORD_SHORT', message: 'x' }));
+    renderPage();
+    await fillForm();
+    await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
+    await screen.findByRole('alert');
+    const password = screen.getByLabelText('Parol');
+    expect(password).toHaveAttribute('aria-invalid', 'true');
+    expect(password).toHaveAccessibleDescription(
+      "Parol kamida 8 ta belgidan iborat bo'lsin Kamida 8 ta belgi",
+    );
+    expect(screen.getByLabelText('Telefon raqam')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('marks the name field when the name is missing', async () => {
+    fetchMock.mockResolvedValueOnce(json(400, { code: 'NAME_INVALID', message: 'x' }));
+    renderPage();
+    await fillForm();
+    await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
+    await screen.findByRole('alert');
+    expect(screen.getByLabelText('Ism va familiya')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Telefon raqam')).not.toHaveAttribute('aria-invalid');
+  });
+
   it('shows a server error in the chosen language', async () => {
     localStorage.setItem('hs.lang', 'ru');
     fetchMock.mockResolvedValueOnce(
       json(400, { code: 'PASSWORD_SHORT', message: "Parol kamida 8 ta belgidan iborat bo'lsin" }),
     );
     renderPage();
+    await screen.findByLabelText(ru.register.fullName);
     await fillForm(ru);
     await user.click(screen.getByRole('button', { name: ru.register.submit }));
     expect(await screen.findByRole('alert')).toHaveTextContent(ru.errors.PASSWORD_SHORT);

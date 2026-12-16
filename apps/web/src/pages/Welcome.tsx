@@ -9,6 +9,7 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { Confetti } from '../components/Confetti';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { Logo } from '../components/Logo';
+import { PageTitle } from '../components/PageTitle';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -47,8 +48,9 @@ export default function Welcome() {
   const isCustomer = user.role === 'CUSTOMER';
   return (
     <>
+      <PageTitle>{t.welcome.hello(firstName)}</PageTitle>
       <Backdrop withSpheres />
-      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 py-6 font-sans text-ink">
+      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 font-sans text-ink">
         <div className="flex h-11 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <Logo />
@@ -65,10 +67,10 @@ export default function Welcome() {
           <section className="glass rise relative box-border flex flex-col items-center gap-5 rounded-[28px] px-5 pt-8 pb-6 text-center">
             <Confetti />
             <div className="pop relative">
-              <span className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_70%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-[28px] font-bold text-white shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--color-brand)_70%,transparent)]">
+              <span className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_85%,white)] to-[color-mix(in_srgb,var(--color-brand)_60%,black)] font-display text-[28px] font-bold text-white shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--color-brand)_70%,transparent)]">
                 {initialsOf(user.fullName)}
               </span>
-              <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-ok text-white ring-4 ring-surface">
+              <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-ok text-on-ok ring-4 ring-surface">
                 <svg
                   viewBox="0 0 24 24"
                   width="18"

@@ -137,7 +137,7 @@ export function ApplicationForm({ profile, onSaved }: { profile: MasterProfile; 
                 key={category.slug}
                 className={`press relative box-border flex min-h-[132px] cursor-pointer flex-col gap-2 rounded-[22px] p-3.5 transition-colors duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2 ${
                   on
-                    ? 'bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_82%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]'
+                    ? 'bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]'
                     : 'glass text-ink'
                 }`}
               >
@@ -162,7 +162,7 @@ export function ApplicationForm({ profile, onSaved }: { profile: MasterProfile; 
                 <span className="font-display text-lg leading-snug font-semibold">
                   {t.categories.titles[category.titleKey]}
                 </span>
-                <span className={`text-[13px] leading-snug ${on ? 'text-on-brand/90' : 'text-muted'}`}>
+                <span className={`text-[13px] leading-snug ${on ? 'text-on-brand' : 'text-muted'}`}>
                   {t.categories.subtitles[category.subtitleKey]}
                 </span>
                 {on && (
@@ -229,7 +229,7 @@ export function ApplicationForm({ profile, onSaved }: { profile: MasterProfile; 
           rows={4}
           maxLength={MAX_ABOUT}
           aria-describedby={`${ids}-about-hint`}
-          className="box-border w-full resize-none rounded-[14px] border border-line bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+          className="box-border w-full resize-none rounded-[14px] border border-line-strong bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
         />
         <p id={`${ids}-about-hint`} className="m-0 flex justify-between gap-3 text-sm text-muted">
           <span>{t.master.application.aboutHint}</span>
@@ -295,7 +295,7 @@ export function ApplicationForm({ profile, onSaved }: { profile: MasterProfile; 
                       aria-label={t.master.application.removeDocument(String(index + 1))}
                       className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-full border-0 bg-transparent p-0 disabled:opacity-60"
                     >
-                      <span className="flex size-7 items-center justify-center rounded-full bg-ink/70 text-white">
+                      <span className="flex size-7 items-center justify-center rounded-full bg-[#0b1b3f]/70 text-white">
                         <CloseIcon size={14} />
                       </span>
                     </button>
@@ -321,7 +321,7 @@ export default function MasterApplicationPage() {
   const navigate = useNavigate();
   const profile = useMasterProfile();
   return (
-    <MasterScreen>
+    <MasterScreen title={t.master.application.title}>
       <BackLink to="/usta">{t.master.nav.available}</BackLink>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.master.application.title}
