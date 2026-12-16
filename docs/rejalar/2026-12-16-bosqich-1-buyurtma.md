@@ -1,5 +1,8 @@
 # 1-bosqich — mijoz buyurtmasi: ish rejasi
 
+> **Holat: tayyor (2026-12-16).** Rejadan farqlar: «Manzilni saqlash» belgilangan, lekin 10 ta manzil to'lgan bo'lsa,
+> buyurtma baribir yaratiladi, manzil saqlanmaydi; yangi kod `PHOTO_LOCKED` (rasm faqat `NEW` buyurtmaga).
+
 > Sana: 2026-12-16. Samandar: «qolgan ishlarni bajarsang» — 1-bosqich boshlandi. Asos: `yol-xaritasi.md` 5-bo'lim,
 > `loyiha-rejasi.md` (holatlar, qoidalar, shoshilinch +30%, ko'rik 50 000, kafolat 30 kun), chizmalar
 > `dizayn/buyurtma-holati.html`, `dizayn/1-bosqich-goyalar.html`. Ish vaqti hali hal bo'lmagan — bu bosqichga

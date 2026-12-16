@@ -94,18 +94,18 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Frontend:** ✅ sayt asosi, ranglar, shriftlar, tarjima fayli · ✅ kirish va ro'yxatdan o'tish · ✅ uch rolning bosh sahifasi · ✅ mijozda Elektrik va Santexnik bo'limlari
 - **Dizayn:** ✅ logo va ranglar · ✅ kirish va ro'yxatdan o'tish ekranlari (kodda)
 
-### 1-bosqich — mijoz buyurtmasi
-- **Backend:** ⬜ davlat, shahar, tuman · ⬜ xizmat turkumlari va narxlar · ⬜ manzillar · ⬜ buyurtma yaratish va rasm yuklash · ⬜ buyurtma holatlari va tarixi
-- **Frontend:** ⬜ buyurtma berish (3 qadam) · ⬜ buyurtmalarim · ⬜ buyurtma holati · ⬜ profil va manzillar
-- **Dizayn:** ⬜ buyurtma berish · ⬜ buyurtmalarim · ⬜ profil
-- **Ilova:** ⬜ saytni telefonga o'rnatish (belgi, nom, to'liq ekran)
+### 1-bosqich — mijoz buyurtmasi · reja: `rejalar/2026-12-16-bosqich-1-buyurtma.md` · ✅ 2026-12-16
+- **Backend:** ✅ tuman (Toshkent, 12 ta) · ✅ xizmatlar va narxlar · ✅ manzillar · ✅ buyurtma yaratish va rasm yuklash · ✅ buyurtma holatlari va tarixi
+- **Frontend:** ✅ buyurtma berish (3 qadam) · ✅ buyurtmalarim · ✅ buyurtma holati · ✅ profil va manzillar
+- **Dizayn:** ✅ buyurtma berish · ✅ buyurtmalarim · ✅ profil
+- **Ilova:** ✅ saytni telefonga o'rnatish (belgi, nom, to'liq ekran)
 - **Qo'shimcha g'oyalar** (DomService saytidan olingan, Samandar tasdiqladi 2026-12-16; animatsiyali chizma
   `dizayn/1-bosqich-goyalar.html`):
-  1. ⬜ **Ishonch qatori** bosh sahifada: «Narx oldindan · Material alohida · Usta tekshirilgan» — yozuvlar birin-ketin chiqadi.
-  2. ⬜ **«Qanday ishlaydi» — 3 qadam:** xizmatni tanlaysiz → usta qabul qiladi → ish tugagach tasdiqlaysiz; qadamlar navbat bilan yonadi.
-  3. ⬜ **Shoshilinch chaqiruv** (uchqun, hid, suv toshqini): qizil tugma, atrofida halqa; buyurtma navbatda birinchi, narxga **+30%** ustama (Samandar, 2026-12-16; mijoz summani oldindan ko'radi). Backend: buyurtmada `urgent` belgisi.
-  4. ⬜ **Ko'rik narxi** «Boshqa muammo» uchun: «Usta kelib ko'radi — 50 000 so'm. Ish bajarilsa, ish narxidan ayiriladi.» Matn yozilgach karta chiqadi.
-  5. ⬜ **Usta kelish vaqti** holat sahifasida: «Usta yo'lda — ~25 daqiqa», yo'lak va sanoq. Daqiqani usta «Yo'ldaman» bosganda kiritadi (3-bosqich); 1-bosqichda maydon va ko'rinish tayyorlanadi.
+  1. ✅ **Ishonch qatori** bosh sahifada: «Narx oldindan · Material alohida · Usta tekshirilgan» — yozuvlar birin-ketin chiqadi.
+  2. ✅ **«Qanday ishlaydi» — 3 qadam:** xizmatni tanlaysiz → usta qabul qiladi → ish tugagach tasdiqlaysiz; qadamlar navbat bilan yonadi.
+  3. ✅ **Shoshilinch chaqiruv** (uchqun, hid, suv toshqini): qizil tugma, atrofida halqa; buyurtma navbatda birinchi, narxga **+30%** ustama (Samandar, 2026-12-16; mijoz summani oldindan ko'radi). Backend: buyurtmada `urgent` belgisi.
+  4. ✅ **Ko'rik narxi** «Boshqa muammo» uchun: «Usta kelib ko'radi — 50 000 so'm. Ish bajarilsa, ish narxidan ayiriladi.» Matn yozilgach karta chiqadi.
+  5. ✅ **Usta kelish vaqti** holat sahifasida: «Usta yo'lda — ~25 daqiqa», yo'lak va sanoq. Daqiqani usta «Yo'ldaman» bosganda kiritadi (3-bosqich); 1-bosqichda maydon va ko'rinish tayyorlanadi.
 
 ### 2-bosqich — admin
 - **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ buyurtmani ustaga belgilash · ⬜ xizmat va narxlarni boshqarish · ✅ parolni tiklash (SMS kod bilan, 2026-12-16)

@@ -31,6 +31,10 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/error.filter.ts`, `src/common/http-errors.ts`, `src/body-parse-error.ts` | Hamma xato `{code, message}` (o'zbekcha) |
 | `src/auth/` | Ro'yxatdan o'tish va kirish (telefon + parol), chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
 | `src/admin/` | `GET /api/admin/overview`, `ensureAdmin` |
+| `src/catalog/` | `GET /api/catalog` (xizmatlar va narxlar bazadan), `GET /api/districts` (Toshkentning 12 tumani) |
+| `src/addresses/` | Mijoz manzillari: ro'yxat, qo'shish, o'chirish (ko'pi bilan 10) |
+| `src/orders/` | Buyurtma: yaratish (narxni server hisoblaydi, `clientKey` — ikki marta yaratilmaydi), ro'yxat, ko'rish, bekor qilish, rasmlar (`photo-body.ts` — `express.raw`, 5 MB, JPG/PNG/WEBP), xato jadvali `order.errors.ts` |
+| `src/common/parse.ts` | `parseId`, `isText` (NUL belgisi rad etiladi) va boshqa yordamchilar |
 | `src/prisma/`, `prisma/schema.prisma`, `prisma/migrations/` | Baza; qo'llangan migratsiyalar tahrirlanmaydi |
 | `prisma/seed-admin.ts` | `pnpm --filter api seed:admin` — adminni `.env` dan yaratadi |
 | `test/` | Jest testlari, faqat `test` sxemasida |
@@ -48,7 +52,12 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/api/client.ts`, `src/api/errors.ts` | `api()` va xato kodini tanlangan tildagi matnga aylantirish |
 | `src/i18n/` | 6 til lug'ati (`uz` asosiy, `kk`, `ky`, `tg`, `ru`, `en`), til tugmasi |
 | `src/theme/` | Tun/kun ko'rinishi |
-| `src/catalog/categories.ts` | Elektrik va Santexnik xizmatlari ro'yxati va narxlari (`servicePrices`) |
+| `src/catalog/` | `categories.ts` (bo'limlar tuzilmasi), `hooks.ts` (`useCatalog`, `useDistricts`), `pricing.ts` (ko'rik 50 000, shoshilinch +30%) |
+| `src/orders/`, `src/addresses/` | Buyurtma va manzil hooklari, turlar, sana/narx formati |
+| `src/pages/OrderPage.tsx` | Buyurtma berish: muammo va rasm → manzil, vaqt, narx → «Buyurtma berish» |
+| `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
+| `src/components/TabBar.tsx`, `CustomerScreen.tsx` | Mijoz sahifalarining pastki menyusi va umumiy ramkasi |
+| `public/manifest.webmanifest`, `public/icon-*.png` | Telefonga o'rnatish (belgi, nom, to'liq ekran) |
 | `src/pages/` | Kirish, ro'yxatdan o'tish, mijoz/usta/admin bosh sahifalari, bo'lim sahifasi |
 | `src/components/` | `Button`, `Field`, `FormError`, `AppHeader`, `AuthLayout`, `LanguageSwitcher`, `ThemeToggle`, bayroqlar |
 
@@ -73,6 +82,10 @@ To'liq: `docs/ishga-tushirish.md`.
   parolni ko'rsatish tugmasi, nuqtali fon; «Kirish» bosilganda parol tekshiruvi animatsiyasi (kamida 0,9 s), to'g'ri
   bo'lsa yashil ✓ va «Parol to'g'ri!», keyin `/salom`; xato bo'lsa karta silkinadi, yuzcha xafa. Ro'yxatdan o'tishda
   ham shunday («Hisob ochilmoqda…»).
+- **1-bosqich — mijoz buyurtmasi** (2026-12-16): katalog va narxlar bazada, 12 tuman, manzillar, buyurtma berish
+  (muammo, 1–3 rasm, shoshilinch +30%, ko'rik 50 000, manzil, vaqt, jami), buyurtmalarim, holat sahifasi (tarix,
+  usta kelish vaqti, bekor qilish sabab bilan), profil, bosh sahifadagi 5 g'oya, telefonga o'rnatish. Reja
+  `docs/rejalar/2026-12-16-bosqich-1-buyurtma.md`. Holatni usta va admin o'zgartiradigan ekranlar — 2–3-bosqichda.
 - **Elektrik narxlari** (Samandar tasdiqladi, 2026-12-16; ish haqi, material alohida, usta kelishi narx ichida):
   rozetka/kalit 60 000, chiroq/qandil 100 000, avtomat 80 000, sim ta'miri 100 000, yangi liniya 150 000 dan,
   boshqa — usta ko'rib aytadi. Internetdagi Toshkent narxlaridan (DomService, Ustabor, Service-eco, OLX) olingan,
@@ -90,13 +103,12 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Hozir ketayotgan ish
 
-1-bosqich — mijoz buyurtmasi. Reja: `docs/rejalar/2026-12-16-bosqich-1-buyurtma.md` (8 vazifa: server 1–4, sayt 5–8).
+Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. 1-bosqich — mijoz buyurtmasi (yo'l xaritasi, 5-bo'lim). Avval dizayn, keyin reja. Unga DomService'dan olingan 5 g'oya
-   qo'shildi (ishonch qatori, «Qanday ishlaydi», shoshilinch chaqiruv, ko'rik narxi 50 000, usta kelish vaqti) —
-   animatsiyali chizma `dizayn/1-bosqich-goyalar.html`.
+1. 2-bosqich — admin: usta arizalarini tasdiqlash, buyurtmani ustaga belgilash, xizmat va narxlarni boshqarish,
+   parolni tiklash, ish vaqti sozlamasi.
 2. Saytda parolni tiklash yo'li yo'q — 2-bosqichda admin paneliga «parolni tiklash» qo'shiladi.
 
 ## Ochiq savollar (Samandar)

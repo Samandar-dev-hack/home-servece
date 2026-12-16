@@ -4,6 +4,11 @@
 
 ## 2026-12-16
 
+- **1-bosqich tayyor** (reja `e21ef24`): server — katalog, tumanlar, manzillar, buyurtmalar, rasmlar; sayt — buyurtma
+  berish, buyurtmalarim, holat sahifasi, profil, bosh sahifa g'oyalari, telefonga o'rnatish. Ikki agent parallel
+  qurdi, alohida agent serverni tekshirdi (NUL belgisi, `PHOTO_LOCKED`, bekor qilish matni, 10 manzil chegarasi
+  tuzatildi). Brauzerda demo mijoz bilan buyurtma berildi, «Usta yo'lda ~25 daqiqa» bazada qo'lda qo'yib ko'rildi
+  (lokal bazadagi №1 buyurtma). Testlar: server 123, sayt 160.
 - DomService saytidan g'oyalar ko'rib chiqildi. Samandar 5 tasini 1-bosqichga tasdiqladi (ishonch qatori, «Qanday
   ishlaydi», shoshilinch chaqiruv, ko'rik narxi, usta kelish vaqti) — `yol-xaritasi.md`, `loyiha-rejasi.md`; animatsiyali
   chizma `dizayn/1-bosqich-goyalar.html`. Qolganlari keyingi bosqichlarga yozildi. Samandar qarorlari: shoshilinch ustamasi +30%, kafolat 30 kun.
