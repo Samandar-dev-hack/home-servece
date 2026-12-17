@@ -98,7 +98,13 @@ Yangi → Usta qabul qildi → Usta yo'lda → Ish bajarilmoqda → Usta tugatdi
 
 ## 6. Qoidalar
 
-- Usta mijoz telefonini faqat buyurtmani qabul qilgandan keyin ko'radi.
+- Usta mijoz telefonini faqat buyurtmani qabul qilgandan keyin ko'radi (admin belgilagan buyurtmada ham — «Qabul
+  qilaman» bosilguncha manzil va telefon yashirin).
+- **Admin belgilashi** (2026-12-17): admin faqat yangi buyurtmani, bo'limi va tumani mos, faol buyurtmalari 3 tadan
+  kam ustaga belgilaydi; usta qabul qiladi yoki rad etadi (buyurtma yana yangi bo'ladi). Admin buyurtmani
+  tasdiqlangan va bekor qilinganidan boshqa har qanday bosqichda sabab bilan bekor qila oladi.
+- **Parolni tiklash** (2026-12-17): admin foydalanuvchiga tasodifiy 10 belgili yangi parol beradi (bir marta
+  ko'rinadi, telefonda aytiladi), eski sessiyalar chiqib ketadi; admin hisobi bu yo'l bilan tiklanmaydi.
 - Usta hujjatlarini faqat admin ko'radi.
 - Material har doim alohida to'lanadi va hisobotda ko'rinadi.
 - Xavfli holatda («hid kelyapti», «uchqun chiqyapti») mijozga darrov yozuv chiqadi: avtomatni o'chiring.

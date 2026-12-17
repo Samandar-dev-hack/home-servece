@@ -31,7 +31,9 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/main.ts`, `src/app.factory.ts` | `.env` ni o'qish, `createApp()`: `/api` prefiks, cookie, xato filtri |
 | `src/error.filter.ts`, `src/common/http-errors.ts`, `src/body-parse-error.ts` | Hamma xato `{code, message}` (o'zbekcha) |
 | `src/auth/` | Ro'yxatdan o'tish va kirish (telefon + parol), chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
-| `src/admin/` | `GET /api/admin/overview`, `ensureAdmin` |
+| `src/admin/` | `GET /api/admin/overview` (buyurtmalar va 15 daqiqadan ko'p kutayotganlar soni bilan), `ensureAdmin` |
+| `src/admin/admin-orders.service.ts` | Admin buyurtmalari: ro'yxat (kutayotganlar tepada), tafsilot, mos ustalar, ustaga belgilash (`ASSIGNED`), bekor qilish |
+| `src/admin/admin-services.service.ts`, `admin-users.service.ts` | Xizmat narxlarini o'zgartirish; foydalanuvchi qidirish va yangi parol berish |
 | `src/catalog/` | `GET /api/catalog` (xizmatlar va narxlar bazadan), `GET /api/districts` (Toshkentning 12 tumani) |
 | `src/addresses/` | Mijoz manzillari: ro'yxat, qo'shish, o'chirish (ko'pi bilan 10) |
 | `src/orders/` | Buyurtma: yaratish (narxni server hisoblaydi, `clientKey` — ikki marta yaratilmaydi), ro'yxat, ko'rish, bekor qilish, rasmlar (`photo-body.ts` — `express.raw`, 5 MB, JPG/PNG/WEBP), xato jadvali `order.errors.ts` |
@@ -66,6 +68,9 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
 | `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
 | `src/pages/AdminMastersPage.tsx`, `src/admin/` | `/admin/ustalar` — arizalarni tasdiqlash yoki rad etish |
+| `src/pages/AdminOrdersPage.tsx`, `AdminOrderPage.tsx` | `/admin/buyurtmalar` — filtr, «Kutmoqda» belgisi; tafsilot, ustaga belgilash, bekor qilish |
+| `src/pages/AdminServicesPage.tsx`, `AdminUsersPage.tsx` | `/admin/xizmatlar` narxlar; `/admin/foydalanuvchilar` qidiruv va yangi parol |
+| `src/components/Dialog.tsx` | Umumiy oyna: fon `inert`, fokus ichida, Esc, yopilganda fokus qaytadi |
 | `src/components/TabBar.tsx`, `CustomerScreen.tsx` | Mijoz sahifalarining pastki menyusi va umumiy ramkasi |
 | `public/manifest.webmanifest`, `public/icon-*.png` | Telefonga o'rnatish (belgi, nom, to'liq ekran) |
 | `src/pages/` | Kirish, ro'yxatdan o'tish, mijoz/usta/admin bosh sahifalari, bo'lim sahifasi |
@@ -95,6 +100,11 @@ To'liq: `docs/ishga-tushirish.md`.
 - **Narx yorliqlari va ilova rangi** (Samandar so'rovi, 2026-12-17): narxlar canvas-design skill bilan chizilgan dizayn
   bo'yicha (`dizayn/narxlar/`) — aniq narx to'liq rangli, «…dan» och rangli va sariq «DAN» belgisi, ko'rik sariq;
   foydalanuvchi 6 ta rangdan birini tanlaydi, butun ilova shu rangga o'tadi (logo ko'kligicha qoladi).
+- **2-bosqich — admin paneli** (2026-12-17, reja `docs/rejalar/2026-12-17-bosqich-2-admin.md`): buyurtmalar ro'yxati
+  (kutayotganlar tepada, «Kutmoqda 2 soat»), tafsilot va tarix, mos ustaga belgilash → usta «Qabul qilaman» /
+  «Rad etaman» (qabul qilguncha manzil va telefon yashirin), admin istalgan bosqichda sabab bilan bekor qiladi,
+  xizmat narxlari va faolligi, foydalanuvchiga yangi parol (bir marta ko'rsatiladi, eski sessiyalar chiqadi).
+  Admin sahifalari telefon ramkasisiz, keng ekranda.
 - **3-bosqich — usta ekranlari** (2026-12-17; usta o'zi tanlaydi): ariza → admin tasdig'i → yangi buyurtmalar masofa
   bilan → olish → manzil, mijoz telefoni, Yandex Xarita va yo'l → yo'lga chiqdim / boshladim / tugatdim (izoh,
   material) → mijoz tasdiqlaydi. Reja `docs/rejalar/2026-12-17-bosqich-3-usta.md`. Smeta va «oldin/keyin» rasmlari
@@ -131,10 +141,10 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. 2-bosqich qolgani — admin: buyurtmalar ro'yxati, 15 daqiqada olinmagan buyurtmani ustaga belgilash (asosan usta o'zi oladi —
-   Samandar qarori, 3-bosqich), xizmat va narxlarni boshqarish,
-   parolni tiklash, ish vaqti sozlamasi.
-2. Saytda parolni tiklash yo'li yo'q — 2-bosqichda admin paneliga «parolni tiklash» qo'shiladi.
+1. 3-bosqich qolgani: smeta (usta narxni joyida aytadi, mijoz tasdiqlaydi) va ish hisoboti rasmlari.
+2. 4-bosqich: baho va izoh, kafolat chaqiruvi (30 kun), platforma foizi (Samandar javobi kerak), bildirishnomalar.
+3. Kichik: admin narxni o'zgartirsa, mijoz sahifasi eski narxni 5 daqiqagacha ko'rsatishi mumkin (katalog keshi);
+   buyurtma baribir yangi narx bilan yoziladi.
 
 ## Ochiq savollar (Samandar)
 
@@ -144,8 +154,6 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Ishga tushirishdan oldin (5-bosqich)
 
-- **Admin buyurtmani bekor qila olishi kerak** (audit): usta «Yo'ldaman» bosib kelmasa, buyurtmani hech kim bekor
-  qila olmaydi va u ustaning 3 ta faol buyurtma chegarasini band qiladi — 2-bosqichdagi admin buyurtmalar ekranida.
 - Qolgan audit takliflari (kichik): usta so'rovlarida profil ikki marta o'qiladi; buyurtma ro'yxatlarida `take` chegarasi
   yo'q; `OrderPage` ni ikki qadam komponentiga bo'lish; fayl turi/hajm qoidalari ikki joyda takrorlanadi.
 

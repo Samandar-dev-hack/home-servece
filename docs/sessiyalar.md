@@ -4,6 +4,13 @@
 
 ## 2026-12-17
 
+- Samandar: «qolib ketgan ishlarni bajarsang» — 2-bosqich (admin paneli) qurildi, reja
+  `docs/rejalar/2026-12-17-bosqich-2-admin.md`. Server va sayt ikki agent bilan parallel (TDD), uchinchi agent
+  tekshirdi: xavfsizlik va poyga xatosi yo'q; tuzatilganlar — oyna yopilganda fokus qaytishi, Esc fokus tashqarida
+  bo'lsa ham, 15 daqiqa chegarasi, admindan keyin telefon ramkasiga qaytish, «master-rejected» matni, belgilangan
+  ustaga manzil va telefon qabul qilguncha yashirin. Brauzerda: admin №1 ni bekor qildi, №8 ni Demo Ustaga
+  belgiladi, usta qabul qildi; narxlar sahifasi tekislandi («Saqlash» faqat o'zgarganda sariq), «Kutmoqda 1 kun».
+  Testlar: server 246, sayt 286.
 - Instagram reja (`docs/instagram-reja.md`): har kuni ustalarimiz bajargan haqiqiy ish Reel'i, 15–30 s, oldin → jarayon →
   keyin, «do'stingizga yuboring» chaqirig'i, hafta ritmi, caption shabloni. Matnni Claude tayyorlaydi, joylash — Samandar
   «ha» degandan keyin. Asos: `viral-*` skillari (`claude-skills` ga qo'shildi).

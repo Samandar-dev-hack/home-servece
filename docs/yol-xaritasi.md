@@ -107,10 +107,10 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
   4. ✅ **Ko'rik narxi** «Boshqa muammo» uchun: «Usta kelib ko'radi — 50 000 so'm. Ish bajarilsa, ish narxidan ayiriladi.» Matn yozilgach karta chiqadi.
   5. ✅ **Usta kelish vaqti** holat sahifasida: «Usta yo'lda — ~25 daqiqa», yo'lak va sanoq. Daqiqani usta «Yo'ldaman» bosganda kiritadi (3-bosqich); 1-bosqichda maydon va ko'rinish tayyorlanadi.
 
-### 2-bosqich — admin
-- **Backend:** ⬜ usta arizalari va tasdiqlash · ⬜ olinmagan buyurtmani ustaga qo'lda belgilash (15 daqiqa ogohlantirishi) · ⬜ xizmat va narxlarni boshqarish · ✅ parolni tiklash (SMS kod bilan, 2026-12-16)
-- **Frontend:** ⬜ umumiy ko'rinish · ⬜ buyurtmalar · ⬜ ustalar · ⬜ mijozlar · ⬜ xizmatlar va narxlar
-- **Dizayn:** ⬜ admin ekranlari (5 ta)
+### 2-bosqich — admin · reja: `rejalar/2026-12-17-bosqich-2-admin.md` · ✅ 2026-12-17
+- **Backend:** ✅ usta arizalari va tasdiqlash · ✅ olinmagan buyurtmani ustaga belgilash (15 daqiqa belgisi) · ✅ bekor qilish · ✅ xizmat va narxlarni boshqarish · ✅ parolni tiklash (admin yangi parol beradi)
+- **Frontend:** ✅ umumiy ko'rinish · ✅ buyurtmalar · ✅ ustalar · ✅ foydalanuvchilar · ✅ xizmatlar va narxlar
+- **Dizayn:** ✅ admin ekranlari (keng ekran, telefon ramkasisiz)
 
 ### 3-bosqich — usta · reja: `rejalar/2026-12-17-bosqich-3-usta.md` · ✅ asosiy qismi 2026-12-17 (smeta va ish hisoboti rasmlari qoldi)
 - **Manzil va masofa** (Samandar so'rovi, 2026-12-16): usta buyurtmani ko'rganda unga qanchalik yaqinligini biladi
