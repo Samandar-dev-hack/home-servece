@@ -18,7 +18,7 @@ import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, WarningIcon } from '../components/icons';
+import { BoltIcon, CheckIcon, WarningIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { useMe } from '../auth/hooks';
@@ -39,6 +39,8 @@ import type { CreateOrderInput } from '../orders/types';
 type When = 'ASAP' | number;
 
 const LATER_DAYS = [2, 3, 4, 5, 6];
+
+type DayOption = { value: When; name: string; top: string; number: string; month: string };
 
 const chipBase =
   'box-border flex min-h-11 cursor-pointer items-center justify-center font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2';
@@ -145,19 +147,24 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const now = new Date();
   const day: When = urgent ? 'ASAP' : when;
   const windows = day === 'ASAP' ? [] : visitWindows(day, now);
-  const dayOptions: { value: When; name: string; date: string }[] = [
-    { value: 'ASAP', name: t.order.slots.ASAP, date: '' },
-    { value: 0, name: t.order.slots.TODAY, date: '' },
-    {
-      value: 1,
-      name: t.order.slots.TOMORROW,
-      date: `${weekdayOf(tashkentDay(now, 1), t)}, ${shortDate(tashkentDay(now, 1), t)}`,
-    },
-    ...LATER_DAYS.map((offset) => ({
-      value: offset,
-      name: weekdayOf(tashkentDay(now, offset), t),
-      date: shortDate(tashkentDay(now, offset), t),
-    })),
+  const leafOf = (offset: number, top: string, name: string): DayOption => {
+    const date = tashkentDay(now, offset);
+    const [, month, dayOfMonth] = date.split('-').map(Number);
+    return { value: offset, name, top, number: String(dayOfMonth), month: t.dates.months[month - 1] };
+  };
+  const dayOptions: DayOption[] = [
+    { value: 'ASAP', name: t.order.slots.ASAP, top: '', number: '', month: '' },
+    leafOf(0, t.order.slots.TODAY, t.order.slots.TODAY),
+    leafOf(
+      1,
+      t.order.slots.TOMORROW,
+      `${t.order.slots.TOMORROW}, ${weekdayOf(tashkentDay(now, 1), t)}, ${shortDate(tashkentDay(now, 1), t)}`,
+    ),
+    ...LATER_DAYS.map((offset) => {
+      const date = tashkentDay(now, offset);
+      const weekday = new Date(`${date}T00:00:00.000Z`).getUTCDay();
+      return leafOf(offset, t.dates.weekdaysShort[weekday], `${weekdayOf(date, t)}, ${shortDate(date, t)}`);
+    }),
   ];
   const shownDays = urgent ? dayOptions.slice(0, 1) : dayOptions;
   const serviceName = isServiceKey(service.key) ? t.categories.services[service.key] : service.key;
@@ -369,27 +376,40 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
           <p id={`${ids}-day`} className="m-0 text-base font-semibold">
             {t.order.time}
           </p>
-          <div role="radiogroup" aria-labelledby={`${ids}-day`} className="flex flex-wrap gap-2">
+          <div role="radiogroup" aria-labelledby={`${ids}-day`} className="grid grid-cols-4 gap-2">
             {shownDays.map((option) => {
               const chosen = day === option.value;
+              const soft = chosen ? 'text-on-brand/80' : 'text-muted';
               return (
                 <label
                   key={option.value}
-                  className={`${chipBase} flex-col rounded-[18px] px-4 py-1 text-base leading-tight ${chipTone(chosen)}`}
+                  className={`${chipBase} min-h-[4.75rem] flex-col gap-1 rounded-[18px] px-1 py-2 leading-none ${chipTone(chosen)}`}
                 >
                   <input
                     type="radio"
                     name={`${ids}-day`}
                     value={String(option.value)}
                     checked={chosen}
+                    aria-label={option.name}
                     onChange={() => chooseDay(option.value)}
                     className="sr-only"
                   />
-                  <span>{option.name}</span>
-                  {option.date && (
+                  {option.value === 'ASAP' ? (
                     <>
-                      <span className="sr-only">,</span>{' '}
-                      <span className="text-xs font-medium">{option.date}</span>
+                      <span
+                        className={`grid size-8 place-items-center rounded-full ${chosen ? 'bg-on-brand/15 text-accent' : 'bg-accent text-on-accent'}`}
+                      >
+                        <BoltIcon size={18} />
+                      </span>
+                      <span className="text-sm">{option.name}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className={`max-w-full truncate text-xs font-semibold ${soft}`}>
+                        {option.top}
+                      </span>
+                      <span className="text-2xl font-bold tabular-nums">{option.number}</span>
+                      <span className={`text-xs font-medium ${soft}`}>{option.month}</span>
                     </>
                   )}
                 </label>

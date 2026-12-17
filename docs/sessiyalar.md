@@ -4,6 +4,10 @@
 
 ## 2026-12-17
 
+- Samandar: «Qachon kelsin?» tugmalari tartibsiz ko'rinardi. Endi kalendar varag'i: 4×2 bir xil kataklar — tepada
+  Bugun / Ertaga / qisqa hafta kuni (Shan, Yak…), o'rtada katta sana, pastda oy; «Tezroq» sariq chaqmoq bilan.
+  Ekran o'quvchiga to'liq nom aytiladi («Shanba, 19-dek»). Qisqa hafta kunlari 6 til lug'atida. Telefon o'lchamida
+  tun va kun rejimida tekshirildi. Testlar: sayt 249.
 - Samandar: hafta kunlari bo'lsa tushunarliroq — kun tanlash bir haftaga cho'zildi (Bugun, «Ertaga, Payshanba,
   17-dek», keyin «Juma, 18-dek» … 6 kun oldinga), hamma joyda «Shanba, 19-dek, 20:00–22:00». Hafta kunlari 6 til
   lug'atida, `Indin` olib tashlandi; serverda chegara 2 → 6 kun. Usta ekranlari brauzerda ham tekshirildi (ro'yxat,

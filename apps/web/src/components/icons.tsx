@@ -234,3 +234,11 @@ export function TaxiIcon({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
+
+export function BoltIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0">
+      <path d="M13.2 2.5 4.8 13.4h6l-1.1 8.1 8.5-11h-6.1l1.1-8Z" fill="currentColor" />
+    </svg>
+  );
+}

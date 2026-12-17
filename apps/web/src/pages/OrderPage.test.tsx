@@ -109,10 +109,11 @@ describe('order page', () => {
     renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
     const days = screen.getByRole('radiogroup', { name: 'Qachon kelsin?' });
+    expect(days).toHaveClass('grid-cols-4');
     expect(
       within(days)
         .getAllByRole('radio')
-        .map((radio) => radio.closest('label')!.textContent),
+        .map((radio) => radio.getAttribute('aria-label')),
     ).toEqual([
       'Tezroq',
       'Bugun',
@@ -123,6 +124,11 @@ describe('order page', () => {
       'Seshanba, 22-dek',
       'Chorshanba, 23-dek',
     ]);
+    const leaf = (name: string) => screen.getByRole('radio', { name }).closest('label')!.textContent;
+    expect(leaf('Bugun')).toBe('Bugun17dek');
+    expect(leaf('Ertaga, Juma, 18-dek')).toBe('Ertaga18dek');
+    expect(leaf('Shanba, 19-dek')).toBe('Shan19dek');
+    expect(leaf('Chorshanba, 23-dek')).toBe('Chor23dek');
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Ertaga, Juma, 18-dek' })).not.toBeChecked();
     expect(screen.queryByRole('radiogroup', { name: "Soat oralig'i" })).not.toBeInTheDocument();

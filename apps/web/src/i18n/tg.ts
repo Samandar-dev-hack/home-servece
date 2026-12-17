@@ -89,6 +89,7 @@ export const tg: Dictionary = {
   dates: {
     months: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
     weekdays: ['Якшанбе', 'Душанбе', 'Сешанбе', 'Чоршанбе', 'Панҷшанбе', 'Ҷумъа', 'Шанбе'],
+    weekdaysShort: ['Яш', 'Дш', 'Сш', 'Чш', 'Пш', 'Ҷм', 'Шб'],
     dayMonth: (day: string, month: string) => `${day} ${month}`,
   },
   welcome: {
