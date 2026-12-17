@@ -6,8 +6,8 @@ Samandar qarori: ustalar ishlay boshlaguncha har kun oxirida **loyihada bugun ni
 Claude o'zi yaratadi. Vosita — `~/Desktop/home-service-reels` (README'da tartib): Edge ilovani telefon o'lchamida ochadi,
 demo hisob bilan kiradi, bugungi yangi ekranlarni bosib ko'rsatadi, ustiga yozuv va oxirida «do'stingizga yuboring»
 kartasi qo'yiladi (1080×1920, 20–30 s). Har kuni 21:00 da rejalashtirilgan vazifa «Home Service: kunlik Reel» videoni
-va caption'ni tayyorlab Samandarga yuboradi. Instagram'ga `post-reel.mjs` joylaydi — faqat Samandar o'sha videoga
-«ha» deganidan keyin; Instagram'ga kirishni Samandar Edge oynasida bir marta o'zi qiladi.
+va caption'ni tayyorlab Samandarga yuboradi. Joylashni Samandar telefonidan o'zi qiladi (2026-12-17 qarori: brauzer
+orqali avtomatik kirishda Meta xavfsizlik tekshiruvi chiqdi).
 
 Quyidagi reja — ustalar ishga tushgandan keyingi «bajarilgan ish» videolari uchun.
 
