@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { distanceKm } from './distance';
-import { ACTIVE_STATUSES, MasterAccess, availableWhere, loadMasterAccess } from './master-access';
-import { Location, parseEta, parseFinish, parseReleaseReason } from './master.dto';
+import { ACTIVE_STATUSES, MAX_ACTIVE, MasterAccess, availableWhere, loadMasterAccess } from './master-access';
+import { Location, parseDeclineReason, parseEta, parseFinish, parseReleaseReason } from './master.dto';
 import { masterError } from './master.errors';
 import {
   AVAILABLE_INCLUDE,
@@ -16,8 +16,6 @@ import {
   toMasterOrder,
   toMasterSummary,
 } from './master.view';
-
-const MAX_ACTIVE = 3;
 
 type Transition = {
   from: OrderStatus;
@@ -46,7 +44,10 @@ export class MasterOrdersService {
 
   async available(userId: number, location: Location): Promise<AvailableOrder[]> {
     const access = await this.approvedAccess(userId);
-    const orders = await this.prisma.order.findMany({ where: availableWhere(access), include: AVAILABLE_INCLUDE });
+    const orders = await this.prisma.order.findMany({
+      where: availableWhere(access),
+      include: AVAILABLE_INCLUDE,
+    });
     return orders
       .map((order) => {
         const distance =
@@ -69,9 +70,14 @@ export class MasterOrdersService {
       const [locked] = await tx.$queryRaw<{ status: MasterStatus }[]>`
         SELECT "status" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       if (locked?.status !== 'APPROVED') throw masterError('MASTER_NOT_APPROVED');
-      const current = await tx.order.findUnique({ where: { id: orderId }, select: { masterId: true, status: true } });
+      const current = await tx.order.findUnique({
+        where: { id: orderId },
+        select: { masterId: true, status: true },
+      });
       if (current?.masterId === userId && current.status === 'ACCEPTED') return;
-      const active = await tx.order.count({ where: { masterId: userId, status: { in: [...ACTIVE_STATUSES] } } });
+      const active = await tx.order.count({
+        where: { masterId: userId, status: { in: [...ACTIVE_STATUSES] } },
+      });
       if (active >= MAX_ACTIVE) throw masterError('MASTER_BUSY');
       const { count } = await tx.order.updateMany({
         where: { id: orderId, status: 'NEW', masterId: null },
@@ -81,6 +87,24 @@ export class MasterOrdersService {
       await tx.orderEvent.create({ data: { orderId, status: 'ACCEPTED', actorId: userId } });
     });
     return this.detail(userId, orderId);
+  }
+
+  async accept(userId: number, orderId: number): Promise<MasterOrder> {
+    await this.transition(userId, orderId, {
+      from: 'ASSIGNED',
+      data: { status: 'ACCEPTED', etaMinutes: null, etaSetAt: null },
+      note: null,
+    });
+    return this.detail(userId, orderId);
+  }
+
+  async decline(userId: number, orderId: number, body: unknown): Promise<void> {
+    const reason = parseDeclineReason(body);
+    await this.transition(userId, orderId, {
+      from: 'ASSIGNED',
+      data: { status: 'NEW', masterId: null, etaMinutes: null, etaSetAt: null },
+      note: reason,
+    });
   }
 
   async list(userId: number): Promise<MasterOrderSummary[]> {
@@ -146,7 +170,10 @@ export class MasterOrdersService {
   }
 
   private async assertOwn(userId: number, orderId: number): Promise<void> {
-    const order = await this.prisma.order.findFirst({ where: { id: orderId, masterId: userId }, select: { id: true } });
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, masterId: userId },
+      select: { id: true },
+    });
     if (!order) throw new NotFoundException();
   }
 

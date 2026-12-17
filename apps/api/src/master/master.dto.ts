@@ -103,9 +103,19 @@ export function parseFinish(body: unknown): FinishInput {
   return { note: parseNote(raw.note), materialsAmount: parseMaterials(raw.materialsAmount) };
 }
 
+export function parseDeclineReason(body: unknown): string | null {
+  const reason = asRecord(body).reason;
+  if (!isPresent(reason)) return null;
+  if (!isText(reason)) throw httpError('BAD_REQUEST');
+  const trimmed = reason.trim();
+  if (trimmed.length > REASON_MAX) throw httpError('BAD_REQUEST');
+  return trimmed === '' ? null : trimmed;
+}
+
 export function parseReleaseReason(body: unknown): string {
   const reason = asRecord(body).reason;
   const trimmed = isText(reason) ? reason.trim() : '';
-  if (trimmed.length < REASON_MIN || trimmed.length > REASON_MAX) throw masterError('RELEASE_REASON_REQUIRED');
+  if (trimmed.length < REASON_MIN || trimmed.length > REASON_MAX)
+    throw masterError('RELEASE_REASON_REQUIRED');
   return trimmed;
 }

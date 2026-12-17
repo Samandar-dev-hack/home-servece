@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -28,12 +40,18 @@ export class MasterController {
   }
 
   @Put('profile')
-  async updateProfile(@CurrentUser() user: SessionUser, @Body() body: unknown): Promise<{ profile: MasterProfileView }> {
+  async updateProfile(
+    @CurrentUser() user: SessionUser,
+    @Body() body: unknown,
+  ): Promise<{ profile: MasterProfileView }> {
     return { profile: await this.profiles.update(user.id, parseProfile(body)) };
   }
 
   @Post('documents')
-  async addDocument(@CurrentUser() user: SessionUser, @Req() req: Request): Promise<{ document: { id: number } }> {
+  async addDocument(
+    @CurrentUser() user: SessionUser,
+    @Req() req: Request,
+  ): Promise<{ document: { id: number } }> {
     return { document: await this.documents.add(user.id, req.body) };
   }
 
@@ -68,6 +86,22 @@ export class MasterController {
     return { order: await this.orders.take(user.id, parseId(id)) };
   }
 
+  @Post('orders/:id/accept')
+  @HttpCode(200)
+  async accept(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: MasterOrder }> {
+    return { order: await this.orders.accept(user.id, parseId(id)) };
+  }
+
+  @Post('orders/:id/decline')
+  @HttpCode(204)
+  async decline(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<void> {
+    await this.orders.decline(user.id, parseId(id), body);
+  }
+
   @Post('orders/:id/on-the-way')
   @HttpCode(200)
   async onTheWay(
@@ -96,7 +130,11 @@ export class MasterController {
 
   @Post('orders/:id/release')
   @HttpCode(204)
-  async release(@CurrentUser() user: SessionUser, @Param('id') id: string, @Body() body: unknown): Promise<void> {
+  async release(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<void> {
     await this.orders.release(user.id, parseId(id), body);
   }
 }

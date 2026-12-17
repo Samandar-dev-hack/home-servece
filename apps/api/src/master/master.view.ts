@@ -138,7 +138,7 @@ export function toMasterSummary(order: OrderRow): MasterOrderSummary {
 }
 
 export function toMasterOrder(order: MasterOrderRow): MasterOrder {
-  const hidden = order.status === 'CANCELLED';
+  const hidden = order.status === 'CANCELLED' || order.status === 'ASSIGNED';
   return {
     ...toMasterSummary(order),
     priceKind: order.priceKind,

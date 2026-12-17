@@ -1,7 +1,8 @@
 import { MasterStatus, OrderStatus, Prisma, ServiceCategory } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
-export const ACTIVE_STATUSES: readonly OrderStatus[] = ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'];
+export const ACTIVE_STATUSES: readonly OrderStatus[] = ['ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'];
+export const MAX_ACTIVE = 3;
 
 export type MasterAccess = {
   id: number;

@@ -9,11 +9,16 @@ const ERRORS = {
   ADDRESS_LIMIT: { status: 409, message: "Ko'pi bilan 10 ta manzil saqlash mumkin. Keraksizini o'chiring" },
   GEO_UNAVAILABLE: { status: 502, message: "Manzilni aniqlab bo'lmadi. Qo'lda kiriting" },
   TIME_INVALID: { status: 400, message: 'Vaqtni tanlang' },
-  ORDER_CANNOT_CANCEL: { status: 409, message: "Bu buyurtmani endi bekor qilib bo'lmaydi. Admin bilan bog'laning" },
+  ORDER_CANNOT_CANCEL: {
+    status: 409,
+    message: "Bu buyurtmani endi bekor qilib bo'lmaydi. Admin bilan bog'laning",
+  },
   CANCEL_REASON_REQUIRED: { status: 400, message: 'Bekor qilish sababini yozing' },
   PHOTO_INVALID: { status: 400, message: 'Faqat JPG, PNG yoki WEBP rasm yuklang' },
   PHOTO_LIMIT: { status: 409, message: "Ko'pi bilan 3 ta rasm qo'shish mumkin" },
   PHOTO_LOCKED: { status: 409, message: "Rasm faqat yangi buyurtmaga qo'shiladi" },
+  MASTER_NOT_ELIGIBLE: { status: 409, message: 'Bu usta bu buyurtmani ololmaydi' },
+  PRICE_INVALID: { status: 400, message: "Narx noto'g'ri" },
 } as const;
 
 export type OrderErrorCode = keyof typeof ERRORS;

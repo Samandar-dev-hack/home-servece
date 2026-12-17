@@ -1,0 +1,103 @@
+import { OrderStatus, Prisma, PriceKind, Role, ServiceCategory, TimeSlot } from '@prisma/client';
+
+export const WAIT_MINUTES = 15;
+const MINUTE = 60_000;
+
+const PERSON = { select: { id: true, fullName: true, phone: true } } as const;
+
+export const ADMIN_SUMMARY_INCLUDE = {
+  customer: PERSON,
+  master: PERSON,
+} satisfies Prisma.OrderInclude;
+
+export const ADMIN_DETAIL_INCLUDE = {
+  ...ADMIN_SUMMARY_INCLUDE,
+  events: {
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { status: true, createdAt: true, note: true, actor: { select: { role: true } } },
+  },
+} satisfies Prisma.OrderInclude;
+
+type SummaryRow = Prisma.OrderGetPayload<{ include: typeof ADMIN_SUMMARY_INCLUDE }>;
+type DetailRow = Prisma.OrderGetPayload<{ include: typeof ADMIN_DETAIL_INCLUDE }>;
+
+export type Person = { id: number; fullName: string; phone: string };
+
+export type AdminOrderSummary = {
+  id: number;
+  serviceKey: string;
+  category: ServiceCategory;
+  status: OrderStatus;
+  urgent: boolean;
+  timeSlot: TimeSlot;
+  visitStart: string | null;
+  priceKind: PriceKind;
+  total: number;
+  districtId: number;
+  createdAt: string;
+  waitingMinutes: number | null;
+  customer: Person;
+  master: Person | null;
+};
+
+export type AdminOrderDetail = AdminOrderSummary & {
+  addressText: string;
+  contactPhone: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  description: string;
+  baseAmount: number;
+  surcharge: number;
+  materialsAmount: number | null;
+  masterNote: string | null;
+  cancelReason: string | null;
+  etaMinutes: number | null;
+  events: Array<{ status: OrderStatus; createdAt: string; note: string | null; actorRole: Role | null }>;
+};
+
+export function waitCutoff(now: Date): Date {
+  return new Date(now.getTime() - WAIT_MINUTES * MINUTE);
+}
+
+export function toAdminSummary(order: SummaryRow, now: Date): AdminOrderSummary {
+  return {
+    id: order.id,
+    serviceKey: order.serviceKey,
+    category: order.category,
+    status: order.status,
+    urgent: order.urgent,
+    timeSlot: order.timeSlot,
+    visitStart: order.visitStart ? order.visitStart.toISOString() : null,
+    priceKind: order.priceKind,
+    total: order.total,
+    districtId: order.districtId,
+    createdAt: order.createdAt.toISOString(),
+    waitingMinutes:
+      order.status === 'NEW' ? Math.floor((now.getTime() - order.createdAt.getTime()) / MINUTE) : null,
+    customer: order.customer,
+    master: order.master,
+  };
+}
+
+export function toAdminDetail(order: DetailRow, now: Date): AdminOrderDetail {
+  return {
+    ...toAdminSummary(order, now),
+    addressText: order.addressText,
+    contactPhone: order.contactPhone,
+    latitude: order.latitude,
+    longitude: order.longitude,
+    description: order.description,
+    baseAmount: order.baseAmount,
+    surcharge: order.surcharge,
+    materialsAmount: order.materialsAmount,
+    masterNote: order.masterNote,
+    cancelReason: order.cancelReason,
+    etaMinutes: order.etaMinutes,
+    events: order.events.map((event) => ({
+      status: event.status,
+      createdAt: event.createdAt.toISOString(),
+      note: event.note,
+      actorRole: event.actor?.role ?? null,
+    })),
+  };
+}

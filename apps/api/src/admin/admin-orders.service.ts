@@ -1,0 +1,132 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { OrderStatus, Prisma } from '@prisma/client';
+import { ACTIVE_STATUSES, MAX_ACTIVE } from '../master/master-access';
+import { masterError } from '../master/master.errors';
+import { parseCancelReason } from '../orders/order.dto';
+import { orderError } from '../orders/order.errors';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  ADMIN_DETAIL_INCLUDE,
+  ADMIN_SUMMARY_INCLUDE,
+  AdminOrderDetail,
+  AdminOrderSummary,
+  toAdminDetail,
+  toAdminSummary,
+  waitCutoff,
+} from './admin-orders.view';
+
+const LIST_LIMIT = 100;
+const FINAL: readonly OrderStatus[] = ['CONFIRMED', 'CANCELLED'];
+
+export type Candidate = { id: number; fullName: string; phone: string; active: number };
+
+@Injectable()
+export class AdminOrdersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async list(status: OrderStatus | null, waitingOnly: boolean): Promise<AdminOrderSummary[]> {
+    const now = new Date();
+    const cutoff = waitCutoff(now);
+    const filter: Prisma.OrderWhereInput = status ? { status } : {};
+    const waiting =
+      status === null || status === 'NEW'
+        ? await this.prisma.order.findMany({
+            where: { status: 'NEW', createdAt: { lt: cutoff } },
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            take: LIST_LIMIT,
+            include: ADMIN_SUMMARY_INCLUDE,
+          })
+        : [];
+    const rest =
+      waitingOnly || waiting.length >= LIST_LIMIT
+        ? []
+        : await this.prisma.order.findMany({
+            where: { ...filter, NOT: { status: 'NEW', createdAt: { lt: cutoff } } },
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            take: LIST_LIMIT - waiting.length,
+            include: ADMIN_SUMMARY_INCLUDE,
+          });
+    return [...waiting, ...rest].map((order) => toAdminSummary(order, now));
+  }
+
+  async detail(id: number): Promise<AdminOrderDetail> {
+    const order = await this.prisma.order.findUnique({ where: { id }, include: ADMIN_DETAIL_INCLUDE });
+    if (!order) throw new NotFoundException();
+    return toAdminDetail(order, new Date());
+  }
+
+  async candidates(id: number): Promise<Candidate[]> {
+    const order = await this.findOrder(id);
+    if (order.status !== 'NEW' || order.masterId !== null) return [];
+    const profiles = await this.prisma.masterProfile.findMany({
+      where: this.eligibleWhere(order),
+      select: { user: { select: { id: true, fullName: true, phone: true } } },
+    });
+    const ids = profiles.map((profile) => profile.user.id);
+    const counts = await this.prisma.order.groupBy({
+      by: ['masterId'],
+      where: { masterId: { in: ids }, status: { in: [...ACTIVE_STATUSES] } },
+      _count: { _all: true },
+    });
+    const active = new Map(counts.map((row) => [row.masterId, row._count._all]));
+    return profiles
+      .map(({ user }) => ({ ...user, active: active.get(user.id) ?? 0 }))
+      .filter((master) => master.active < MAX_ACTIVE)
+      .sort((a, b) => a.active - b.active || a.fullName.localeCompare(b.fullName) || a.id - b.id);
+  }
+
+  async assign(adminId: number, id: number, masterId: number): Promise<AdminOrderDetail> {
+    const order = await this.findOrder(id);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "MasterProfile" WHERE "userId" = ${masterId} FOR UPDATE`;
+      const eligible = await tx.masterProfile.count({
+        where: { userId: masterId, ...this.eligibleWhere(order) },
+      });
+      if (eligible === 0) throw orderError('MASTER_NOT_ELIGIBLE');
+      const active = await tx.order.count({ where: { masterId, status: { in: [...ACTIVE_STATUSES] } } });
+      if (active >= MAX_ACTIVE) throw masterError('MASTER_BUSY');
+      const { count } = await tx.order.updateMany({
+        where: { id, status: 'NEW', masterId: null },
+        data: { status: 'ASSIGNED', masterId, etaMinutes: null, etaSetAt: null },
+      });
+      if (count === 0) throw masterError('ORDER_TAKEN');
+      await tx.orderEvent.create({ data: { orderId: id, status: 'ASSIGNED', actorId: adminId } });
+    });
+    return this.detail(id);
+  }
+
+  async cancel(adminId: number, id: number, body: unknown): Promise<AdminOrderDetail> {
+    const order = await this.findOrder(id);
+    if (FINAL.includes(order.status)) throw orderError('ORDER_CANNOT_CANCEL');
+    const cancelReason = parseCancelReason(body);
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: { id, status: { notIn: [...FINAL] } },
+        data: { status: 'CANCELLED', cancelReason, etaMinutes: null, etaSetAt: null },
+      });
+      if (count === 0) throw orderError('ORDER_CANNOT_CANCEL');
+      await tx.orderEvent.create({
+        data: { orderId: id, status: 'CANCELLED', actorId: adminId, note: cancelReason },
+      });
+    });
+    return this.detail(id);
+  }
+
+  private async findOrder(id: number) {
+    const order = await this.prisma.order.findUnique({
+      where: { id },
+      select: { status: true, masterId: true, category: true, districtId: true },
+    });
+    if (!order) throw new NotFoundException();
+    return order;
+  }
+
+  private eligibleWhere(order: Prisma.OrderGetPayload<{ select: { category: true; districtId: true } }>) {
+    return {
+      status: 'APPROVED',
+      user: { role: 'MASTER' },
+      categories: { has: order.category },
+      districts: { some: { districtId: order.districtId } },
+    } satisfies Prisma.MasterProfileWhereInput;
+  }
+}
