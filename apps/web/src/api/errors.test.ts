@@ -12,7 +12,7 @@ import { errorCodes, errorText } from './errors';
 
 function serverMessages(): Record<string, string> {
   const messages: Record<string, string> = {};
-  const errorTable = /(\w+): \{ status: \d+, message: ("[^"]*"|'[^']*') \}/g;
+  const errorTable = /(\w+): \{\s*status: \d+,\s*message: ("[^"]*"|'[^']*'),?\s*\}/g;
   const constant = /\{ code: '(\w+)', message: ('[^']*'|"[^"]*") \}/g;
   for (const source of [
     authErrorsSource,

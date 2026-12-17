@@ -1,6 +1,6 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PhoneFrameGate } from './PhoneShell';
+import { PhoneFrameGate, shouldReframe } from './PhoneShell';
 
 function stubDevice(width: number, mouse: boolean) {
   vi.stubGlobal(
@@ -50,6 +50,36 @@ describe('phone frame on wide screens', () => {
     expect(frame).toHaveAttribute('height', '844');
     expect(screen.getAllByText("Telefon ko'rinishi").length).toBeGreaterThan(0);
     expect(screen.queryByText('real app')).not.toBeInTheDocument();
+  });
+
+  it('shows admin pages full width without the frame', () => {
+    window.history.replaceState(null, '', '/admin/buyurtmalar');
+    stubViewport(true);
+    const { container } = renderGate();
+    expect(screen.getByText('real app')).toBeInTheDocument();
+    expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('leaves the frame when the page inside moves to the admin pages', () => {
+    stubViewport(true);
+    const { container } = renderGate();
+    const frame = container.querySelector('iframe')!;
+    Object.defineProperty(frame, 'contentWindow', {
+      configurable: true,
+      value: { location: { href: 'http://localhost/admin', pathname: '/admin', search: '', hash: '' } },
+    });
+    fireEvent.load(frame);
+    expect(screen.getByText('real app')).toBeInTheDocument();
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(window.location.pathname).toBe('/admin');
+  });
+
+  it('asks to go back into the frame when a wide window leaves the admin pages', () => {
+    stubViewport(true);
+    expect(shouldReframe('/kirish')).toBe(true);
+    expect(shouldReframe('/admin/buyurtmalar')).toBe(false);
+    stubViewport(false);
+    expect(shouldReframe('/kirish')).toBe(false);
   });
 
   it('shows the frame in a 751 px wide window with a mouse', () => {

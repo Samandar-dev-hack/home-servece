@@ -27,6 +27,7 @@ import { useForgetMasterOrder, useMasterOrder, useMasterOrderAction } from '../m
 import type { FinishInput, MasterAction, MasterOrder } from '../master/types';
 import { districtName, formatDate, formatPhone, initialsOf, visitLabel } from '../orders/format';
 import type { MasterNotice } from './MasterAvailablePage';
+import type { OrdersNotice } from './MasterOrdersPage';
 
 const MAX_NOTE = 500;
 
@@ -178,17 +179,53 @@ function Info({ text, tone = 'brand' }: { text: string; tone?: 'brand' | 'ok' | 
   );
 }
 
+function AssignedStep({
+  run,
+  busy,
+  onDecline,
+}: {
+  run: (step: MasterAction) => void;
+  busy: boolean;
+  onDecline: (opener: HTMLButtonElement) => void;
+}) {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 flex items-center gap-2 rounded-[18px] bg-accent p-3.5 text-base leading-snug font-semibold text-on-accent">
+        {t.master.order.assigned}
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={(event) => onDecline(event.currentTarget)}
+          disabled={busy}
+          className="press box-border flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-error bg-surface px-4 text-base font-semibold text-error disabled:opacity-60"
+        >
+          {t.master.order.decline}
+        </button>
+        <Button variant="primary" busy={busy} disabled={busy} onClick={() => run({ action: 'accept' })}>
+          {t.master.order.accept}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function ActionPanel({
   order,
   run,
   busy,
+  onDecline,
 }: {
   order: MasterOrder;
   run: (step: MasterAction) => void;
   busy: boolean;
+  onDecline: (opener: HTMLButtonElement) => void;
 }) {
   const t = useT();
   switch (order.status) {
+    case 'ASSIGNED':
+      return <AssignedStep run={run} busy={busy} onDecline={onDecline} />;
     case 'ACCEPTED':
       return <EtaStep run={run} busy={busy} />;
     case 'ON_THE_WAY':
@@ -226,6 +263,8 @@ export default function MasterOrderPage() {
   const forget = useForgetMasterOrder();
   const [announce, setAnnounce] = useState('');
   const [releaseOpen, setReleaseOpen] = useState(false);
+  const [declineOpen, setDeclineOpen] = useState(false);
+  const declineRef = useRef<HTMLButtonElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const releaseRef = useRef<HTMLButtonElement>(null);
   const back = <BackLink to="/usta/buyurtmalar">{t.master.orders.title}</BackLink>;
@@ -275,6 +314,11 @@ export default function MasterOrderPage() {
       onSuccess: (result) => {
         if (step.action === 'release') {
           navigate('/usta', { replace: true, state: { notice: 'released' } satisfies MasterNotice });
+          forget(orderId);
+          return;
+        }
+        if (step.action === 'decline') {
+          navigate('/usta/buyurtmalar', { replace: true, state: { declined: true } satisfies OrdersNotice });
           forget(orderId);
           return;
         }
@@ -338,18 +382,24 @@ export default function MasterOrderPage() {
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="m-0 text-base leading-snug font-semibold">{data.customer.fullName}</p>
-            <p className="m-0 text-sm text-muted tabular-nums">
-              {t.master.order.customer} · {formatPhone(data.customer.phone)}
-            </p>
+            {data.customer.phone && (
+              <p className="m-0 text-sm text-muted tabular-nums">
+                {t.master.order.customer} · {formatPhone(data.customer.phone)}
+              </p>
+            )}
           </div>
         </div>
-        <a
-          href={`tel:${data.customer.phone}`}
-          className="press sheen relative box-border flex h-12 items-center justify-center gap-2 overflow-hidden rounded-[14px] bg-accent px-5 text-base font-semibold text-on-accent no-underline shadow-[0_10px_24px_-12px_rgb(199_154_0/0.8)]"
-        >
-          <PhoneIcon />
-          {t.master.order.call}
-        </a>
+        {data.customer.phone ? (
+          <a
+            href={`tel:${data.customer.phone}`}
+            className="press sheen relative box-border flex h-12 items-center justify-center gap-2 overflow-hidden rounded-[14px] bg-accent px-5 text-base font-semibold text-on-accent no-underline shadow-[0_10px_24px_-12px_rgb(199_154_0/0.8)]"
+          >
+            <PhoneIcon />
+            {t.master.order.call}
+          </a>
+        ) : (
+          <p className="m-0 text-sm text-muted">{t.master.available.hidden}</p>
+        )}
       </section>
 
       <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
@@ -449,8 +499,20 @@ export default function MasterOrderPage() {
       <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
 
       <section className="flex flex-col gap-3">
-        <FormError message={action.error && !releaseOpen ? errorText(action.error, t) : undefined} />
-        <ActionPanel key={data.status} order={data} run={run} busy={action.isPending} />
+        <FormError
+          message={action.error && !releaseOpen && !declineOpen ? errorText(action.error, t) : undefined}
+        />
+        <ActionPanel
+          key={data.status}
+          order={data}
+          run={run}
+          busy={action.isPending}
+          onDecline={(opener) => {
+            declineRef.current = opener;
+            action.reset();
+            setDeclineOpen(true);
+          }}
+        />
       </section>
 
       {data.status === 'ACCEPTED' && (
@@ -481,6 +543,23 @@ export default function MasterOrderPage() {
             setReleaseOpen(false);
             action.reset();
             releaseRef.current?.focus();
+          }}
+        />
+      )}
+      {declineOpen && (
+        <ReasonDialog
+          title={t.master.order.declineTitle}
+          label={t.master.order.declineReason}
+          confirmLabel={t.master.order.declineConfirm}
+          closeLabel={t.orders.cancelClose}
+          optional
+          pending={action.isPending}
+          error={action.error}
+          onSubmit={(reason) => run({ action: 'decline', body: reason ? { reason } : {} })}
+          onClose={() => {
+            setDeclineOpen(false);
+            action.reset();
+            declineRef.current?.focus();
           }}
         />
       )}

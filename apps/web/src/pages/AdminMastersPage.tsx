@@ -10,7 +10,7 @@ import {
 import type { MasterStatus } from '../auth/types';
 import { useDistricts } from '../catalog/hooks';
 import { Button } from '../components/Button';
-import { BackLink, Screen } from '../components/CustomerScreen';
+import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { CheckIcon, PhoneIcon } from '../components/icons';
 import { MasterSummary } from '../components/MasterSummary';
@@ -115,7 +115,7 @@ export default function AdminMastersPage() {
   const decide = useDecideMaster();
   const shown = decide.isSuccess ? { name: decide.data.fullName, decision: decide.variables.decision } : null;
   return (
-    <Screen title={t.admin.mastersTitle}>
+    <AdminScreen title={t.admin.mastersTitle}>
       <BackLink to="/admin">{t.admin.back}</BackLink>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.admin.mastersTitle}
@@ -158,12 +158,12 @@ export default function AdminMastersPage() {
       ) : masters.data.length === 0 ? (
         <p className="m-0 text-base text-muted">{t.admin.empty}</p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 md:grid-cols-2 md:items-start">
           {masters.data.map((master) => (
             <MasterCard key={master.userId} master={master} decide={decide} />
           ))}
         </div>
       )}
-    </Screen>
+    </AdminScreen>
   );
 }

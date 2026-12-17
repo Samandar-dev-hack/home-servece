@@ -52,10 +52,10 @@ export type MasterOrder = MasterOrderSummary & {
   baseAmount: number;
   surcharge: number;
   description: string;
-  addressText: string;
+  addressText: string | null;
   latitude: number | null;
   longitude: number | null;
-  customer: { fullName: string; phone: string };
+  customer: { fullName: string; phone: string | null };
   photos: Array<{ id: number }>;
   events: Array<{ status: OrderStatus; createdAt: string }>;
   etaMinutes: number | null;
@@ -69,6 +69,8 @@ export type Position = { latitude: number; longitude: number };
 export type FinishInput = { note?: string; materialsAmount?: number };
 
 export type MasterAction =
+  | { action: 'accept' }
+  | { action: 'decline'; body: { reason?: string } }
   | { action: 'on-the-way'; body: { etaMinutes: number } }
   | { action: 'start' }
   | { action: 'finish'; body: FinishInput }

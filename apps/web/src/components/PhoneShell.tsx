@@ -16,8 +16,16 @@ function isWide(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(WIDE_QUERY).matches;
 }
 
+export function isFullWidthPath(pathname: string): boolean {
+  return pathname === '/admin' || pathname.startsWith('/admin/');
+}
+
 function isTopLevel(): boolean {
   return window.self === window.top;
+}
+
+export function shouldReframe(pathname: string): boolean {
+  return isTopLevel() && isWide() && !isFullWidthPath(pathname);
 }
 
 function useWide(): boolean {
@@ -77,7 +85,7 @@ function currentUrl(): string {
   return window.location.pathname + window.location.search + window.location.hash;
 }
 
-export function PhoneShell() {
+export function PhoneShell({ onLeave }: { onLeave?: () => void }) {
   const [language, refreshLanguage] = useSavedLanguage();
   const scale = useScale();
   const [src] = useState(currentUrl);
@@ -93,6 +101,9 @@ export function PhoneShell() {
       const next = inner.pathname + inner.search + inner.hash;
       if (next !== currentUrl()) {
         window.history.replaceState(null, '', next);
+      }
+      if (isFullWidthPath(inner.pathname)) {
+        onLeave?.();
       }
     } catch {
       return;
@@ -155,8 +166,9 @@ export function PhoneShell() {
 
 export function PhoneFrameGate({ children }: { children: ReactNode }) {
   const wide = useWide();
-  if (wide && isTopLevel()) {
-    return <PhoneShell />;
+  const [framed, setFramed] = useState(() => !isFullWidthPath(window.location.pathname));
+  if (wide && framed && isTopLevel()) {
+    return <PhoneShell onLeave={() => setFramed(false)} />;
   }
   return children;
 }

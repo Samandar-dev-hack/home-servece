@@ -36,6 +36,10 @@ const MasterProfilePage = master('MasterProfilePage');
 
 const AdminHome = admin('AdminHome');
 const AdminMastersPage = admin('AdminMastersPage');
+const AdminOrderPage = admin('AdminOrderPage');
+const AdminOrdersPage = admin('AdminOrdersPage');
+const AdminServicesPage = admin('AdminServicesPage');
+const AdminUsersPage = admin('AdminUsersPage');
 
 function PageLoading() {
   return (
@@ -175,6 +179,38 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequireRole role="ADMIN">
             <AdminMastersPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/buyurtmalar',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminOrdersPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/buyurtmalar/:id',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminOrderPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/xizmatlar',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminServicesPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/foydalanuvchilar',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminUsersPage />
           </RequireRole>
         ),
       },

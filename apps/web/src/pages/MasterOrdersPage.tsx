@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { formatAmount } from '../catalog/categories';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { CheckIcon } from '../components/icons';
 import { MasterScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
@@ -10,15 +11,26 @@ import { useT } from '../i18n/LanguageProvider';
 import { useMasterOrders } from '../master/hooks';
 import { districtName, formatDate, visitLabel } from '../orders/format';
 
+export type OrdersNotice = { declined?: boolean } | null;
+
 export default function MasterOrdersPage() {
   const t = useT();
   const orders = useMasterOrders();
   const districts = useDistricts();
+  const declined = (useLocation().state as OrdersNotice)?.declined;
   return (
     <MasterScreen title={t.master.orders.title}>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.master.orders.title}
       </h1>
+      <div role="status" className="empty:hidden">
+        {declined && (
+          <p className="pop m-0 flex items-center gap-2 rounded-[18px] bg-ok/12 p-3.5 text-base font-semibold text-ok">
+            <CheckIcon size={18} />
+            {t.master.order.declined}
+          </p>
+        )}
+      </div>
       {orders.isPending ? (
         <Loading />
       ) : orders.isError ? (
@@ -41,7 +53,9 @@ export default function MasterOrdersPage() {
               <Link
                 to={`/usta/buyurtmalar/${order.id}`}
                 style={{ '--i': index } as CSSProperties}
-                className="glass press rise box-border flex gap-3 rounded-[22px] p-4 text-ink no-underline"
+                className={`glass press rise box-border flex gap-3 rounded-[22px] p-4 text-ink no-underline ${
+                  order.status === 'ASSIGNED' ? 'ring-2 ring-accent' : ''
+                }`}
               >
                 <span
                   className={`flex size-11 shrink-0 items-center justify-center rounded-[13px] ${
@@ -67,6 +81,11 @@ export default function MasterOrdersPage() {
                         <span className="sr-only">{`${t.orders.time}: `}</span>
                         {visitLabel(order, t, new Date())}
                       </span>
+                      {order.status === 'ASSIGNED' && (
+                        <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">
+                          {t.master.order.assigned}
+                        </span>
+                      )}
                       {order.urgent && (
                         <span className="rounded-full bg-error/10 px-2 py-0.5 text-xs font-semibold text-error">
                           {t.orders.urgent}

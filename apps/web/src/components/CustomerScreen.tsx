@@ -10,20 +10,22 @@ export function Screen({
   title,
   bar,
   headerLogout = true,
+  wide = false,
 }: {
   children: ReactNode;
   title?: string;
   bar?: ReactNode;
   headerLogout?: boolean;
+  wide?: boolean;
 }) {
   return (
     <>
       {title && <PageTitle>{title}</PageTitle>}
       <Backdrop />
       <main
-        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${
-          bar ? 'pb-32' : 'pb-8'
-        }`}
+        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${
+          wide ? 'max-w-[960px] md:px-8' : 'max-w-[420px]'
+        } ${bar ? 'pb-32' : 'pb-8'}`}
       >
         <AppHeader withLogout={headerLogout} />
         {children}
@@ -62,6 +64,14 @@ export function MasterScreen({
 }) {
   return (
     <Screen title={title} bar={<MasterTabBar />} headerLogout={headerLogout}>
+      {children}
+    </Screen>
+  );
+}
+
+export function AdminScreen({ children, title }: { children: ReactNode; title?: string }) {
+  return (
+    <Screen title={title} wide>
       {children}
     </Screen>
   );

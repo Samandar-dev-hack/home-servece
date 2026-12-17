@@ -450,6 +450,76 @@ describe("the master's own orders", () => {
     });
   });
 
+  it('marks an order the admin assigned in the list', async () => {
+    master({
+      'GET /master/orders': { orders: [masterOrder({ status: 'ASSIGNED' }), masterOrder({ id: 4 })] },
+    });
+    renderAt('/usta/buyurtmalar');
+    const links = await screen.findAllByRole('link', { name: /Rozetka/ });
+    expect(links[0]).toHaveTextContent('Admin sizga belgiladi');
+    expect(links[1]).not.toHaveTextContent('Admin sizga belgiladi');
+  });
+
+  it('accepts an order the admin assigned', async () => {
+    master({
+      'GET /master/orders/9': {
+        order: masterOrder({
+          status: 'ASSIGNED',
+          addressText: null,
+          latitude: null,
+          longitude: null,
+          customer: { fullName: 'Ali Valiyev', phone: null },
+        }),
+      },
+      'POST /master/orders/9/accept': () => json(200, { order: masterOrder({ status: 'ACCEPTED' }) }),
+    });
+    renderAt('/usta/buyurtmalar/9');
+    expect(await screen.findByText('Admin sizga belgiladi')).toBeInTheDocument();
+    expect(
+      screen.getByText("Aniq manzil va mijoz telefoni qabul qilgandan keyin ko'rinadi"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /qo'ng'iroq/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "Yo'lga chiqdim" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Qabul qilaman' }));
+    expect(await screen.findByRole('button', { name: "Yo'lga chiqdim" })).toBeInTheDocument();
+    expect(calls(fetchMock, 'POST', '/master/orders/9/accept')).toHaveLength(1);
+    expect(screen.queryByText('Admin sizga belgiladi')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /qo'ng'iroq/ })).toHaveAttribute('href', 'tel:+998901234567');
+  });
+
+  it('declines an assigned order without a reason and goes back to the list', async () => {
+    master({
+      'GET /master/orders/9': { order: masterOrder({ status: 'ASSIGNED' }) },
+      'POST /master/orders/9/decline': () => new Response(null, { status: 204 }),
+      'GET /master/orders': { orders: [] },
+    });
+    renderAt('/usta/buyurtmalar/9');
+    await user.click(await screen.findByRole('button', { name: 'Rad etaman' }));
+    const dialog = screen.getByRole('dialog', { name: 'Buyurtmani rad etasizmi?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Ha, rad etaman' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Mening buyurtmalarim', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Buyurtmani rad etdingiz')).toBeInTheDocument();
+    expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/decline')[0])).toEqual({});
+  });
+
+  it('sends the decline reason when one is written', async () => {
+    master({
+      'GET /master/orders/9': { order: masterOrder({ status: 'ASSIGNED' }) },
+      'POST /master/orders/9/decline': () => new Response(null, { status: 204 }),
+      'GET /master/orders': { orders: [] },
+    });
+    renderAt('/usta/buyurtmalar/9');
+    await user.click(await screen.findByRole('button', { name: 'Rad etaman' }));
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Sabab (ixtiyoriy)'), ' Uzoqdaman ');
+    await user.click(within(dialog).getByRole('button', { name: 'Ha, rad etaman' }));
+    await screen.findByRole('heading', { name: 'Mening buyurtmalarim', level: 1 });
+    expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/decline')[0])).toEqual({ reason: 'Uzoqdaman' });
+  });
+
   it('refreshes the order when its status changed meanwhile', async () => {
     let order = masterOrder({ status: 'ON_THE_WAY' });
     master({

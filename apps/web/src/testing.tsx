@@ -3,7 +3,13 @@ import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi, type Mock } from 'vitest';
 import type { SessionUser } from './auth/types';
-import type { AdminMaster } from './admin/hooks';
+import type {
+  AdminMaster,
+  AdminOrderDetail,
+  AdminOrderSummary,
+  AdminService,
+  AdminUser,
+} from './admin/hooks';
 import type { CatalogService, District } from './catalog/hooks';
 import type { Dictionary } from './i18n';
 import { en } from './i18n/en';
@@ -181,6 +187,68 @@ export function adminMaster(overrides: Partial<AdminMaster> = {}): AdminMaster {
     about: '10 yillik tajriba',
     documents: [{ id: 5 }, { id: 6 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function adminOrder(overrides: Partial<AdminOrderSummary> = {}): AdminOrderSummary {
+  return {
+    id: 9,
+    serviceKey: 'elektrSocket',
+    category: 'elektr',
+    status: 'NEW',
+    urgent: false,
+    timeSlot: 'TODAY',
+    visitStart: null,
+    priceKind: 'FIXED',
+    total: 60000,
+    districtId: 2,
+    createdAt: '2026-12-16T09:05:00.000Z',
+    waitingMinutes: null,
+    customer: { id: 1, fullName: 'Ali Valiyev', phone: '+998901234567' },
+    master: null,
+    ...overrides,
+  };
+}
+
+export function adminOrderDetail(overrides: Partial<AdminOrderDetail> = {}): AdminOrderDetail {
+  return {
+    ...adminOrder(),
+    addressText: 'Bunyodkor 12, 5-xonadon',
+    contactPhone: '+998935556677',
+    latitude: null,
+    longitude: null,
+    description: 'Rozetka uchqun chiqaryapti',
+    baseAmount: 60000,
+    surcharge: 0,
+    materialsAmount: null,
+    masterNote: null,
+    cancelReason: null,
+    etaMinutes: null,
+    events: [{ status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z', note: null, actorRole: 'CUSTOMER' }],
+    ...overrides,
+  };
+}
+
+export function adminService(overrides: Partial<AdminService> = {}): AdminService {
+  return {
+    key: 'elektrSocket',
+    category: 'elektr',
+    priceKind: 'FIXED',
+    amount: 60000,
+    active: true,
+    sortOrder: 1,
+    ...overrides,
+  };
+}
+
+export function adminUserRow(overrides: Partial<AdminUser> = {}): AdminUser {
+  return {
+    id: 1,
+    fullName: 'Ali Valiyev',
+    phone: '+998901234567',
+    role: 'CUSTOMER',
+    createdAt: '2026-12-10T07:00:00.000Z',
     ...overrides,
   };
 }
