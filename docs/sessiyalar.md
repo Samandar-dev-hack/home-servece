@@ -4,6 +4,9 @@
 
 ## 2026-12-17
 
+- Instagram reja (`docs/instagram-reja.md`): har kuni ustalarimiz bajargan haqiqiy ish Reel'i, 15–30 s, oldin → jarayon →
+  keyin, «do'stingizga yuboring» chaqirig'i, hafta ritmi, caption shabloni. Matnni Claude tayyorlaydi, joylash — Samandar
+  «ha» degandan keyin. Asos: `viral-*` skillari (`claude-skills` ga qo'shildi).
 - Samandar: «Qachon kelsin?» tugmalari tartibsiz ko'rinardi. Endi kalendar varag'i: 4×2 bir xil kataklar — tepada
   Bugun / Ertaga / qisqa hafta kuni (Shan, Yak…), o'rtada katta sana, pastda oy; «Tezroq» sariq chaqmoq bilan.
   Ekran o'quvchiga to'liq nom aytiladi («Shanba, 19-dek»). Qisqa hafta kunlari 6 til lug'atida. Telefon o'lchamida

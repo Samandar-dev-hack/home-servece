@@ -20,6 +20,7 @@ ish push qilinadi. Serverga hali chiqarilmagan.
 | `docs/yol-xaritasi.md` | Bosqichlar, ekranlar ro'yxati, ✅/⬜ belgilar, muddat |
 | `docs/rejalar/` | Har ishning aniq rejasi; `*-natija.md` — qoldirilgan izohlar |
 | `docs/ishga-tushirish.md` | Kompyuterda ishga tushirish, `.env` kalitlari, testlar |
+| `docs/instagram-reja.md` | Instagram: har kuni bajarilgan ish Reel'i — tuzilishi, suratga olish, kunlik tartib, hafta ritmi |
 
 ## Kod xaritasi
 
