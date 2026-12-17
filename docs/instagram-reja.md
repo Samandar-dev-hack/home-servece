@@ -1,5 +1,16 @@
 # Instagram: har kuni bajarilgan ish videosi
 
+## Hozir: kunlik «ilovani quryapmiz» Reel'i (2026-12-17 dan)
+
+Samandar qarori: ustalar ishlay boshlaguncha har kun oxirida **loyihada bugun nima qilingani** Reel bo'ladi, kadrlarni
+Claude o'zi yaratadi. Vosita — `~/Desktop/home-service-reels` (README'da tartib): Edge ilovani telefon o'lchamida ochadi,
+demo hisob bilan kiradi, bugungi yangi ekranlarni bosib ko'rsatadi, ustiga yozuv va oxirida «do'stingizga yuboring»
+kartasi qo'yiladi (1080×1920, 20–30 s). Har kuni 21:00 da rejalashtirilgan vazifa «Home Service: kunlik Reel» videoni
+va caption'ni tayyorlab Samandarga yuboradi. Instagram'ga `post-reel.mjs` joylaydi — faqat Samandar o'sha videoga
+«ha» deganidan keyin; Instagram'ga kirishni Samandar Edge oynasida bir marta o'zi qiladi.
+
+Quyidagi reja — ustalar ishga tushgandan keyingi «bajarilgan ish» videolari uchun.
+
 > Samandar qarori (2026-12-17): Home Service Instagram sahifasiga har kuni bitta Reel — ustalarimiz bajargan haqiqiy ish.
 > Matnni (ssenariy, ekrandagi yozuv, caption, hashtag) Claude tayyorlaydi; tayyor videoni Claude o'z brauzer panelida
 > joylaydi — har safar Samandar «ha» degandan keyin.
